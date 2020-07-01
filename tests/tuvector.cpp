@@ -400,10 +400,10 @@ bool FailingAllocator<Tp>::_failAllocation = false;
 template <typename Vec>
 void testBadAllocs() {
   // typedef typename std::allocator_traits<typename
-  // Vec::allocator_type>::propagate_on_container_copy_assignment DoCopy; typedef
-  // typename std::allocator_traits<typename
-  // Vec::allocator_type>::propagate_on_container_move_assignment DoMove; typedef
-  // typename std::allocator_traits<typename
+  // Vec::allocator_type>::propagate_on_container_copy_assignment DoCopy;
+  // typedef typename std::allocator_traits<typename
+  // Vec::allocator_type>::propagate_on_container_move_assignment DoMove;
+  // typedef typename std::allocator_traits<typename
   // Vec::allocator_type>::propagate_on_container_swap DoSwap; std::cout <<
   //	"Propogate on copy assignment: " << DoCopy().value << "\n"
   //	"Propogate on move assignment: " << DoMove().value << "\n"
