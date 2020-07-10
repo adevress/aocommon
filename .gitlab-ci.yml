@@ -3,6 +3,7 @@ image: ubuntu:20.04
 before_script:
  - apt-get update -qq
  - export DEBIAN_FRONTEND=noninteractive && apt-get install -y -qq 
+    casacore-data casacore-dev 
     cmake
     g++
     git 
