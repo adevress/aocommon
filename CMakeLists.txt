@@ -22,6 +22,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(runtests 
   tests/runtests.cpp
+  tests/tbanddata.cpp
   tests/tmatrix2x2.cpp
   tests/tmatrix4x4.cpp
   tests/tparallelfor.cpp
