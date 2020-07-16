@@ -5,6 +5,11 @@
 
 #include <aocommon/matrix4x4.h>
 
+using aocommon::Matrix4x4;
+using aocommon::MC4x4;
+using aocommon::MC2x2;
+using aocommon::Vector4;
+
 BOOST_AUTO_TEST_SUITE(matrix4x4)
 
 static void CheckMatrix(const Matrix4x4& result, const Matrix4x4& groundtruth) {

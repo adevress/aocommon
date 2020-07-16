@@ -4,6 +4,9 @@
 
 #include <iostream>
 
+using aocommon::Matrix2x2;
+using aocommon::MC2x2;
+
 BOOST_AUTO_TEST_SUITE(matrix2x2)
 
 BOOST_AUTO_TEST_CASE(eigenvalue1) {
