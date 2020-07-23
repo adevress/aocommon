@@ -32,6 +32,20 @@ class Barrier {
       : _n(n), _count(_n), _cycle(0), _completionFunction(completionFunction) {}
 
   /**
+   * @brief Move constructor
+   *
+   * count could be checked for != _n to assert no threads
+   * are waiting, but I leave this the responsibility of the caller.
+   */
+  Barrier& operator=(Barrier&& rhs) {
+    _n = rhs._n;
+    _count = _n;
+    _cycle = 0;
+    _completionFunction = rhs._completionFunction;
+    return *this;
+  }
+
+  /**
    * Wait until all threads are waiting for the barrier.
    */
   void wait() {
