@@ -10,15 +10,22 @@
 #include <thread>
 #include <vector>
 
-#include "lane.h"
-
 namespace aocommon {
 
+/// \brief Defines a class for managing threads.
 class ThreadPool {
  public:
-  ThreadPool() : _isStopped(false), _priority(0) {
-    size_t nthreads = cpus();
+  /**
+   * Create a thread pool with NThreads()==NCPUs().
+   */
+  ThreadPool() : ThreadPool(NCPUs()){};
 
+  /**
+   * Create a thread pool with the specified number of threads.
+   */
+  ThreadPool(size_t nthreads) : _isStopped(false), _priority(0) {
+    if (nthreads == 0)
+      throw std::runtime_error("A ThreadPool was created with nthreads=0");
     // We reserve one thread less, because we always want a new For loop
     // to be able to add a new thread (with index 0).
     _threads.reserve(nthreads - 1);
@@ -38,6 +45,22 @@ class ThreadPool {
   }
 
   size_t NThreads() const { return _threads.size() + 1; }
+
+  void SetNThreads(size_t nThreads) {
+    if (nThreads != NThreads()) {
+      std::unique_lock<std::mutex> lock(_mutex);
+      _isStopped = true;
+      _onProgress.notify_all();
+      lock.unlock();
+      for (std::thread &t : _threads) t.join();
+
+      _threads.clear();
+
+      _threads.reserve(nThreads - 1);
+      for (size_t i = 1; i != nThreads; ++i)
+        _threads.emplace_back(&ThreadPool::threadFunc, this, i);
+    }
+  }
 
   /**
    * Iteratively call a function in parallel.
@@ -66,13 +89,23 @@ class ThreadPool {
       ++start;
     }
 
-    // Wait untill we have performed all iterations
-    /*lock.lock();
-    while(progress != 0)
-    {
-            _onProgress.wait(lock);
-    }*/
     localThread.join();
+  }
+
+  static unsigned NCPUs() {
+#ifdef __APPLE__
+    return sysconf(_SC_NPROCESSORS_ONLN);
+#else
+    cpu_set_t cs;
+    CPU_ZERO(&cs);
+    sched_getaffinity(0, sizeof cs, &cs);
+
+    int count = 0;
+    for (int i = 0; i < CPU_SETSIZE; i++) {
+      if (CPU_ISSET(i, &cs)) ++count;
+    }
+    return count;
+#endif
   }
 
  private:
@@ -142,22 +175,6 @@ class ThreadPool {
     }
     _tasks.emplace(priority, std::make_pair(std::move(func), progressPtr));
     _onProgress.notify_all();
-  }
-
-  static unsigned cpus() {
-#ifdef __APPLE__
-    return sysconf(_SC_NPROCESSORS_ONLN);
-#else
-    cpu_set_t cs;
-    CPU_ZERO(&cs);
-    sched_getaffinity(0, sizeof cs, &cs);
-
-    int count = 0;
-    for (int i = 0; i < CPU_SETSIZE; i++) {
-      if (CPU_ISSET(i, &cs)) ++count;
-    }
-    return count;
-#endif
   }
 
   // Priority, (function, progress*)
