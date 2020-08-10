@@ -104,6 +104,11 @@ class HMatrix4x4 {
     return *this;
   }
 
+  HMatrix4x4& operator/=(double rhs) {
+    for (size_t i = 0; i != 16; ++i) _data[i] /= rhs;
+    return *this;
+  }
+
   bool Invert() {
     aocommon::Matrix4x4 inv = ToMatrix();
     if (!inv.Invert())
