@@ -7,7 +7,8 @@ before_script:
     cmake
     g++
     git 
-    libboost-test-dev 
+    libboost-test-dev
+    libcfitsio-dev
     pkg-config
 
 aocommon:
