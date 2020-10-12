@@ -20,16 +20,26 @@ find_package(Boost COMPONENTS unit_test_framework REQUIRED)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
+# Casacore has a separate CMake file in this directory
+set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/CMake)
+SET(CASACORE_MAKE_REQUIRED_EXTERNALS_OPTIONAL TRUE)
+find_package(Casacore REQUIRED COMPONENTS casa ms tables measures fits)
+include_directories(${CASACORE_INCLUDE_DIRS})
+
+find_package(CFITSIO REQUIRED)
+include_directories(${CFITSIO_INCLUDE_DIR})
+
 add_executable(runtests 
   tests/runtests.cpp
   tests/tbanddata.cpp
+  tests/tfits.cpp
   tests/tmatrix2x2.cpp
   tests/tmatrix4x4.cpp
   tests/tparallelfor.cpp
   tests/tthreadpool.cpp
   tests/tuvector.cpp
   )
-target_link_libraries(runtests ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY} ${CMAKE_THREAD_LIBS_INIT} )
+target_link_libraries(runtests ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY} ${CMAKE_THREAD_LIBS_INIT} ${CASACORE_LIBRARIES} ${CFITSIO_LIBRARY} )
 
 add_custom_target(
   execute_runtests_target ALL
