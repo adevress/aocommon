@@ -10,6 +10,9 @@
 
 namespace aocommon {
 
+/** Global function that returns the speed of light in meters per second. */
+constexpr static long double c() { return 299792458.0L; }
+
 /** Holds the meta data of a channel. */
 class ChannelInfo {
  public:
@@ -375,8 +378,6 @@ class BandData {
   size_t _channelCount;
   std::unique_ptr<double[]> _channelFrequencies;
   double _frequencyStep;
-
-  constexpr static long double c() { return 299792458.0L; }
 };
 
 }  // namespace aocommon
