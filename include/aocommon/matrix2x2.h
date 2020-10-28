@@ -1,6 +1,7 @@
 #ifndef MATRIX_2X2_H
 #define MATRIX_2X2_H
 
+#include <cmath>
 #include <complex>
 #include <limits>
 #include <sstream>
