@@ -275,13 +275,13 @@ class Matrix2x2 {
     std::complex<double> trHalf = tr * 0.5;
     e1 = trHalf + term;
     e2 = trHalf - term;
-    double limit = std::min(std::fabs(e1), std::fabs(e2)) * 1e-6;
-    if (std::fabs(matrix[2]) > limit) {
+    double limit = std::min(std::abs(e1), std::abs(e2)) * 1e-6;
+    if (std::abs(matrix[2]) > limit) {
       vec1[0] = matrix[3] - e1;
       vec1[1] = -matrix[2];
       vec2[0] = matrix[3] - e2;
       vec2[1] = -matrix[2];
-    } else if (std::fabs(matrix[1]) > limit) {
+    } else if (std::abs(matrix[1]) > limit) {
       vec1[0] = -matrix[1];
       vec1[1] = matrix[0] - e1;
       vec2[0] = -matrix[1];
