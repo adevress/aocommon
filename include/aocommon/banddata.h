@@ -78,7 +78,7 @@ class BandData {
    * table can only have a single entry, otherwise an exception is thrown.
    * @param spwTable The CASA Measurement Set spectral window table.
    */
-  explicit BandData(casacore::MSSpectralWindow& spwTable) {
+  explicit BandData(const casacore::MSSpectralWindow& spwTable) {
     if (spwTable.nrow() != 1)
       throw std::runtime_error("Set should have exactly one spectral window");
 
@@ -90,7 +90,7 @@ class BandData {
    * @param spwTable The CASA Measurement Set spectral window table.
    * @param bandIndex The entry index of the spectral window table.
    */
-  BandData(casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
+  BandData(const casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
     initFromTable(spwTable, bandIndex);
   }
 
@@ -323,7 +323,7 @@ class BandData {
   }
 
  private:
-  void initFromTable(casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
+  void initFromTable(const casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
     casacore::ROScalarColumn<int> numChanCol(
         spwTable, casacore::MSSpectralWindow::columnName(
                       casacore::MSSpectralWindowEnums::NUM_CHAN));
