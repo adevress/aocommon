@@ -323,7 +323,8 @@ class BandData {
   }
 
  private:
-  void initFromTable(const casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
+  void initFromTable(const casacore::MSSpectralWindow& spwTable,
+                     size_t bandIndex) {
     casacore::ROScalarColumn<int> numChanCol(
         spwTable, casacore::MSSpectralWindow::columnName(
                       casacore::MSSpectralWindowEnums::NUM_CHAN));

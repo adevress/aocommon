@@ -36,6 +36,7 @@ add_executable(runtests
   tests/tmatrix2x2.cpp
   tests/tmatrix4x4.cpp
   tests/tparallelfor.cpp
+  tests/tradeccoord.cpp
   tests/tthreadpool.cpp
   tests/tuvector.cpp
   )
