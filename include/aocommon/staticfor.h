@@ -117,7 +117,7 @@ class StaticFor {
   StaticFor(const StaticFor &) = delete;
 
   void run(Iter start, Iter end) {
-    if (end == start + 1 || _nThreads == 1) {
+    if (end == start + 1 || _nThreads <= 1) {
       callFunction(start, end, 0);
     } else {
       if (_threads.empty()) startThreads();

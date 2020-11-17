@@ -34,7 +34,7 @@ BOOST_AUTO_TEST_CASE(run) {
 BOOST_AUTO_TEST_CASE(resume_run) {
   std::vector<size_t> counts(20, 0);
   std::mutex mutex;
-  StaticFor<size_t> loop(4);
+  StaticFor<size_t> loop(40);
   loop.Run(0, 10, [&](size_t a, size_t b) {
     for (size_t iter = a; iter != b; ++iter) {
       std::unique_lock<std::mutex> lock(mutex);
