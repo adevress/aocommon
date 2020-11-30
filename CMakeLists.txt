@@ -33,6 +33,7 @@ add_executable(runtests
   tests/runtests.cpp
   tests/tbanddata.cpp
   tests/tfits.cpp
+  tests/thmatrix4x4.cpp
   tests/tmatrix2x2.cpp
   tests/tmatrix4x4.cpp
   tests/tparallelfor.cpp
@@ -48,5 +49,12 @@ add_custom_target(
   DEPENDS execute_runtests
 )
 add_custom_command(OUTPUT execute_runtests COMMAND runtests DEPENDS runtests)
+
+add_custom_target(
+  coverage
+  COMMAND gcovr -r .. -e '.*/tests/.*' -e '.*/CompilerIdCXX/.*'
+  COMMAND gcovr -r .. -e '.*/tests/.*' -e '.*/CompilerIdCXX/.*' --xml > coverage.xml
+  DEPENDS execute_runtests
+)
 
 message(STATUS "Flags passed to C++ compiler: " ${CMAKE_CXX_FLAGS})

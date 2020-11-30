@@ -42,4 +42,35 @@ BOOST_AUTO_TEST_CASE(construction) {
   BOOST_CHECK_CLOSE_FRACTION(bandData4.ChannelFrequency(2), 170e6, 1e-5);
 }
 
+BOOST_AUTO_TEST_CASE(copy_assignment) {
+  std::vector<ChannelInfo> channelsA{ChannelInfo(150e6, 5e6),
+                                     ChannelInfo(160e6, 5e6),
+                                     ChannelInfo(170e6, 5e6)};
+  std::vector<ChannelInfo> channelsB{
+      ChannelInfo(110e6, 10e6), ChannelInfo(120e6, 10e6),
+      ChannelInfo(130e6, 10e6), ChannelInfo(140e6, 10e6)};
+  BandData a(channelsA), b(channelsB);
+  a = b;
+  BOOST_CHECK_EQUAL(a.ChannelCount(), 4);
+  BOOST_CHECK_EQUAL(a.Channel(0).Frequency(), 110e6);
+  BOOST_CHECK_EQUAL(a.Channel(1).Frequency(), 120e6);
+  BOOST_CHECK_EQUAL(a.Channel(2).Frequency(), 130e6);
+  BOOST_CHECK_EQUAL(a.Channel(3).Frequency(), 140e6);
+  BOOST_CHECK_EQUAL(a.Channel(0).Width(), 10e6);
+  BOOST_CHECK_EQUAL(a.Channel(1).Width(), 10e6);
+  BOOST_CHECK_EQUAL(a.Channel(2).Width(), 10e6);
+  BOOST_CHECK_EQUAL(a.Channel(3).Width(), 10e6);
+}
+
+BOOST_AUTO_TEST_CASE(extrema) {
+  std::vector<ChannelInfo> channelsA{ChannelInfo(170e6, 5e6),
+                                     ChannelInfo(160e6, 5e6),
+                                     ChannelInfo(150e6, 5e6)};
+  BandData a(channelsA);
+  BOOST_CHECK_EQUAL(a.HighestFrequency(), 170e6);
+  BOOST_CHECK_EQUAL(a.LowestFrequency(), 150e6);
+  BOOST_CHECK_CLOSE(a.SmallestWavelength(), aocommon::c() / 170e6, 1e-8);
+  BOOST_CHECK_CLOSE(a.LongestWavelength(), aocommon::c() / 150e6, 1e-8);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

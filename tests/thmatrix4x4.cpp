@@ -4,10 +4,10 @@
 #include <boost/test/unit_test.hpp>
 
 #include <aocommon/hmatrix4x4.h>
-
 #include <aocommon/matrix2x2.h>
 #include <aocommon/matrix4x4.h>
 
+using aocommon::HMC4x4;
 using aocommon::MC2x2;
 using aocommon::MC4x4;
 using aocommon::Vector4;
@@ -111,8 +111,7 @@ BOOST_AUTO_TEST_CASE(product_with_vector4) {
 static void checkKroneckerProduct(const MC2x2& a, const MC2x2& x,
                                   const MC2x2& b) {
   Vector4 ref = a.Multiply(x).MultiplyHerm(b).Vec();
-  HMC4x4 product =
-      HMatrix4x4::KroneckerProduct(b.HermTranspose().Transpose(), a);
+  HMC4x4 product = HMC4x4::KroneckerProduct(b.HermTranspose().Transpose(), a);
   Vector4 v = product * x.Vec();
   for (size_t i = 0; i != 4; ++i) {
     BOOST_CHECK_CLOSE(v[i].real(), ref[i].real(), 1e-6);

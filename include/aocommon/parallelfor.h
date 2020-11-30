@@ -47,8 +47,8 @@ class ParallelFor {
    * faster.
    */
   void Run(Iter start, Iter end, std::function<void(Iter, size_t)> function) {
-    if (end == start + 1) {
-      function(start, 0);
+    if (end == start + 1 || _nThreads == 1) {
+      for (Iter iter = start; iter != end; ++iter) function(iter, 0);
     } else {
       if (_threads.empty()) startThreads();
       std::unique_lock<std::mutex> lock(_mutex);

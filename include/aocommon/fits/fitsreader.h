@@ -216,13 +216,6 @@ class FitsReader : public FitsBase {
   }
 
  private:
-  std::string readStringKey(const char* key) {
-    int status = 0;
-    char keyStr[256];
-    fits_read_key(_fitsPtr, TSTRING, key, keyStr, 0, &status);
-    checkStatus(status, _meta.filename, std::string("Read string key ") + key);
-    return std::string(keyStr);
-  }
   void readHistory() {
     int status = 0;
     int npos, moreKeys;
@@ -380,9 +373,11 @@ class FitsReader : public FitsBase {
     ReadDoubleKeyIfExists("EQUINOX", equinox);
     if (bScale != 1.0) throw std::runtime_error("Invalid value for BSCALE");
     if (bZero != 0.0) throw std::runtime_error("Invalid value for BZERO");
-    if (equinox != 2000.0)
-      throw std::runtime_error("Invalid value for EQUINOX: " +
-                               readStringKey("EQUINOX"));
+    if (equinox != 2000.0) {
+      std::string str;
+      ReadStringKeyIfExists("EQUINOX", str);
+      throw std::runtime_error("Invalid value for EQUINOX: " + str);
+    }
 
     if (ReadStringKeyIfExists("CTYPE1", tmp) && tmp != "RA---SIN" &&
         _meta.checkCType)

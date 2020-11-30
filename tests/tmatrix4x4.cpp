@@ -19,6 +19,14 @@ static void CheckMatrix(const Matrix4x4& result, const Matrix4x4& groundtruth) {
   }
 }
 
+BOOST_AUTO_TEST_CASE(construction) {
+  CheckMatrix(MC4x4(), MC4x4{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                             0.0, 0.0, 0.0, 0.0, 0.0, 0.0});
+
+  // Constructor must take 16 values if a list is given:
+  BOOST_CHECK_THROW(MC4x4({3, 4}), std::runtime_error);
+}
+
 BOOST_AUTO_TEST_CASE(unit) {
   MC4x4 unit = MC4x4::Unit();
   MC4x4 ref{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,

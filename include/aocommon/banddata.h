@@ -148,9 +148,8 @@ class BandData {
     _frequencyStep = source._frequencyStep;
     if (_channelCount != 0) {
       _channelFrequencies.reset(new double[_channelCount]);
-      for (size_t index = 0; index != _channelCount; ++index) {
-        _channelFrequencies[index] = source._channelFrequencies[index];
-      }
+      std::copy_n(source._channelFrequencies.get(), _channelCount,
+                  _channelFrequencies.get());
     } else {
       _channelFrequencies = nullptr;
     }

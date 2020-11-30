@@ -13,16 +13,17 @@ const std::string raValues[15] = {"00h00m00s",   "00h00m00.0s", "00h00m00.00s",
                                   "11:59:59.9",  "-11:59:59.9", "23:59:59.9",
                                   "23:59:59.90", "23:59:59.99", "23:59:59.999"};
 
-const std::string badRaValues[5] = {"", "00h00m00.00-", "?", "00h", "00h00m"};
+const std::string badRaValues[8] = {"",       "00h00m00.00-", "00h00m00.00s!",
+                                    "?",      "00h",          "00h00m",
+                                    "00:00*", "00:00:00.0x"};
 
 static const std::string decValues[11] = {
     "00d00m00.0s",  "90d00m00.0s",  "00.00.00.0",   "-00d00m00s",
     "-00d01m00.0s", "89.59.59.9",   "89d59m59.99s", "-89.59.59.9",
     "-89.59.59.90", "-89.59.59.99", "-89.59.59.999"};
 
-static const std::string badDecValues[11] = {
-    "", "-", "00.00.00.a", "-00d", "-00d01",
-};
+static const std::string badDecValues[7] = {
+    "", "-", "00.00.00.a", "-00d", "-00d01", "01d02m03", "05.04a"};
 
 BOOST_DATA_TEST_CASE(testRAParsesConsistently,
                      boost::unit_test::data::make(raValues)) {
