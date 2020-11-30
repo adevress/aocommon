@@ -24,9 +24,9 @@ aocommon:
     - cmake -DCMAKE_CXX_FLAGS="-coverage" -DCMAKE_EXE_LINKER_FLAGS="-coverage" ../
     - make
     # gcovr to create badge
-    - gcovr -r .. -e '.*/tests/.*' -e '.*/CompilerIdCXX/.*'
-    # gcovr to enable line coverage highlighting in MRs
-    - gcovr -r .. -e '.*/tests/.*' -e '.*/CompilerIdCXX/.*' --xml > coverage.xml
+    # This also writes the xml file to enable line coverage highlighting in MRs
+    - make coverage
   artifacts:
     reports:
       cobertura: build/coverage.xml
+      

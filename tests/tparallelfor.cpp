@@ -64,4 +64,14 @@ BOOST_AUTO_TEST_CASE(parallel2) {
                                 ref.end());
 }
 
+BOOST_AUTO_TEST_CASE(single_threaded) {
+  ParallelFor<size_t> pFor(1);
+  std::vector<size_t> counts(10, 0);
+  pFor.Run(0, 10, [&](size_t iter, size_t) { counts[iter]++; });
+
+  std::vector<size_t> ref(10, 1);
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
+                                ref.end());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

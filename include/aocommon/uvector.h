@@ -747,6 +747,7 @@ class UVector : private Alloc {
    * @param position Position of the new elements. The new elements will be
    * added before the old element at that position.
    * @param n Number of elements to add.
+   * @returns Iterator pointing to the start position of the written sequence
    */
   iterator insert_uninitialized(const_iterator position, size_t n) {
     if (capacity() < size() + n) {

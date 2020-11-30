@@ -31,6 +31,20 @@ BOOST_AUTO_TEST_CASE(run) {
                                 ref.end());
 }
 
+BOOST_AUTO_TEST_CASE(single_threaded) {
+  StaticFor<size_t> loop(1);
+  std::vector<size_t> counts(10, 0);
+  loop.Run(0, 10, [&](size_t a, size_t b) {
+    for (size_t iter = a; iter != b; ++iter) {
+      counts[iter]++;
+    }
+  });
+
+  std::vector<size_t> ref(10, 1);
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
+                                ref.end());
+}
+
 BOOST_AUTO_TEST_CASE(resume_run) {
   std::vector<size_t> counts(20, 0);
   std::mutex mutex;

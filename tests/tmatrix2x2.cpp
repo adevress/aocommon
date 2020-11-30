@@ -101,23 +101,37 @@ BOOST_AUTO_TEST_CASE(eigenvector5) {
 }
 
 BOOST_AUTO_TEST_CASE(cholesky_real) {
-  std::complex<double> matrix[4] = {1., 2., 2., 13.};
-  BOOST_CHECK(Matrix2x2::Cholesky(matrix));
-  std::complex<double> answer[4] = {1., 0., 2., 3.};
+  std::complex<double> matrixA[4] = {1., 2., 2., 13.};
+  std::complex<double> matrixB[4] = {1., 2., 2., 13.};
+  const std::complex<double> answer[4] = {1., 0., 2., 3.};
+
+  BOOST_CHECK(Matrix2x2::Cholesky(matrixA));
   for (size_t i = 0; i != 4; ++i) {
-    BOOST_CHECK_CLOSE(matrix[i].real(), answer[i].real(), 1e-6);
-    BOOST_CHECK_CLOSE(matrix[i].imag(), answer[i].imag(), 1e-6);
+    BOOST_CHECK_CLOSE(matrixA[i].real(), answer[i].real(), 1e-6);
+    BOOST_CHECK_CLOSE(matrixA[i].imag(), answer[i].imag(), 1e-6);
+  }
+
+  Matrix2x2::UncheckedCholesky(matrixB);
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_CLOSE(matrixB[i].real(), answer[i].real(), 1e-6);
+    BOOST_CHECK_CLOSE(matrixB[i].imag(), answer[i].imag(), 1e-6);
   }
 }
 
 BOOST_AUTO_TEST_CASE(cholesky_complex) {
-  std::complex<double> matrix[4] = {{1., 0.}, {2., -5.}, {2., 5.}, {38., 0.}};
-  BOOST_CHECK(Matrix2x2::Cholesky(matrix));
+  std::complex<double> matrixA[4] = {{1., 0.}, {2., -5.}, {2., 5.}, {38., 0.}};
+  std::complex<double> matrixB[4] = {{1., 0.}, {2., -5.}, {2., 5.}, {38., 0.}};
   std::complex<double> answer[4] = {{1., 0.}, {0., 0.}, {2., 5.}, {3., 0.}};
-
+  BOOST_CHECK(Matrix2x2::CheckedCholesky(matrixA));
   for (size_t i = 0; i != 4; ++i) {
-    BOOST_CHECK_CLOSE(matrix[i].real(), answer[i].real(), 1e-6);
-    BOOST_CHECK_CLOSE(matrix[i].imag(), answer[i].imag(), 1e-6);
+    BOOST_CHECK_CLOSE(matrixA[i].real(), answer[i].real(), 1e-6);
+    BOOST_CHECK_CLOSE(matrixA[i].imag(), answer[i].imag(), 1e-6);
+  }
+
+  Matrix2x2::UncheckedCholesky(matrixB);
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_CLOSE(matrixB[i].real(), answer[i].real(), 1e-6);
+    BOOST_CHECK_CLOSE(matrixB[i].imag(), answer[i].imag(), 1e-6);
   }
 }
 
@@ -131,6 +145,151 @@ BOOST_AUTO_TEST_CASE(cholesky_not_positive) {
   std::complex<double> not_hermitian[4] = {
       {1., 0.}, {1., 0.}, {2., 0.}, {1., 0.}};  // not hermitian
   BOOST_CHECK(!Matrix2x2::CheckedCholesky(not_hermitian));
+}
+
+BOOST_AUTO_TEST_CASE(eigen_value_and_vectors_real) {
+  double m[] = {4.0, 1.0, 0.0, 4.0};
+
+  double e1, e2, vec1[2], vec2[2];
+  Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
+
+  BOOST_CHECK_CLOSE(e1, 4.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2, 4.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec1[0], -1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[1], 0.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec2[0], -1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[1], 0.0, 1e-5);
+
+  // Of course this is no longer necessary when the above checks
+  // are already done, but e.g. signs are actually ambiguous in
+  // above equations, so this is the real equation that should hold:
+  BOOST_CHECK_CLOSE(m[0] * vec1[0] + m[1] * vec1[1], e1 * vec1[0], 1e-5);
+  BOOST_CHECK_CLOSE(m[2] * vec1[0] + m[3] * vec1[1], e1 * vec1[1], 1e-5);
+}
+
+BOOST_AUTO_TEST_CASE(eigen_value_and_vectors_complex) {
+  std::complex<double> m[] = {
+      std::complex<double>(4.0, 1.0), std::complex<double>(1.0, 0.0),
+      std::complex<double>(0.0, 0.0), std::complex<double>(4.0, 1.0)};
+
+  std::complex<double> e1, e2, vec1[2], vec2[2];
+  Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
+
+  BOOST_CHECK_CLOSE(e1.real(), 4.0, 1e-5);
+  BOOST_CHECK_CLOSE(e1.imag(), 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2.real(), 4.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2.imag(), 1.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec1[0].real(), -1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[0].imag(), 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[1].real(), 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[1].imag(), 0.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec2[0].real(), -1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[0].imag(), 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[1].real(), 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[1].imag(), 0.0, 1e-5);
+
+  BOOST_CHECK_LT(std::abs(m[0] * vec1[0] + m[1] * vec1[1] - e1 * vec1[0]),
+                 1e-5);
+  BOOST_CHECK_LT(std::abs(m[2] * vec1[0] + m[3] * vec1[1] - e1 * vec1[1]),
+                 1e-5);
+}
+
+BOOST_AUTO_TEST_CASE(eigen_value_order_real) {
+  // Test a specific case for which the eigen vector order
+  // is "ambiguous". vec1 should always be associated with
+  // e1, and vec2 with e2.
+  // vec1 = { 0 , 1 }
+  // vec2 = { 1 , 0 }
+  // e1 = 4, e2 = 3
+  // m {0, 1}^T = {0, 4} and m {1, 0}^T = {3, 0}
+  // m = [ 3 0 ; 0 4 ]
+  double m[] = {3.0, 0.0, 0.0, 4.0};
+
+  double e1, e2, vec1[2], vec2[2];
+  Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
+
+  BOOST_CHECK_CLOSE(e1, 4.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2, 3.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec1[0], 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[1], 1.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec2[0], 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[1], 0.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(m[0] * vec1[0] + m[1] * vec1[1], e1 * vec1[0], 1e-5);
+  BOOST_CHECK_CLOSE(m[2] * vec1[0] + m[3] * vec1[1], e1 * vec1[1], 1e-5);
+}
+
+BOOST_AUTO_TEST_CASE(eigen_value_order1_complex) {
+  // Test a specific case for which the eigen vector order
+  // is "ambiguous". vec1 should always be associated with
+  // e1, and vec2 with e2.
+  // vec1 = { 0 , 1 }
+  // vec2 = { 1 , 0 }
+  // e1 = 4 + i, e2 = 3 + i
+  // m {0, 1}^T = {0, 4+i} and m {1, 0}^T = {3+i, 0}
+  // m = [ 3+i 0 ; 0 4+i ]
+  std::complex<double> m[] = {
+      std::complex<double>(3.0, 1.0), std::complex<double>(0.0, 0.0),
+      std::complex<double>(0.0, 0.0), std::complex<double>(4.0, 1.0)};
+
+  std::complex<double> e1, e2, vec1[2], vec2[2];
+  Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
+
+  BOOST_CHECK_CLOSE(e1.real(), 4.0, 1e-5);
+  BOOST_CHECK_CLOSE(e1.imag(), 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2.real(), 3.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2.imag(), 1.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec1[0].real(), 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[1].real(), 1.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec2[0].real(), 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[1].real(), 0.0, 1e-5);
+
+  const std::complex<double> lhs1 = m[0] * vec1[0] + m[1] * vec1[1],
+                             rhs1 = e1 * vec1[0],
+                             lhs2 = m[2] * vec1[0] + m[3] * vec1[1],
+                             rhs2 = e1 * vec1[1];
+  BOOST_CHECK_LT(std::abs(lhs1 - rhs1), 1e-5);
+  BOOST_CHECK_LT(std::abs(lhs2 - rhs2), 1e-5);
+}
+
+BOOST_AUTO_TEST_CASE(eigen_value_order2_complex) {
+  // vec1 = { 1 , 0 }
+  // vec2 = { 0 , 1 }
+  // e1 = 4 + i, e2 = 3 + i
+  // m {1, 0}^T = {4+i, 0} and m {0, 1}^T = {0, 3+i}
+  // m = [ 4+i 0 ; 0 3+i ]
+  std::complex<double> m[] = {
+      std::complex<double>(4.0, 1.0), std::complex<double>(0.0, 0.0),
+      std::complex<double>(0.0, 0.0), std::complex<double>(3.0, 1.0)};
+
+  std::complex<double> e1, e2, vec1[2], vec2[2];
+  Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
+
+  BOOST_CHECK_CLOSE(e1.real(), 4.0, 1e-5);
+  BOOST_CHECK_CLOSE(e1.imag(), 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2.real(), 3.0, 1e-5);
+  BOOST_CHECK_CLOSE(e2.imag(), 1.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec1[0].real(), 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec1[1].real(), 0.0, 1e-5);
+
+  BOOST_CHECK_CLOSE(vec2[0].real(), 0.0, 1e-5);
+  BOOST_CHECK_CLOSE(vec2[1].real(), 1.0, 1e-5);
+
+  const std::complex<double> lhs1 = m[0] * vec1[0] + m[1] * vec1[1],
+                             rhs1 = e1 * vec1[0],
+                             lhs2 = m[2] * vec1[0] + m[3] * vec1[1],
+                             rhs2 = e1 * vec1[1];
+  BOOST_CHECK_LT(std::abs(lhs1 - rhs1), 1e-5);
+  BOOST_CHECK_LT(std::abs(lhs2 - rhs2), 1e-5);
 }
 
 BOOST_AUTO_TEST_CASE(evdecomposition) {

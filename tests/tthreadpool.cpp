@@ -1,7 +1,7 @@
 #include <iostream>
 #include <cmath>
 
-#include <unistd.h>  // for sleep
+#include <unistd.h>  // for usleep
 
 #include <aocommon/threadpool.h>
 
@@ -14,6 +14,8 @@ BOOST_AUTO_TEST_SUITE(threadpool)
 BOOST_AUTO_TEST_CASE(empty) {
   ThreadPool();
   BOOST_CHECK(true);
+
+  BOOST_CHECK_THROW(ThreadPool(0), std::runtime_error);
 }
 
 BOOST_AUTO_TEST_CASE(single) {
@@ -49,7 +51,7 @@ BOOST_AUTO_TEST_CASE(slow_task) {
   ThreadPool pool;
   std::vector<size_t> counts(5 * pool.NThreads(), 0);
   pool.For(0, 5 * pool.NThreads(), [&](size_t iter, size_t) {
-    sleep(1);
+    usleep(1000);
     std::unique_lock<std::mutex> lock(mutex);
     counts[iter]++;
   });

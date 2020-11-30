@@ -106,6 +106,13 @@ void test() {
   BOOST_CHECK(vec[999] == 10);
   BOOST_CHECK(vec.capacity() >= 1000);
 
+  // resize that changes capacity
+  Vec().swap(vec);
+  vec.resize(5, 10);
+  BOOST_CHECK_EQUAL(vec.size(), 5);
+  vec.resize(1000, 10);
+  BOOST_CHECK_EQUAL(vec.size(), 1000);
+
   // reserve
   vec.reserve(0);
   BOOST_CHECK(vec.capacity() >= 1000);
@@ -115,17 +122,23 @@ void test() {
   BOOST_CHECK(vec.capacity() >= 1000);
 
   // shrink_to_fit
+  vec.resize(1000, 3);
+  vec.resize(5);
   vec.shrink_to_fit();
-  BOOST_CHECK(vec.size() == 0);
-  BOOST_CHECK(vec.capacity() == 0);
+  BOOST_CHECK_EQUAL(vec.size(), 5);
+
+  vec = Vec();
+  vec.shrink_to_fit();
+  BOOST_CHECK_EQUAL(vec.size(), 0);
+  BOOST_CHECK_EQUAL(vec.capacity(), 0);
 
   vec.push_back(3);
   vec.push_back(7);
   vec.shrink_to_fit();
-  BOOST_CHECK(vec.size() == 2);
-  BOOST_CHECK(vec.capacity() == 2);
-  BOOST_CHECK(vec[0] == 3);
-  BOOST_CHECK(vec[1] == 7);
+  BOOST_CHECK_EQUAL(vec.size(), 2);
+  BOOST_CHECK_EQUAL(vec.capacity(), 2);
+  BOOST_CHECK_EQUAL(vec[0], 3);
+  BOOST_CHECK_EQUAL(vec[1], 7);
 
   // at
   BOOST_CHECK(vec.at(0) == 3);
@@ -233,15 +246,24 @@ void test() {
   BOOST_CHECK(vec[2] == 3);
   BOOST_CHECK(vec[3] == 4);
 
+  typename Vec::iterator insert_iter = vec.insert(vec.begin() + 2, 1000, 7);
+  BOOST_CHECK_EQUAL(insert_iter - vec.begin(), 2);
+  BOOST_CHECK_EQUAL(vec.size(), 1004);
+
   // insert_uninitialized
   vec = Vec(1000);
   vec.push_back(16);
-  BOOST_CHECK(insert_uninitialized(vec, vec.begin() + 1001, 1) - vec.begin() ==
-              1001);
-  BOOST_CHECK(insert_uninitialized(vec, vec.begin() + 1001, 1) - vec.begin() ==
-              1001);
-  BOOST_CHECK(vec.size() == 1003);
-  BOOST_CHECK(vec[1000] == 16);
+  BOOST_CHECK_EQUAL(
+      insert_uninitialized(vec, vec.begin() + 1001, 1) - vec.begin(), 1001);
+  BOOST_CHECK_EQUAL(
+      insert_uninitialized(vec, vec.begin() + 1001, 1) - vec.begin(), 1001);
+  BOOST_CHECK_EQUAL(vec.size(), 1003);
+  BOOST_CHECK_EQUAL(vec[1000], 16);
+
+  // insert_uninitialized with (likely) capacity change
+  typename Vec::iterator uinsert_iter =
+      insert_uninitialized(vec, vec.begin() + 1003, 5000);
+  BOOST_CHECK_EQUAL(uinsert_iter - vec.begin(), 1003);
 
   vec[1001] = 37;
   // GNU C++ doesn't return something yet, so skip for now
@@ -467,22 +489,27 @@ void testBadAllocs() {
   BOOST_CHECK(vec[0] == 1);
 }
 
-template <typename Tp>
+template <typename Tp, typename Propagate_on_container_copy = std::true_type,
+          typename Propagate_on_container_move = std::true_type>
 class IdAllocater {
  public:
+  typedef IdAllocater<Tp, Propagate_on_container_copy,
+                      Propagate_on_container_move>
+      Myself;
   typedef std::size_t size_type;
   typedef Tp value_type;
   typedef Tp* pointer;
   typedef std::true_type propagate_on_container_swap;
-  typedef std::true_type propagate_on_container_copy_assignment;
-  typedef std::true_type propagate_on_container_move_assignment;
+  typedef Propagate_on_container_copy propagate_on_container_copy_assignment;
+  typedef Propagate_on_container_move propagate_on_container_move_assignment;
   IdAllocater(size_t id) : _id(id) {}
-  bool operator==(const IdAllocater<Tp>& rhs) { return rhs._id == _id; }
-  IdAllocater<Tp> operator=(const IdAllocater<Tp>& rhs) {
+  bool operator==(const Myself& rhs) const { return rhs._id == _id; }
+  bool operator!=(const Myself& rhs) const { return rhs._id != _id; }
+  Myself& operator=(const IdAllocater<Tp>& rhs) {
     _id = rhs._id;
     return *this;
   }
-  IdAllocater<Tp> select_on_container_copy_construction() const {
+  Myself select_on_container_copy_construction() const {
     return IdAllocater(_id + 10);
   }
   size_t Id() const { return _id; }
@@ -586,28 +613,59 @@ void testExtensions() {
   BOOST_CHECK(vecD[0] == 42);
 }
 
-BOOST_AUTO_TEST_CASE(all) {
-  // std::cout << "== std::vector<int> ==\n";
-  test<std::vector<int>>();
-  // std::cout << "\n== UVector<int> ==\n";
-  test<aocommon::UVector<int>>();
-  // std::cout << "\n== UVector<long int> ==\n";
-  test<aocommon::UVector<long int>>();
-  // std::cout << "\n== std::vector<int> allocator ==\n";
+template <typename Vec>
+void testAllocatorPropagation() {
+  // These vectors should NOT propagate on copy:
+  Vec vecA(3, 0, IdAllocater<int, std::false_type, std::false_type>(4)),
+      vecB(3, 0, IdAllocater<int, std::false_type, std::false_type>(5));
+  Vec vecC(vecA);
+  BOOST_CHECK_EQUAL(vecA.get_allocator().Id(), 4);
+  BOOST_CHECK_EQUAL(vecB.get_allocator().Id(), 5);
+  BOOST_CHECK_EQUAL(vecC.get_allocator().Id(), 14);
+  BOOST_CHECK_EQUAL_COLLECTIONS(vecA.begin(), vecA.end(), vecC.begin(),
+                                vecC.end());
+  vecC = vecB;
+  BOOST_CHECK_EQUAL(vecA.get_allocator().Id(), 4);
+  BOOST_CHECK_EQUAL(vecB.get_allocator().Id(), 5);
+  BOOST_CHECK_EQUAL(vecC.get_allocator().Id(), 14);
+  BOOST_CHECK_EQUAL_COLLECTIONS(vecB.begin(), vecB.end(), vecC.begin(),
+                                vecC.end());
+  Vec bigvec(1000, 1, IdAllocater<int, std::false_type, std::false_type>(7));
+  vecA = bigvec;
+  BOOST_CHECK_EQUAL(vecA.get_allocator().Id(), 4);
+  BOOST_CHECK_EQUAL_COLLECTIONS(vecA.begin(), vecA.end(), bigvec.begin(),
+                                bigvec.end());
+
+  vecA = Vec(3, 0, IdAllocater<int, std::false_type, std::false_type>(4));
+  vecC = vecA;
+  vecB = std::move(vecA);
+  BOOST_CHECK_EQUAL(vecB.get_allocator().Id(), 5);
+  BOOST_CHECK_EQUAL_COLLECTIONS(vecB.begin(), vecB.end(), vecC.begin(),
+                                vecC.end());
+  vecC = bigvec;
+  vecB = std::move(bigvec);
+  BOOST_CHECK_EQUAL(vecB.get_allocator().Id(), 5);
+  BOOST_CHECK_EQUAL_COLLECTIONS(vecB.begin(), vecB.end(), vecC.begin(),
+                                vecC.end());
+}
+
+BOOST_AUTO_TEST_CASE(std_vector_int) { test<std::vector<int>>(); }
+BOOST_AUTO_TEST_CASE(uvector_int) { test<aocommon::UVector<int>>(); }
+BOOST_AUTO_TEST_CASE(uvector_long_int) { test<aocommon::UVector<long int>>(); }
+BOOST_AUTO_TEST_CASE(std_vector_allocator) {
   testBadAllocs<std::vector<int, FailingAllocator<int>>>();
   testAllocater<std::vector<int, IdAllocater<int>>>();
-  // std::cout << "\n== UVector<int> allocator ==\n";
+  testAllocatorPropagation<
+      std::vector<int, IdAllocater<int, std::false_type, std::false_type>>>();
+}
+BOOST_AUTO_TEST_CASE(uvector_allocator) {
   testBadAllocs<aocommon::UVector<int, FailingAllocator<int>>>();
   testAllocater<aocommon::UVector<int, IdAllocater<int>>>();
-
+  testAllocatorPropagation<aocommon::UVector<
+      int, IdAllocater<int, std::false_type, std::false_type>>>();
+}
+BOOST_AUTO_TEST_CASE(uvector_extensions) {
   testExtensions<aocommon::UVector<int>>();
-
-  // std::cout << "is_pod<int> = " << std::is_pod<int>() << '\n';
-  // std::cout << "is_pod<std::pair<int,int> > = " <<
-  // std::is_pod<std::pair<int,int> >() << '\n'; std::cout <<
-  // "is_trivial<std::pair<int,int> > = " << std::is_trivial<std::pair<int,int>
-  // >() << '\n'; std::cout << "is_standard_layout<std::pair<int,int> > = " <<
-  // std::is_standard_layout<std::pair<int,int> >() << '\n';
 }
 
 BOOST_AUTO_TEST_SUITE_END()

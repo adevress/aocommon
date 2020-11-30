@@ -197,16 +197,16 @@ class Matrix2x2 {
     // Use quadratic formula, with a=1.
     double b = -temp[0].real() - temp[3].real(),
            c = temp[0].real() * temp[3].real() - (temp[1] * temp[2]).real(),
-           d = b * b - (4.0 * 1.0) * c, sqrtd = sqrt(d);
+           d = b * b - (4.0 * 1.0) * c, sqrtd = std::sqrt(d);
 
-    e1 = sqrt((-b + sqrtd) * 0.5);
-    e2 = sqrt((-b - sqrtd) * 0.5);
+    e1 = std::sqrt((-b + sqrtd) * 0.5);
+    e2 = std::sqrt((-b - sqrtd) * 0.5);
   }
 
   static void EigenValues(const double* matrix, double& e1, double& e2) {
     double tr = matrix[0] + matrix[3];
     double d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
-    double term = sqrt(tr * tr * 0.25 - d);
+    double term = std::sqrt(tr * tr * 0.25 - d);
     double trHalf = tr * 0.5;
     e1 = trHalf + term;
     e2 = trHalf - term;
@@ -218,7 +218,7 @@ class Matrix2x2 {
                           std::complex<ValType>& e2) {
     std::complex<ValType> tr = matrix[0] + matrix[3];
     std::complex<ValType> d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
-    std::complex<ValType> term = sqrt(tr * tr * ValType(0.25) - d);
+    std::complex<ValType> term = std::sqrt(tr * tr * ValType(0.25) - d);
     std::complex<ValType> trHalf = tr * ValType(0.5);
     e1 = trHalf + term;
     e2 = trHalf - term;
@@ -310,8 +310,8 @@ class Matrix2x2 {
   static void SquareRoot(double* matrix) {
     double tr = matrix[0] + matrix[3];
     double d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
-    double s = /*+/-*/ sqrt(d);
-    double t = /*+/-*/ sqrt(tr + 2.0 * s);
+    double s = /*+/-*/ std::sqrt(d);
+    double t = /*+/-*/ std::sqrt(tr + 2.0 * s);
     if (t != 0.0) {
       matrix[0] = (matrix[0] + s) / t;
       matrix[1] = (matrix[1] / t);
@@ -331,8 +331,8 @@ class Matrix2x2 {
   static void SquareRoot(std::complex<double>* matrix) {
     std::complex<double> tr = matrix[0] + matrix[3];
     std::complex<double> d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
-    std::complex<double> s = /*+/-*/ sqrt(d);
-    std::complex<double> t = /*+/-*/ sqrt(tr + 2.0 * s);
+    std::complex<double> s = /*+/-*/ std::sqrt(d);
+    std::complex<double> t = /*+/-*/ std::sqrt(tr + 2.0 * s);
     if (t != 0.0) {
       matrix[0] = (matrix[0] + s) / t;
       matrix[1] = (matrix[1] / t);
@@ -361,10 +361,10 @@ class Matrix2x2 {
     // ( a 0 ) ( a* b* ) = ( aa* ;    ab*    )
     // ( b c ) ( 0  c* )   ( a*b ; bb* + cc* )
     // With a and c necessarily real.
-    double a = sqrt(matrix[0].real());
+    double a = std::sqrt(matrix[0].real());
     std::complex<double> b = std::conj(matrix[1] / a);
     double bbConj = b.real() * b.real() + b.imag() * b.imag();
-    double c = sqrt(matrix[3].real() - bbConj);
+    double c = std::sqrt(matrix[3].real() - bbConj);
     matrix[0] = a;
     matrix[1] = 0.0;
     matrix[2] = b;
@@ -377,12 +377,12 @@ class Matrix2x2 {
    */
   static bool Cholesky(std::complex<double>* matrix) {
     if (matrix[0].real() < 0.0) return false;
-    double a = sqrt(matrix[0].real());
+    double a = std::sqrt(matrix[0].real());
     std::complex<double> b = std::conj(matrix[1] / a);
     double bbConj = b.real() * b.real() + b.imag() * b.imag();
     double cc = matrix[3].real() - bbConj;
     if (cc < 0.0) return false;
-    double c = sqrt(cc);
+    double c = std::sqrt(cc);
     matrix[0] = a;
     matrix[1] = 0.0;
     matrix[2] = b;
