@@ -26,6 +26,14 @@ static void CheckMatrix(const Matrix& result, const Matrix& groundtruth) {
   }
 }
 
+BOOST_AUTO_TEST_CASE(zero) {
+  HMC4x4 zero = HMC4x4::Zero();
+  HMC4x4 ref{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+             0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+  CheckMatrix(zero, ref);
+  CheckMatrix(zero.ToMatrix(), MC4x4::Zero());
+}
+
 BOOST_AUTO_TEST_CASE(unit) {
   HMC4x4 unit = HMC4x4::Unit();
   HMC4x4 ref{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
@@ -47,6 +55,13 @@ BOOST_AUTO_TEST_CASE(inversion) {
 
   HMC4x4 m3;
   BOOST_CHECK(!m3.Invert());
+}
+
+BOOST_AUTO_TEST_CASE(from_data) {
+  // Identity matrix
+  HMC4x4 m = HMC4x4::FromData({1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
+                               0.0, 0.0, 0.0, 0.0, 0.0, 1.0});
+  CheckMatrix(m, HMC4x4::Unit());
 }
 
 BOOST_AUTO_TEST_CASE(indexing1) {
@@ -74,9 +89,22 @@ BOOST_AUTO_TEST_CASE(indexing2) {
 }
 
 BOOST_AUTO_TEST_CASE(scalar_product) {
-  CheckMatrix(HMC4x4::Unit() * 2.0,
-              HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0,
-                     0.0, 0.0, 0.0, 2.0});
+  HMC4x4 ref = HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0,
+                      0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0};
+  // scalar multiplication
+  CheckMatrix(HMC4x4::Unit() * 2.0, ref);
+  // scalar multiplication-assignment
+  HMC4x4 m = HMC4x4::Unit();
+  m *= 2.0;
+  CheckMatrix(m, ref);
+}
+
+BOOST_AUTO_TEST_CASE(scalar_division) {
+  HMC4x4 m = HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0,
+                    0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0};
+  // scalar division-assignment
+  m /= 2.0;
+  CheckMatrix(m, HMC4x4::Unit());
 }
 
 BOOST_AUTO_TEST_CASE(product_with_vector4) {

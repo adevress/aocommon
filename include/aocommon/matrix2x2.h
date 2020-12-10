@@ -7,10 +7,22 @@
 #include <sstream>
 
 namespace aocommon {
-
+/**
+ * Class implements a vector with length 4 of complex-valued doubles.
+ *
+ */
 class Vector4 {
  public:
+  /**
+   * Default constructor
+   *
+   */
   Vector4(){};
+
+  /**
+   * Construct a Vector4 object from four complex-valued numbers.
+   *
+   */
   Vector4(std::complex<double> a, std::complex<double> b,
           std::complex<double> c, std::complex<double> d) {
     _data[0] = a;
@@ -18,8 +30,16 @@ class Vector4 {
     _data[2] = c;
     _data[3] = d;
   };
+
+  /**
+   * Index Vector4 object
+   */
   std::complex<double>& operator[](size_t i) { return _data[i]; }
   const std::complex<double>& operator[](size_t i) const { return _data[i]; }
+
+  /**
+   * Get pointer to underlying data
+   */
   std::complex<double>* data() { return _data; }
   const std::complex<double>* data() const { return _data; }
 
@@ -27,29 +47,54 @@ class Vector4 {
   std::complex<double> _data[4];
 };
 
+/**
+ * Class wraps functionality around a size 4 pointer
+ * as if it were a 2x2 matrix.
+ *
+ */
 class Matrix2x2 {
  public:
+  /**
+   * Copy complex-valued source buffer to complex-valued dest buffer.
+   *
+   * TODO: seems redundant?
+   */
   template <typename LHS_T, typename RHS_T>
   static void Assign(std::complex<LHS_T>* dest,
                      const std::complex<RHS_T>* source) {
     for (size_t p = 0; p != 4; ++p) dest[p] = source[p];
   }
 
+  /**
+   * Copy source buffer to dest buffer.
+   *
+   */
   template <typename LHS_T, typename RHS_T>
   static void Assign(LHS_T* dest, const RHS_T* source) {
     for (size_t p = 0; p != 4; ++p) dest[p] = source[p];
   }
 
+  /**
+   * Add assign rhs buffer to complex-valued dest buffer.
+   */
   template <typename T, typename RHS_T>
   static void Add(std::complex<T>* dest, const RHS_T* rhs) {
     for (size_t p = 0; p != 4; ++p) dest[p] += rhs[p];
   }
 
+  /**
+   * Subtract assign complex-valued rhs buffer to complex-valued dest buffer.
+   * Assumes that T and RHS_T admit an implicit conversion.
+   *
+   */
   template <typename T>
   static void Subtract(std::complex<T>* dest, const std::complex<T>* rhs) {
     for (size_t p = 0; p != 4; ++p) dest[p] -= rhs[p];
   }
 
+  /**
+   * Check if all entries in matrix are finite
+   */
   template <typename T>
   static bool IsFinite(const std::complex<T>* matrix) {
     return std::isfinite(matrix[0].real()) && std::isfinite(matrix[0].imag()) &&
@@ -58,21 +103,38 @@ class Matrix2x2 {
            std::isfinite(matrix[3].real()) && std::isfinite(matrix[3].imag());
   }
 
+  /**
+   * Scalar multiplication of matrix
+   *
+   * TODO: seems redundant
+   */
   template <typename T>
   static void ScalarMultiply(std::complex<T>* dest, T factor) {
     for (size_t p = 0; p != 4; ++p) dest[p] *= factor;
   }
 
+  /**
+   * Scalar multiplication of matrix.
+   *
+   * TODO: makes previous ScalarMultiply redundant when templating as
+   * template <typename LHS_T, typename RHS_T>
+   */
   template <typename T>
   static void ScalarMultiply(T* dest, T factor) {
     for (size_t p = 0; p != 4; ++p) dest[p] *= factor;
   }
 
+  /**
+   * Multiply rhs matrix with factor, then add assign to lhs matrix
+   */
   template <typename T, typename RHS>
   static void MultiplyAdd(std::complex<T>* dest, const RHS* rhs, T factor) {
     for (size_t p = 0; p != 4; ++p) dest[p] += rhs[p] * factor;
   }
 
+  /**
+   * Matrix multiplication
+   */
   template <typename ComplType, typename LHS_T, typename RHS_T>
   static void ATimesB(std::complex<ComplType>* dest, const LHS_T* lhs,
                       const RHS_T* rhs) {
@@ -82,6 +144,11 @@ class Matrix2x2 {
     dest[3] = lhs[2] * rhs[1] + lhs[3] * rhs[3];
   }
 
+  /**
+   * Add assign matrix multiplication to destination buffer
+   *
+   * TODO: use templated type?
+   */
   static void PlusATimesB(std::complex<double>* dest,
                           const std::complex<double>* lhs,
                           const std::complex<double>* rhs) {
@@ -91,6 +158,12 @@ class Matrix2x2 {
     dest[3] += lhs[2] * rhs[1] + lhs[3] * rhs[3];
   }
 
+  /**
+   * Matrix multiplication of matrix a with the Hermitian transpose of matrix B,
+   * , i.e. A * B^H
+   *
+   * TODO: seems unnecessary to use three templated types
+   */
   template <typename ComplType, typename LHS_T, typename RHS_T>
   static void ATimesHermB(std::complex<ComplType>* dest, const LHS_T* lhs,
                           const RHS_T* rhs) {
@@ -100,6 +173,12 @@ class Matrix2x2 {
     dest[3] = lhs[2] * std::conj(rhs[2]) + lhs[3] * std::conj(rhs[3]);
   }
 
+  /**
+   * Add assign matrix multiplication of matrix a with the
+   * Hermitian transpose of matrix B, i.e. A * B^H
+   *
+   * TODO: seems unnecessary to use three templated types
+   */
   template <typename ComplType, typename LHS_T, typename RHS_T>
   static void PlusATimesHermB(std::complex<ComplType>* dest, const LHS_T* lhs,
                               const RHS_T* rhs) {
@@ -109,6 +188,10 @@ class Matrix2x2 {
     dest[3] += lhs[2] * std::conj(rhs[2]) + lhs[3] * std::conj(rhs[3]);
   }
 
+  /**
+   * Matrix multiplication of the Hermitian transpose of matrix A with matrix B,
+   * i.e. A^H * B
+   */
   template <typename ComplType, typename LHS_T, typename RHS_T>
   static void HermATimesB(std::complex<ComplType>* dest, const LHS_T* lhs,
                           const RHS_T* rhs) {
@@ -118,6 +201,10 @@ class Matrix2x2 {
     dest[3] = std::conj(lhs[1]) * rhs[1] + std::conj(lhs[3]) * rhs[3];
   }
 
+  /**
+   * Matrix multiplication of the Hermitian transpose of matrix A with Hermitian
+   * transpose of B, i.e. A^H * B^H
+   */
   static void HermATimesHermB(std::complex<double>* dest,
                               const std::complex<double>* lhs,
                               const std::complex<double>* rhs) {
@@ -131,6 +218,11 @@ class Matrix2x2 {
               std::conj(lhs[3]) * std::conj(rhs[3]);
   }
 
+  /**
+   * Add assign matrix multiplication A^H * B to the destination buffer.
+   *
+   * TODO: seems redundant to template three types
+   */
   template <typename ComplType, typename LHS_T, typename RHS_T>
   static void PlusHermATimesB(std::complex<ComplType>* dest, const LHS_T* lhs,
                               const RHS_T* rhs) {
@@ -140,20 +232,26 @@ class Matrix2x2 {
     dest[3] += std::conj(lhs[1]) * rhs[1] + std::conj(lhs[3]) * rhs[3];
   }
 
+  /**
+   * Compute matrix inverse
+   */
   template <typename T>
   static bool Invert(T* matrix) {
     T d = ((matrix[0] * matrix[3]) - (matrix[1] * matrix[2]));
     if (d == T(0.0)) return false;
-    T oneOverDeterminant = T(1.0) / d;
+    T determinant_reciprocal = T(1.0) / d;
     T temp;
-    temp = matrix[3] * oneOverDeterminant;
-    matrix[1] = -matrix[1] * oneOverDeterminant;
-    matrix[2] = -matrix[2] * oneOverDeterminant;
-    matrix[3] = matrix[0] * oneOverDeterminant;
+    temp = matrix[3] * determinant_reciprocal;
+    matrix[1] = -matrix[1] * determinant_reciprocal;
+    matrix[2] = -matrix[2] * determinant_reciprocal;
+    matrix[3] = matrix[0] * determinant_reciprocal;
     matrix[0] = temp;
     return true;
   }
 
+  /**
+   * Compute conjugate transpose (a.k.a. Hermitian transpose) of matrix
+   */
   template <typename T>
   static void ConjugateTranspose(T* matrix) {
     matrix[0] = std::conj(matrix[0]);
@@ -163,16 +261,20 @@ class Matrix2x2 {
     matrix[3] = std::conj(matrix[3]);
   }
 
+  /**
+   * Multiply lhs buffer with inverse of rhs buffer. Returns false if
+   * rhs not invertible.
+   */
   static bool MultiplyWithInverse(std::complex<double>* lhs,
                                   const std::complex<double>* rhs) {
     std::complex<double> d = ((rhs[0] * rhs[3]) - (rhs[1] * rhs[2]));
     if (d == 0.0) return false;
-    std::complex<double> oneOverDeterminant = 1.0 / d;
+    std::complex<double> determinant_reciprocal = 1.0 / d;
     std::complex<double> temp[4];
-    temp[0] = rhs[3] * oneOverDeterminant;
-    temp[1] = -rhs[1] * oneOverDeterminant;
-    temp[2] = -rhs[2] * oneOverDeterminant;
-    temp[3] = rhs[0] * oneOverDeterminant;
+    temp[0] = rhs[3] * determinant_reciprocal;
+    temp[1] = -rhs[1] * determinant_reciprocal;
+    temp[2] = -rhs[2] * determinant_reciprocal;
+    temp[3] = rhs[0] * determinant_reciprocal;
 
     std::complex<double> temp2 = lhs[0];
     lhs[0] = lhs[0] * temp[0] + lhs[1] * temp[2];
@@ -184,6 +286,9 @@ class Matrix2x2 {
     return true;
   }
 
+  /**
+   * Compute singular values of the matrix buffer
+   */
   static void SingularValues(const std::complex<double>* matrix, double& e1,
                              double& e2) {
     // This is not the ultimate fastest method, since we
@@ -203,6 +308,10 @@ class Matrix2x2 {
     e2 = std::sqrt((-b - sqrtd) * 0.5);
   }
 
+  /**
+   * Compute eigen values of input matrix buffer. It assumes that the
+   * determinant > 0, so that eigenvalues are real.
+   */
   static void EigenValues(const double* matrix, double& e1, double& e2) {
     double tr = matrix[0] + matrix[3];
     double d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
@@ -212,6 +321,11 @@ class Matrix2x2 {
     e2 = trHalf - term;
   }
 
+  /**
+   * Compute the eigen values of a complex matrix.
+   *
+   * TODO: can probably be merged with previous method.
+   */
   template <typename ValType>
   static void EigenValues(const std::complex<ValType>* matrix,
                           std::complex<ValType>& e1,
@@ -224,6 +338,10 @@ class Matrix2x2 {
     e2 = trHalf - term;
   }
 
+  /**
+   * Compute eigen values and vectors for real matrix. Assumes
+   * the determinant > 0.
+   */
   static void EigenValuesAndVectors(const double* matrix, double& e1,
                                     double& e2, double* vec1, double* vec2) {
     double tr = matrix[0] + matrix[3];
@@ -264,6 +382,12 @@ class Matrix2x2 {
     }
   }
 
+  /**
+   * Compute eigen values and vectors for complex-valued matrix. Assumes
+   * the determinant > 0.
+   *
+   * TODO: can probably be merged with previous method
+   */
   static void EigenValuesAndVectors(const std::complex<double>* matrix,
                                     std::complex<double>& e1,
                                     std::complex<double>& e2,
@@ -307,6 +431,11 @@ class Matrix2x2 {
     }
   }
 
+  /**
+   * Computes the positive square root of a real-valued matrix buffer such that
+   * M = R * R. Assumes that determinant > 0. Note that matrix M might have more
+   * square roots.
+   */
   static void SquareRoot(double* matrix) {
     double tr = matrix[0] + matrix[3];
     double d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
@@ -328,6 +457,11 @@ class Matrix2x2 {
     }
   }
 
+  /**
+   * Computes the positive square root of a complex-valued matrix buffer,
+   * such that M = R * R. Assumes that determinant > 0.
+   * Note that matrix M might have more square roots.
+   */
   static void SquareRoot(std::complex<double>* matrix) {
     std::complex<double> tr = matrix[0] + matrix[3];
     std::complex<double> d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
@@ -403,22 +537,31 @@ class Matrix2x2 {
     return true;
   }
 
+  /**
+   * Calculates the rotation angle of a complex-valued matrix.
+   */
   template <typename T>
   static T RotationAngle(const std::complex<T>* matrix) {
     return std::atan2((matrix[2].real() - matrix[1].real()) * 0.5,
                       (matrix[0].real() + matrix[3].real()) * 0.5);
   }
 
+  /**
+   * Calculates the rotation matrix, given a rotation angle \p alpha.
+   */
   template <typename T>
   static void RotationMatrix(std::complex<T>* matrix, double alpha) {
-    T cosAlpha = std::cos(alpha), sinAlpha = std::sin(alpha);
-    matrix[0] = cosAlpha;
-    matrix[1] = -sinAlpha;
-    matrix[2] = sinAlpha;
-    matrix[3] = cosAlpha;
+    T cos_alpha = std::cos(alpha), sin_alpha = std::sin(alpha);
+    matrix[0] = cos_alpha;
+    matrix[1] = -sin_alpha;
+    matrix[2] = sin_alpha;
+    matrix[3] = cos_alpha;
   }
 };
 
+/**
+ * Class implements a 2x2 complex-valued matrix.
+ */
 template <typename ValType>
 class MC2x2Base {
  public:
@@ -426,16 +569,29 @@ class MC2x2Base {
   MC2x2Base(const MC2x2Base<ValType>& source) {
     Matrix2x2::Assign(_values, source._values);
   }
+
+  /**
+   * Construct MC2x2Base object from (length 4) data buffer
+   */
   template <typename T>
   explicit MC2x2Base(const T source[4]) {
     Matrix2x2::Assign(_values, source);
   }
+
+  /**
+   * Construct MC2x2Base object from four input values. Internally, values are
+   * converted to complex type.
+   */
   MC2x2Base(ValType m00, ValType m01, ValType m10, ValType m11) {
     _values[0] = m00;
     _values[1] = m01;
     _values[2] = m10;
     _values[3] = m11;
   }
+
+  /**
+   * Construct MC2x2Base object from four complex-valued input values.
+   */
   MC2x2Base(std::complex<ValType> m00, std::complex<ValType> m01,
             std::complex<ValType> m10, std::complex<ValType> m11) {
     _values[0] = m00;
@@ -443,61 +599,114 @@ class MC2x2Base {
     _values[2] = m10;
     _values[3] = m11;
   }
+
+  /**
+   * Copy assignment operator
+   */
   MC2x2Base<ValType>& operator=(const MC2x2Base<ValType>& source) {
     Matrix2x2::Assign(_values, source._values);
     return *this;
   }
+
+  /**
+   * Addition operator
+   */
   MC2x2Base<ValType> operator+(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> result(*this);
     Matrix2x2::Add(result._values, rhs._values);
     return result;
   }
+
+  /**
+   * Addition assignment operator
+   */
   MC2x2Base<ValType>& operator+=(const MC2x2Base<ValType>& rhs) {
     Matrix2x2::Add(_values, rhs._values);
     return *this;
   }
+
+  /**
+   * Subtraction assignment operator
+   */
   MC2x2Base<ValType>& operator-=(const MC2x2Base<ValType>& rhs) {
     Matrix2x2::Subtract(_values, rhs._values);
     return *this;
   }
+
+  /**
+   * Matrix multiplication assignment operator
+   */
   MC2x2Base<ValType>& operator*=(const MC2x2Base<ValType>& rhs) {
     MC2x2Base<ValType> dest;
     Matrix2x2::ATimesB(dest._values, _values, rhs._values);
     *this = dest;
     return *this;
   }
+
+  /**
+   * Matrix multiplication operator
+   */
   MC2x2Base<ValType> operator*(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
     Matrix2x2::ATimesB(dest._values, _values, rhs._values);
     return dest;
   }
+
+  /**
+   * Scalar multiplication assignment operator
+   */
   MC2x2Base<ValType>& operator*=(ValType rhs) {
     Matrix2x2::ScalarMultiply(_values, rhs);
     return *this;
   }
+
+  /**
+   * Scalar multiplication operator
+   */
   MC2x2Base<ValType> operator*(ValType rhs) const {
     MC2x2Base<ValType> dest(*this);
     Matrix2x2::ScalarMultiply(dest._values, rhs);
     return dest;
   }
+
+  /**
+   * Scalar division assignment operator
+   */
   MC2x2Base<ValType>& operator/=(ValType rhs) {
     Matrix2x2::ScalarMultiply(_values, 1.0 / rhs);
     return *this;
   }
+
   const std::complex<ValType>& operator[](size_t index) const {
     return _values[index];
   }
   std::complex<ValType>& operator[](size_t index) { return _values[index]; }
+
+  /**
+   * Get real value at given index
+   */
   const ValType& IndexReal(size_t index) const {
     return reinterpret_cast<const ValType(&)[2]>(_values[index / 2])[index % 2];
   }
   ValType& IndexReal(size_t index) {
     return reinterpret_cast<ValType(&)[2]>(_values[index / 2])[index % 2];
   }
+
+  /**
+   * Return MC2x2Base matrix filled with zeros
+   */
   static MC2x2Base<ValType> Zero() {
     return MC2x2Base<ValType>(0.0, 0.0, 0.0, 0.0);
   }
+
+  /**
+   * Return 2x2 identity matrix
+   */
   static MC2x2Base<ValType> Unity() { return MC2x2Base(1.0, 0.0, 0.0, 1.0); }
+
+  /**
+   * Return 2x2 matrix filled with NaN values
+   */
   static MC2x2Base<ValType> NaN() {
     return MC2x2Base<ValType>(
         std::complex<ValType>(std::numeric_limits<ValType>::quiet_NaN(),
@@ -509,84 +718,164 @@ class MC2x2Base {
         std::complex<ValType>(std::numeric_limits<ValType>::quiet_NaN(),
                               std::numeric_limits<ValType>::quiet_NaN()));
   }
+
+  /**
+   * Get pointer to underlying data
+   */
   std::complex<ValType>* Data() { return _values; }
   const std::complex<ValType>* Data() const { return _values; }
 
+  /**
+   * Assign data stored by 2x2 matrix to destination buffer
+   */
   void AssignTo(std::complex<ValType>* destination) const {
     Matrix2x2::Assign(destination, _values);
   }
 
+  /**
+   * Flatten 2x2 matrix to length 4 vector
+   */
   Vector4 Vec() const {
     return Vector4(_values[0], _values[2], _values[1], _values[3]);
   }
 
+  /**
+   * Matrix multiplication, alias for the overloaded * operator
+   */
   MC2x2Base<ValType> Multiply(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
     Matrix2x2::ATimesB(dest._values, _values, rhs._values);
     return dest;
   }
+
+  /**
+   * Matrix multiplication of internal matrix with Hermitian transpose of input
+   * matrix, i.e. A * B^H
+   */
   MC2x2Base<ValType> MultiplyHerm(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base dest;
     Matrix2x2::ATimesHermB(dest._values, _values, rhs._values);
     return dest;
   }
+
+  /**
+   * Matrix multiplication Hermitian transpose of internal matrix with input
+   * matrix, i.e. A^H * B
+   */
   MC2x2Base<ValType> HermThenMultiply(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
     Matrix2x2::HermATimesB(dest._values, _values, rhs._values);
     return dest;
   }
+
+  /**
+   * Matrix multiplication of Hermitian transposes, i.e. A^H * B^H
+   */
   MC2x2Base<ValType> HermThenMultiplyHerm(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
     Matrix2x2::HermATimesHermB(dest._values, _values, rhs._values);
     return dest;
   }
+
+  /**
+   * Multiply input matrix with factor, then add assign to stored matrix
+   */
   void AddWithFactorAndAssign(const MC2x2Base<ValType>& rhs, ValType factor) {
     Matrix2x2::MultiplyAdd(_values, rhs._values, factor);
   }
+
+  /**
+   * Compute (regular) transpose of matrix
+   */
   MC2x2Base<ValType> Transpose() const {
     return MC2x2Base(_values[0], _values[2], _values[1], _values[3]);
   }
+
+  /**
+   * Compute Hermitian transpose of matrix
+   */
   MC2x2Base<ValType> HermTranspose() const {
     return MC2x2Base(std::conj(_values[0]), std::conj(_values[2]),
                      std::conj(_values[1]), std::conj(_values[3]));
   }
+
+  /**
+   * Invert 2x2 matrix, returns false if matrix is not invertible
+   */
   bool Invert() { return Matrix2x2::Invert(_values); }
+
+  /**
+   * Matrix multiplication, write result to MC2x2Base object
+   */
   static void ATimesB(MC2x2Base<ValType>& dest, const MC2x2Base<ValType>& lhs,
                       const MC2x2Base<ValType>& rhs) {
     Matrix2x2::ATimesB(dest._values, lhs._values, rhs._values);
   }
+
+  /**
+   * Matrix multiplication, write result to buffer
+   */
   static void ATimesB(std::complex<ValType>* dest,
                       const MC2x2Base<ValType>& lhs,
                       const MC2x2Base<ValType>& rhs) {
     Matrix2x2::ATimesB(dest, lhs._values, rhs._values);
   }
+
+  /**
+   * Matrix multiplication of \p lhs with Hermitian transpose of \p rhs
+   */
   static void ATimesHermB(MC2x2Base<ValType>& dest,
                           const MC2x2Base<ValType>& lhs,
                           const MC2x2Base<ValType>& rhs) {
     Matrix2x2::ATimesHermB(dest._values, lhs._values, rhs._values);
   }
+
+  /**
+   * Matrix multiplication of Hermitian transpose of \p lhs with \p rhs
+   */
   static void HermATimesB(MC2x2Base<ValType>& dest,
                           const MC2x2Base<ValType>& lhs,
                           const MC2x2Base<ValType>& rhs) {
     Matrix2x2::HermATimesB(dest._values, lhs._values, rhs._values);
   }
+
+  /**
+   * Matrix multiplication of Hermitian transpose of \p lhs with Hermitian
+   * transpose \p rhs
+   */
   static void HermATimesHermB(MC2x2Base<ValType>& dest,
                               const MC2x2Base<ValType>& lhs,
                               const MC2x2Base<ValType>& rhs) {
     Matrix2x2::HermATimesHermB(dest._values, lhs._values, rhs._values);
   }
+
+  /**
+   * Convert matrix to pretty string
+   */
   std::string ToString() const {
     std::stringstream str;
     str << _values[0] << ", " << _values[1] << "; " << _values[2] << ", "
         << _values[3];
     return str.str();
   }
+
+  /**
+   * Copy values to buffer
+   */
   void CopyValues(std::complex<ValType>* values) const {
     Matrix2x2::Assign(values, _values);
   }
+
+  /**
+   * Calculate eigen values
+   */
   void EigenValues(std::complex<ValType>& e1, std::complex<ValType>& e2) const {
     Matrix2x2::EigenValues(_values, e1, e2);
   }
+
+  /**
+   * Check if matrix entries are finite
+   */
   bool IsFinite() const {
     return std::isfinite(_values[0].real()) &&
            std::isfinite(_values[0].imag()) &&
@@ -601,8 +890,17 @@ class MC2x2Base {
    * L L^H = M.
    */
   bool Cholesky() { return Matrix2x2::Cholesky(_values); }
+
+  /**
+   * See Matrix2x2::CheckedCholesky
+   */
   bool CheckedCholesky() { return Matrix2x2::CheckedCholesky(_values); }
+
+  /**
+   * See Matrix2x2::UncheckedCholesky
+   */
   void UncheckedCholesky() { Matrix2x2::UncheckedCholesky(_values); }
+
   /**
    * Decompose a Hermitian matrix X into A A^H such that
    *   X = A A^H = U D D^H U^H

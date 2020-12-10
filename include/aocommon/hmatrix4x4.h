@@ -10,10 +10,24 @@
 #include <aocommon/matrix4x4.h>
 
 namespace aocommon {
+
+/**
+ * Class implements a Hermitian 4x4 matrix. Internally, the data is
+ * stored as 16 doubles, rather than storing 16 complex doubles.
+ */
 class HMatrix4x4 {
  public:
+  /**
+   * Fill Hermitian matrix with zeros.
+   *
+   */
   HMatrix4x4() { std::fill_n(_data, 16, 0.0); }
 
+  /**
+   * Construct a new HMatrix4x4 object from the lower triangular entries in a
+   * Matrix4x4 object. No error is thrown if the input is not Hermitian.
+   *
+   */
   explicit HMatrix4x4(const aocommon::Matrix4x4& src) {
     // row 0
     _data[0] = src[0].real();
@@ -40,10 +54,23 @@ class HMatrix4x4 {
     _data[15] = src[15].real();
   }
 
+  /**
+   * Construct a new HMatrix4x4 object from an initializer list of
+   * std::complex<double> having length 16. No error is thrown if
+   * the input matrix is not Hermitian.
+   *
+   * @param list Initializer list of std::complex<double>, should have length 16
+   */
   HMatrix4x4(std::initializer_list<std::complex<double>> list) {
     *this = HMatrix4x4(aocommon::Matrix4x4(list));
   }
 
+  /**
+   * Make a HMatrix4x4 object from an initializer list of (16) doubles
+   *
+   * @param list Initializer list of doubles with length 16
+   * @return HMatrix4x4
+   */
   static HMatrix4x4 FromData(std::initializer_list<double> list) {
     if (list.size() != 16)
       throw std::runtime_error("FromData parameter should have 16 elements");
@@ -56,8 +83,14 @@ class HMatrix4x4 {
     return m;
   }
 
+  /**
+   * Return HMatrix4x4 filled with zeros.
+   */
   static HMatrix4x4 Zero() { return HMatrix4x4(); }
 
+  /**
+   * Return Hermitian 4x4 identity matrix.
+   */
   static HMatrix4x4 Unit() {
     HMatrix4x4 unit;
     unit._data[0] = 1.0;
@@ -67,17 +100,26 @@ class HMatrix4x4 {
     return unit;
   }
 
+  /**
+   * Addition assignment operator
+   */
   HMatrix4x4& operator+=(const HMatrix4x4& rhs) {
     for (size_t i = 0; i != 16; ++i) _data[i] += rhs._data[i];
     return *this;
   }
 
+  /**
+   * Scalar multiplication operator
+   */
   HMatrix4x4 operator*(double rhs) const {
     HMatrix4x4 m;
     for (size_t i = 0; i != 16; ++i) m._data[i] = _data[i] * rhs;
     return m;
   }
 
+  /**
+   * Matrix-vector dot product
+   */
   aocommon::Vector4 operator*(const aocommon::Vector4& rhs) const {
     aocommon::Vector4 v(_data[0] * rhs[0], (*this)[4] * rhs[0],
                         (*this)[8] * rhs[0], (*this)[12] * rhs[0]);
@@ -99,16 +141,25 @@ class HMatrix4x4 {
     return v;
   }
 
+  /**
+   * Scalar multiplication-assignment
+   */
   HMatrix4x4& operator*=(double rhs) {
     for (size_t i = 0; i != 16; ++i) _data[i] *= rhs;
     return *this;
   }
 
+  /**
+   * Scalar division assignment
+   */
   HMatrix4x4& operator/=(double rhs) {
     for (size_t i = 0; i != 16; ++i) _data[i] /= rhs;
     return *this;
   }
 
+  /**
+   * Invert matrix. Returns false if Hermitian not invertible.
+   */
   bool Invert() {
     aocommon::Matrix4x4 inv = ToMatrix();
     if (!inv.Invert())
@@ -119,6 +170,9 @@ class HMatrix4x4 {
     }
   }
 
+  /**
+   * Indexing operator
+   */
   std::complex<double> operator[](size_t i) const {
     const size_t lookup[16] = {32, 17, 20, 25, 1, 35, 22, 27,
                                4,  6,  40, 29, 9, 11, 13, 47};
@@ -131,6 +185,9 @@ class HMatrix4x4 {
                : (_data[l & (~32)]);
   }
 
+  /**
+   * Convert Hermitian to regular (complex-valued) 4x4 matrix
+   */
   aocommon::Matrix4x4 ToMatrix() const {
     aocommon::Matrix4x4 m;
     for (size_t i = 0; i != 16; ++i) {
@@ -139,17 +196,23 @@ class HMatrix4x4 {
     return m;
   }
 
+  /**
+   * "Entrywise" square of the L2 norm of the Hermitian
+   */
   double Norm() const {
     return
         // diagonal
         _data[0] * _data[0] + _data[3] * _data[3] + _data[8] * _data[8] +
         _data[15] * _data[15] +
         // lower half x 2
-        2.0 * (std::norm(toComplex(1)) + std::norm(toComplex(4)) +
-               std::norm(toComplex(6)) + std::norm(toComplex(9)) +
-               std::norm(toComplex(11)) + std::norm(toComplex(13)));
+        2.0 * (std::norm(ToComplex(1)) + std::norm(ToComplex(4)) +
+               std::norm(ToComplex(6)) + std::norm(ToComplex(9)) +
+               std::norm(ToComplex(11)) + std::norm(ToComplex(13)));
   }
 
+  /**
+   * Convert matrix to pretty string
+   */
   std::string String() const {
     std::ostringstream str;
     for (size_t y = 0; y != 4; ++y) {
@@ -161,43 +224,37 @@ class HMatrix4x4 {
     return str.str();
   }
 
+  /**
+   * Compute Hermitian matrix as the product of two 2x2 complex valued matrices.
+   * Typical use case is to convert the product of two Jones matrices
+   * into a Mueller matrix.
+   */
   static HMatrix4x4 KroneckerProduct(const aocommon::MC2x2& hma,
                                      const aocommon::MC2x2& hmb) {
     HMatrix4x4 result;
 
     // top left submatrix
     result._data[0] = (hma[0] * hmb[0]).real();
-    result.setComplex(1, hma[0] * hmb[2]);
+    result.SetComplex(1, hma[0] * hmb[2]);
     result._data[3] = (hma[0] * hmb[3]).real();
 
     // bottom left submatrix
-    result.setComplex(4, hma[2] * hmb[0]);
-    result.setComplex(6, hma[2] * hmb[1]);
-    result.setComplex(9, hma[2] * hmb[2]);
-    result.setComplex(11, hma[2] * hmb[3]);
+    result.SetComplex(4, hma[2] * hmb[0]);
+    result.SetComplex(6, hma[2] * hmb[1]);
+    result.SetComplex(9, hma[2] * hmb[2]);
+    result.SetComplex(11, hma[2] * hmb[3]);
 
     // bottom right submatrix
     result._data[8] = (hma[3] * hmb[0]).real();
-    result.setComplex(13, hma[3] * hmb[2]);
+    result.SetComplex(13, hma[3] * hmb[2]);
     result._data[15] = (hma[3] * hmb[3]).real();
 
     return result;
   }
 
-  const double& Data(size_t index) const { return _data[index]; }
-  double& Data(size_t index) { return _data[index]; }
-
- private:
-  std::complex<double> toComplex(size_t singleIndex) const {
-    return std::complex<double>(_data[singleIndex], _data[singleIndex + 1]);
-  }
-  void setComplex(size_t singleIndex, std::complex<double> val) {
-    _data[singleIndex] = val.real();
-    _data[singleIndex + 1] = val.imag();
-  }
-
   /**
-   * Internally, the data is stored as 16 doubles. The diagonal
+   * Get underlying data by index, where 0 <= index <= 15. This indexing
+   * is used since the data is internally stored as 16 doubles. The diagonal
    * is real, and only the lower (complex) half is stored, in
    * column-first order. The elements can therefore be index in
    * the following way:
@@ -205,7 +262,23 @@ class HMatrix4x4 {
    *  1  3
    *  4  6 8
    *  9 11 13 15
+   *
+   * Note that "skipped indices" are the imaginary entries of the
+   * Hermitian matrix
    */
+  const double& Data(size_t index) const { return _data[index]; }
+  double& Data(size_t index) { return _data[index]; }
+
+ private:
+  std::complex<double> ToComplex(size_t singleIndex) const {
+    return std::complex<double>(_data[singleIndex], _data[singleIndex + 1]);
+  }
+  void SetComplex(size_t singleIndex, std::complex<double> val) {
+    _data[singleIndex] = val.real();
+    _data[singleIndex + 1] = val.imag();
+  }
+
+  // See documentation for Data method on the internal data storage
   double _data[16];
 };
 
