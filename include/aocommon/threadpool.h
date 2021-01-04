@@ -55,6 +55,8 @@ class ThreadPool {
       for (std::thread &t : _threads) t.join();
 
       _threads.clear();
+      _isStopped = false;
+      _priority = 0;
 
       _threads.reserve(nThreads - 1);
       for (size_t i = 1; i != nThreads; ++i)
