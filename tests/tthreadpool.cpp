@@ -61,11 +61,19 @@ BOOST_AUTO_TEST_CASE(slow_task) {
 }
 
 BOOST_AUTO_TEST_CASE(reuse) {
+  ThreadPool pool;
   for (size_t i = 0; i != 100; ++i) {
-    ThreadPool pool;
     volatile double x = 0.1;
     pool.For(0, 100, [&](size_t iter, size_t) { (void)sin(x); });
   }
+}
+
+BOOST_AUTO_TEST_CASE(set_n_threads) {
+  ThreadPool pool(1);
+  BOOST_CHECK_EQUAL(pool.NThreads(), 1);
+  pool.SetNThreads(4);
+  BOOST_CHECK_EQUAL(pool.NThreads(), 4);
+  bool threadIsUsed[4] = {false, false, false, false};
 }
 
 BOOST_AUTO_TEST_SUITE_END()
