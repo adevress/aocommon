@@ -29,7 +29,7 @@ include_directories(${CASACORE_INCLUDE_DIRS})
 find_package(CFITSIO REQUIRED)
 include_directories(${CFITSIO_INCLUDE_DIR})
 
-add_executable(runtests 
+add_executable(runtests
   tests/runtests.cpp
   tests/tbanddata.cpp
   tests/tfits.cpp
@@ -39,6 +39,7 @@ add_executable(runtests
   tests/tparallelfor.cpp
   tests/tradeccoord.cpp
   tests/tstaticfor.cpp
+  tests/tserialstream.cpp
   tests/tthreadpool.cpp
   tests/tuvector.cpp
   )
