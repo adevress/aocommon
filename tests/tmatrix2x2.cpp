@@ -317,4 +317,23 @@ BOOST_AUTO_TEST_CASE(evdecomposition) {
     BOOST_CHECK_CLOSE(decomposed[i].real(), r[i].real(), 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(herm_transpose) {
+  const std::complex<double> a(1, 2);
+  const std::complex<double> b(3, 4);
+  const std::complex<double> c(5, 6);
+  const std::complex<double> d(7, 8);
+  const MC2x2 m(a, b, c, d);
+  MC2x2 result = m.HermTranspose();
+  BOOST_CHECK_CLOSE(result[0].real(), a.real(), 1e-6);
+  BOOST_CHECK_CLOSE(result[0].imag(), -a.imag(), 1e-6);
+  BOOST_CHECK_CLOSE(result[1].real(), c.real(), 1e-6);
+  BOOST_CHECK_CLOSE(result[1].imag(), -c.imag(), 1e-6);
+  BOOST_CHECK_CLOSE(result[2].real(), b.real(), 1e-6);
+  BOOST_CHECK_CLOSE(result[2].imag(), -b.imag(), 1e-6);
+  BOOST_CHECK_CLOSE(result[3].real(), d.real(), 1e-6);
+  BOOST_CHECK_CLOSE(result[3].imag(), -d.imag(), 1e-6);
+  result -= HermTranspose(m);
+  for (size_t i = 0; i != 4; ++i) BOOST_CHECK_LT(std::norm(result[i]), 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

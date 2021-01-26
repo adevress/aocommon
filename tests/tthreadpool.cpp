@@ -73,7 +73,6 @@ BOOST_AUTO_TEST_CASE(set_n_threads) {
   BOOST_CHECK_EQUAL(pool.NThreads(), 1);
   pool.SetNThreads(4);
   BOOST_CHECK_EQUAL(pool.NThreads(), 4);
-  bool threadIsUsed[4] = {false, false, false, false};
 }
 
 BOOST_AUTO_TEST_SUITE_END()
