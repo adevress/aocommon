@@ -35,6 +35,7 @@ add_executable(runtests
   tests/tfits.cpp
   tests/thmatrix4x4.cpp
   tests/tmatrix2x2.cpp
+  tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
   tests/tparallelfor.cpp
   tests/tradeccoord.cpp

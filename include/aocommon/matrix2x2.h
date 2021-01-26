@@ -927,6 +927,15 @@ class MC2x2Base {
   std::complex<ValType> _values[4];
 };
 
+/**
+ * Calculate the Hermite transpose of a 2x2 matrix.
+ */
+template <typename ValType>
+MC2x2Base<ValType> HermTranspose(const MC2x2Base<ValType>& matrix) {
+  return MC2x2Base<ValType>(std::conj(matrix[0]), std::conj(matrix[2]),
+                            std::conj(matrix[1]), std::conj(matrix[3]));
+}
+
 using MC2x2 = MC2x2Base<double>;
 using MC2x2F = MC2x2Base<float>;
 
