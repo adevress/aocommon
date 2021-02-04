@@ -100,13 +100,8 @@ class ThreadPool {
 #else
     cpu_set_t cs;
     CPU_ZERO(&cs);
-    sched_getaffinity(0, sizeof cs, &cs);
-
-    int count = 0;
-    for (int i = 0; i < CPU_SETSIZE; i++) {
-      if (CPU_ISSET(i, &cs)) ++count;
-    }
-    return count;
+    sched_getaffinity(0, sizeof(cs), &cs);
+    return CPU_COUNT(&cs);
 #endif
   }
 
