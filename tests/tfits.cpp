@@ -7,14 +7,16 @@ BOOST_AUTO_TEST_SUITE(fits)
 
 BOOST_AUTO_TEST_CASE(write_and_read) {
   const size_t width = 32;
-  const size_t height = 32;
+  const size_t height = 16;
+  const double dl = 0.0125;
+  const double dm = 0.025;
   const size_t val = 42;
 
   aocommon::UVector<double> image(width * height, val);
 
   // Write an image
   aocommon::FitsWriter writer;
-  writer.SetImageDimensions(width, height);
+  writer.SetImageDimensions(width, height, dl, dm);
   writer.AddHistory("aocommon test write");
   writer.Write("test-image.fits", image.data());
 
@@ -24,6 +26,9 @@ BOOST_AUTO_TEST_CASE(write_and_read) {
   reader.Read(imageFromDisk.data());
 
   BOOST_CHECK_EQUAL(reader.ImageWidth(), width);
+  BOOST_CHECK_EQUAL(reader.ImageHeight(), height);
+  BOOST_CHECK_CLOSE(reader.PixelSizeX(), dl, 1e-8);
+  BOOST_CHECK_CLOSE(reader.PixelSizeY(), dm, 1e-8);
   BOOST_CHECK_EQUAL(image[0], val);
   BOOST_CHECK_EQUAL_COLLECTIONS(image.begin(), image.end(),
                                 imageFromDisk.begin(), imageFromDisk.end());

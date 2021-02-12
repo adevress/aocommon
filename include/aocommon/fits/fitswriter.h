@@ -164,20 +164,16 @@ class FitsWriter : public FitsBase {
   }
   void SetImageDimensions(size_t width, size_t height, double pixelSizeX,
                           double pixelSizeY) {
-    _width = width;
-    _height = height;
+    SetImageDimensions(width, height);
     _pixelSizeX = pixelSizeX;
     _pixelSizeY = pixelSizeY;
   }
   void SetImageDimensions(size_t width, size_t height, double phaseCentreRA,
                           double phaseCentreDec, double pixelSizeX,
                           double pixelSizeY) {
-    _width = width;
-    _height = height;
+    SetImageDimensions(width, height, pixelSizeX, pixelSizeY);
     _phaseCentreRA = phaseCentreRA;
     _phaseCentreDec = phaseCentreDec;
-    _pixelSizeX = pixelSizeX;
-    _pixelSizeY = pixelSizeY;
   }
   void SetFrequency(double frequency, double bandwidth) {
     _frequency = frequency;
@@ -235,8 +231,26 @@ class FitsWriter : public FitsBase {
     _history = reader.History();
   }
 
+  /**
+   * @return double Right ascension of phase centre (rad)
+   */
   double RA() const { return _phaseCentreRA; }
+
+  /**
+   * @return double Declination of phase centre (rad)
+   */
   double Dec() const { return _phaseCentreDec; }
+
+  /**
+   * @return double Pixel size in x-direction (rad)
+   */
+  double PixelSizeX() const { return _pixelSizeX; }
+
+  /**
+   * @return double Pixel size in y-direction (rad)
+   */
+  double PixelSizeY() const { return _pixelSizeY; }
+
   double Frequency() const { return _frequency; }
   double Bandwidth() const { return _bandwidth; }
   double BeamSizeMajorAxis() const { return _beamMajorAxisRad; }
