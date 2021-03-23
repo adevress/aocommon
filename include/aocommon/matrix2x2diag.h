@@ -62,6 +62,57 @@ class MC2x2DiagBase {
     return *this;
   }
 
+  /**
+   * Scalar multiplication operator, real valued rhs
+   */
+  MC2x2DiagBase<ValType> operator*(ValType rhs) const {
+    MC2x2DiagBase<ValType> dest(*this);
+    MC2x2DiagBase::ScalarMultiply(dest._values, rhs);
+    return dest;
+  }
+
+  /**
+   * Scalar multiplication assignment operator, real valued rhs
+   */
+  MC2x2DiagBase<ValType>& operator*=(ValType rhs) {
+    MC2x2DiagBase::ScalarMultiply(_values, rhs);
+    return *this;
+  }
+
+  /**
+   * Scalar multiplication operator, complex valued rhs
+   */
+  MC2x2DiagBase<ValType> operator*(std::complex<ValType> rhs) const {
+    MC2x2DiagBase<ValType> dest(*this);
+    MC2x2DiagBase::ScalarMultiply(dest._values, rhs);
+    return dest;
+  }
+
+  /**
+   * Scalar multiplication assignment operator, complex valued rhs
+   */
+  MC2x2DiagBase<ValType>& operator*=(std::complex<ValType> rhs) {
+    MC2x2DiagBase::ScalarMultiply(_values, rhs);
+    return *this;
+  }
+
+  /**
+   * Scalar division operator
+   */
+  MC2x2DiagBase<ValType> operator/(ValType rhs) const {
+    MC2x2DiagBase<ValType> dest(*this);
+    MC2x2DiagBase::ScalarMultiply(dest._values, 1.0 / rhs);
+    return dest;
+  }
+
+  /**
+   * Scalar division assignment operator
+   */
+  MC2x2DiagBase<ValType>& operator/=(ValType rhs) {
+    MC2x2DiagBase::ScalarMultiply(_values, 1.0 / rhs);
+    return *this;
+  }
+
   MC2x2DiagBase<ValType> operator+(const MC2x2DiagBase<ValType>& source) {
     return MC2x2DiagBase<ValType>(_values[0] + source._values[0],
                                   _values[1] + source._values[1]);
@@ -112,6 +163,22 @@ class MC2x2DiagBase {
    */
   MC2x2DiagBase<ValType> Multiply(const MC2x2DiagBase<ValType>& rhs) const {
     return MC2x2DiagBase<ValType>(_values[0] * rhs[0], _values[1] * rhs[1]);
+  }
+
+  /**
+   * Scalar multiplication of diagonal matrix.
+   */
+  template <typename T>
+  static void ScalarMultiply(std::complex<T>* dest, T factor) {
+    for (size_t p = 0; p != 2; ++p) dest[p] *= factor;
+  }
+
+  /**
+   * Scalar multiplication of matrix.
+   */
+  template <typename T>
+  static void ScalarMultiply(T* dest, T factor) {
+    for (size_t p = 0; p != 2; ++p) dest[p] *= factor;
   }
 
   /**
