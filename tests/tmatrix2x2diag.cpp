@@ -79,6 +79,45 @@ BOOST_AUTO_TEST_CASE(multiply) {
   BOOST_CHECK_CLOSE(result[1].imag(), 3.0 * (b * d).imag(), 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(scalar_operations) {
+  MC2x2Diag a(2.0, 4.0);
+  a *= 4.0;
+  BOOST_CHECK_CLOSE(a[0].real(), 8.0, 1e-6);
+  BOOST_CHECK_CLOSE(a[0].imag(), 0.0, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].real(), 16.0, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].imag(), 0.0, 1e-6);
+  a /= 2.0;
+  BOOST_CHECK_CLOSE(a[0].real(), 4.0, 1e-6);
+  BOOST_CHECK_CLOSE(a[0].imag(), 0.0, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].real(), 8.0, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].imag(), 0.0, 1e-6);
+
+  MC2x2Diag b = a * 2.0;
+  BOOST_CHECK_CLOSE(b[0].real(), 8.0, 1e-6);
+  BOOST_CHECK_CLOSE(b[0].imag(), 0.0, 1e-6);
+  BOOST_CHECK_CLOSE(b[1].real(), 16.0, 1e-6);
+  BOOST_CHECK_CLOSE(b[1].imag(), 0.0, 1e-6);
+
+  MC2x2Diag c = b / 2.0;
+  BOOST_CHECK_CLOSE(c[0].real(), 4.0, 1e-6);
+  BOOST_CHECK_CLOSE(c[0].imag(), 0.0, 1e-6);
+  BOOST_CHECK_CLOSE(c[1].real(), 8.0, 1e-6);
+  BOOST_CHECK_CLOSE(c[1].imag(), 0.0, 1e-6);
+
+  MC2x2Diag d(std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0});
+  d *= std::complex<double>{1.0, 2.0};
+  BOOST_CHECK_CLOSE(d[0].real(), -3.0, 1e-6);
+  BOOST_CHECK_CLOSE(d[0].imag(), 4.0, 1e-6);
+  BOOST_CHECK_CLOSE(d[1].real(), -5.0, 1e-6);
+  BOOST_CHECK_CLOSE(d[1].imag(), 10.0, 1e-6);
+
+  MC2x2Diag e = d * std::complex<double>{2.0, 1.0};
+  BOOST_CHECK_CLOSE(e[0].real(), -10.0, 1e-6);
+  BOOST_CHECK_CLOSE(e[0].imag(), 5.0, 1e-6);
+  BOOST_CHECK_CLOSE(e[1].real(), -20.0, 1e-6);
+  BOOST_CHECK_CLOSE(e[1].imag(), 15.0, 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(herm_transpose) {
   const MC2x2Diag m(std::complex<double>(3.0, 4.0),
                     std::complex<double>(5.0, 6.0));
