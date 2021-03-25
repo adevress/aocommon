@@ -637,9 +637,8 @@ class MC2x2Base {
    * Matrix multiplication assignment operator
    */
   MC2x2Base<ValType>& operator*=(const MC2x2Base<ValType>& rhs) {
-    MC2x2Base<ValType> dest;
-    Matrix2x2::ATimesB(dest._values, _values, rhs._values);
-    *this = dest;
+    MC2x2Base<ValType> lhs(*this);
+    Matrix2x2::ATimesB(_values, lhs._values, rhs._values);
     return *this;
   }
 
@@ -649,6 +648,28 @@ class MC2x2Base {
   MC2x2Base<ValType> operator*(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
     Matrix2x2::ATimesB(dest._values, _values, rhs._values);
+    return dest;
+  }
+
+  /**
+   * Matrix multiplication assignment operator given a length 4 rhs buffer
+   * of possibly different type
+   */
+  template <typename T>
+  MC2x2Base<ValType>& operator*=(const T* rhs) {
+    MC2x2Base<ValType> lhs(*this);
+    Matrix2x2::ATimesB(_values, lhs._values, rhs);
+    return *this;
+  }
+
+  /**
+   * Matrix multiplication given a length 4 rhs buffer of possibly different
+   * type
+   */
+  template <typename T>
+  MC2x2Base<ValType> operator*(const T* rhs) const {
+    MC2x2Base<ValType> dest;
+    Matrix2x2::ATimesB(dest._values, _values, rhs);
     return dest;
   }
 
@@ -737,7 +758,8 @@ class MC2x2Base {
   /**
    * Assign data stored by 2x2 matrix to destination buffer
    */
-  void AssignTo(std::complex<ValType>* destination) const {
+  template <typename T>
+  void AssignTo(std::complex<T>* destination) const {
     Matrix2x2::Assign(destination, _values);
   }
 
