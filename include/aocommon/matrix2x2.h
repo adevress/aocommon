@@ -670,6 +670,15 @@ class MC2x2Base {
   }
 
   /**
+   * Complex scalar multiplication
+   */
+  MC2x2Base<ValType> operator*(std::complex<ValType> rhs) const {
+    MC2x2Base<ValType> dest(*this);
+    Matrix2x2::ScalarMultiply(dest._values, rhs);
+    return dest;
+  }
+
+  /**
    * Scalar division assignment operator
    */
   MC2x2Base<ValType>& operator/=(ValType rhs) {
@@ -934,6 +943,25 @@ template <typename ValType>
 MC2x2Base<ValType> HermTranspose(const MC2x2Base<ValType>& matrix) {
   return MC2x2Base<ValType>(std::conj(matrix[0]), std::conj(matrix[2]),
                             std::conj(matrix[1]), std::conj(matrix[3]));
+}
+
+/**
+ * Calculate the sum of the diagonal elements.
+ */
+template <typename ValType>
+std::complex<ValType> Trace(const MC2x2Base<ValType>& matrix) {
+  return matrix[0] + matrix[3];
+}
+
+/**
+ * Calculate the Frobenius norm of a matrix. This
+ * is the sum of squares over all the real and imaginary values
+ * in the matrix.
+ */
+template <typename ValType>
+ValType Norm(const MC2x2Base<ValType>& matrix) {
+  return std::norm(matrix[0]) + std::norm(matrix[1]) + std::norm(matrix[2]) +
+         std::norm(matrix[3]);
 }
 
 using MC2x2 = MC2x2Base<double>;

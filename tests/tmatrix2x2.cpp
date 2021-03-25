@@ -336,4 +336,28 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
   for (size_t i = 0; i != 4; ++i) BOOST_CHECK_LT(std::norm(result[i]), 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(trace) {
+  const std::complex<double> a(1, 2);
+  const std::complex<double> b(3, 4);
+  const std::complex<double> c(5, 6);
+  const std::complex<double> d(7, 8);
+  const MC2x2 m(a, b, c, d);
+  BOOST_CHECK_CLOSE(Trace(m).real(), (a + d).real(), 1e-6);
+  BOOST_CHECK_CLOSE(Trace(m).imag(), (a + d).imag(), 1e-6);
+  BOOST_CHECK_CLOSE((Trace(m) * 0.0).real(), 0.0, 1e-6);
+  BOOST_CHECK_CLOSE((Trace(m) * 0.0).imag(), 0.0, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(norm) {
+  const std::complex<double> a(1, 2);
+  const std::complex<double> b(3, 4);
+  const std::complex<double> c(5, 6);
+  const std::complex<double> d(7, 8);
+  const MC2x2 m(a, b, c, d);
+  double norm_result =
+      1 * 1 + 2 * 2 + 3 * 3 + 4 * 4 + 5 * 5 + 6 * 6 + 7 * 7 + 8 * 8;
+  BOOST_CHECK_CLOSE(Norm(m), norm_result, 1e-6);
+  BOOST_CHECK_CLOSE(Norm(m * std::complex<double>(0.0, 0.0)), 0.0, 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
