@@ -9,6 +9,54 @@ using aocommon::MC2x2;
 
 BOOST_AUTO_TEST_SUITE(matrix2x2)
 
+BOOST_AUTO_TEST_CASE(complex_times_real) {
+  MC2x2 a({1.0, 2.0}, {0, 0}, {0, 0}, {3.0, 4.0});
+  // Flattened real 2x2 array
+  double r[4] = {10, 20, 30, 40};
+
+  // Multiply
+  MC2x2 b = a * r;
+  BOOST_CHECK_CLOSE(b[0].real(), 10, 1e-6);
+  BOOST_CHECK_CLOSE(b[0].imag(), 20, 1e-6);
+  BOOST_CHECK_CLOSE(b[1].real(), 20, 1e-6);
+  BOOST_CHECK_CLOSE(b[1].imag(), 40, 1e-6);
+  BOOST_CHECK_CLOSE(b[2].real(), 90, 1e-6);
+  BOOST_CHECK_CLOSE(b[2].imag(), 120, 1e-6);
+  BOOST_CHECK_CLOSE(b[3].real(), 120, 1e-6);
+  BOOST_CHECK_CLOSE(b[3].imag(), 160, 1e-6);
+
+  // Multiply-assign
+  a *= r;
+  BOOST_CHECK_CLOSE(a[0].real(), 10, 1e-6);
+  BOOST_CHECK_CLOSE(a[0].imag(), 20, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].real(), 20, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].imag(), 40, 1e-6);
+  BOOST_CHECK_CLOSE(a[2].real(), 90, 1e-6);
+  BOOST_CHECK_CLOSE(a[2].imag(), 120, 1e-6);
+  BOOST_CHECK_CLOSE(a[3].real(), 120, 1e-6);
+  BOOST_CHECK_CLOSE(a[3].imag(), 160, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(assign_to) {
+  MC2x2 a({1.0, 2.0}, {0, 0}, {0, 0}, {3.0, 4.0});
+  std::complex<double> r1[4];
+
+  // Assign to complex double buffer
+  a.AssignTo(r1);
+  BOOST_CHECK_CLOSE(r1[0].real(), 1, 1e-6);
+  BOOST_CHECK_CLOSE(r1[0].imag(), 2, 1e-6);
+  BOOST_CHECK_CLOSE(r1[3].real(), 3, 1e-6);
+  BOOST_CHECK_CLOSE(r1[3].imag(), 4, 1e-6);
+
+  // Assign to complex float buffer.
+  std::complex<float> r2[4];
+  a.AssignTo(r2);
+  BOOST_CHECK_CLOSE(r2[0].real(), 1, 1e-6);
+  BOOST_CHECK_CLOSE(r2[0].imag(), 2, 1e-6);
+  BOOST_CHECK_CLOSE(r2[3].real(), 3, 1e-6);
+  BOOST_CHECK_CLOSE(r2[3].imag(), 4, 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(eigenvalue1) {
   double unit[4] = {1.0, 0.0, 0.0, 1.0};
   double e1, e2;
