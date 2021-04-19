@@ -601,6 +601,7 @@ class FitsWriter : public FitsBase {
             case aocommon::Polarization::YX:
               pol = -8.0;
               break;
+            case aocommon::Polarization::FullStokes:
             case aocommon::Polarization::Instrumental:
               throw std::runtime_error(
                   "Incorrect polarization given to fits writer");
