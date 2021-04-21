@@ -49,11 +49,16 @@ class Polarization {
     YX,
     YY,
     /**
+     * FullStokes is a special value representing that all four Stokes
+     * polarizations (I, Q, U, V) are stored.
+     */
+    FullStokes,
+    /**
      * Instrumental is a special value representing that four polarizations are
-     * stored, and these are the 'raw' measurement set polarizations. It is used
-     * as a special value that e.g. can be passed to a MSProvider, which would
-     * mean all values are gridded at once, as required for an a-term correcting
-     * gridder.
+     * stored, and these are the 'raw' measurement set polarizations, e.g. XX,
+     * XY, YX, YY. It is used as a special value that e.g. can be passed to a
+     * WSClean's MSProvider, which would mean all values are gridded at once, as
+     * required for an a-term correcting gridder.
      */
     Instrumental
   };
@@ -252,6 +257,8 @@ class Polarization {
         return "LR";
       case LL:
         return "LL";
+      case FullStokes:
+        return "stokes";
       case Instrumental:
         return "instr";
       default:
@@ -285,6 +292,8 @@ class Polarization {
         return "LR";
       case LL:
         return "LL";
+      case FullStokes:
+        return "Full Stokes";
       case Instrumental:
         return "instrumental";
       default:
