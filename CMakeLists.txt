@@ -38,6 +38,7 @@ add_executable(runtests
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
   tests/tparallelfor.cpp
+  tests/tqueue.cpp
   tests/tradeccoord.cpp
   tests/tstaticfor.cpp
   tests/tserialstream.cpp
