@@ -28,15 +28,18 @@ class Queue {
   /**
    * Adds a value to the end of the queue.
    * @param value An lvalue or rvalue reference to a value.
+   * @return A reference to the newly added element.
    * @{
    */
-  void PushBack(T&& value) {
+  T& PushBack(T&& value) {
     ResizeIfNeeded();
     buffer_.push_back(std::move(value));
+    return buffer_.back();
   }
-  void PushBack(const T& value) {
+  T& PushBack(const T& value) {
     ResizeIfNeeded();
     buffer_.push_back(value);
+    return buffer_.back();
   }
   /** @} */
 
@@ -44,6 +47,12 @@ class Queue {
    * Removes the least recently added value from the queue.
    */
   void PopFront() { buffer_.pop_front(); }
+
+  /**
+   * Removes all elements from the queue.
+   * Does not change the capacity of the queue.
+   */
+  void Clear() { buffer_.clear(); }
 
   /**
    * @return An iterator for the first element of the queue. The iterator
@@ -72,6 +81,11 @@ class Queue {
   T& operator[](size_t i) { return buffer_[i]; };
   const T& operator[](size_t i) const { return buffer_[i]; };
   /** @} */
+
+  /**
+   * @return True if the queue is empty, false if it has one or more elements.
+   */
+  bool Empty() const { return buffer_.empty(); }
 
   /**
    * @return The number of elements in the queue.
