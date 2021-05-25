@@ -6,6 +6,7 @@
 
 using aocommon::Matrix2x2;
 using aocommon::MC2x2;
+using aocommon::MC2x2F;
 
 BOOST_AUTO_TEST_SUITE(matrix2x2)
 
@@ -35,6 +36,21 @@ BOOST_AUTO_TEST_CASE(complex_times_real) {
   BOOST_CHECK_CLOSE(a[2].imag(), 120, 1e-6);
   BOOST_CHECK_CLOSE(a[3].real(), 120, 1e-6);
   BOOST_CHECK_CLOSE(a[3].imag(), 160, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(complex_division_with_real) {
+  MC2x2F a({4.0, 2.0}, {0, 40}, {12, 16}, {8.0, 4.0});
+
+  // Divide and assign
+  a /= 4.0f;
+  BOOST_CHECK_CLOSE(a[0].real(), 1, 1e-6);
+  BOOST_CHECK_CLOSE(a[0].imag(), 0.5, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].real(), 0, 1e-6);
+  BOOST_CHECK_CLOSE(a[1].imag(), 10, 1e-6);
+  BOOST_CHECK_CLOSE(a[2].real(), 3, 1e-6);
+  BOOST_CHECK_CLOSE(a[2].imag(), 4, 1e-6);
+  BOOST_CHECK_CLOSE(a[3].real(), 2, 1e-6);
+  BOOST_CHECK_CLOSE(a[3].imag(), 1, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(assign_to) {
