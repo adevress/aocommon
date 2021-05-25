@@ -104,23 +104,10 @@ class Matrix2x2 {
   }
 
   /**
-   * Scalar multiplication of matrix
-   *
-   * TODO: seems redundant
-   */
-  template <typename T>
-  static void ScalarMultiply(std::complex<T>* dest, T factor) {
-    for (size_t p = 0; p != 4; ++p) dest[p] *= factor;
-  }
-
-  /**
    * Scalar multiplication of matrix.
-   *
-   * TODO: makes previous ScalarMultiply redundant when templating as
-   * template <typename LHS_T, typename RHS_T>
    */
-  template <typename T>
-  static void ScalarMultiply(T* dest, T factor) {
+  template <typename LHS_T, typename RHS_T>
+  static void ScalarMultiply(LHS_T* dest, RHS_T factor) {
     for (size_t p = 0; p != 4; ++p) dest[p] *= factor;
   }
 
@@ -703,7 +690,7 @@ class MC2x2Base {
    * Scalar division assignment operator
    */
   MC2x2Base<ValType>& operator/=(ValType rhs) {
-    Matrix2x2::ScalarMultiply(_values, 1.0 / rhs);
+    Matrix2x2::ScalarMultiply(_values, ValType(1.0) / rhs);
     return *this;
   }
 
