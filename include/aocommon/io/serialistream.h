@@ -115,7 +115,7 @@ class SerialIStream {
   }
 
   /**
-   * Read a vector of fixed size values from the stream.
+   * Read a vector of fixed-size literal values from the stream.
    * @tparam T A type whose size is fixed across architectures, e.g. int32_t.
    */
   template <typename T>
@@ -130,9 +130,10 @@ class SerialIStream {
   }
 
   /**
-   * Read a vector of non-fixed size values from the stream.
-   * @tparam T A type whose size may differ across architectures, e.g. size_t.
-   *         The size should fit in 64 bits on all architectures.
+   * Read a vector with 64-bit unsigned integers from the stream into a vector
+   * of non-fixed-sized literal values.
+   * @tparam T A literal type whose size may differ across architectures, e.g.
+   * size_t. The size should fit in 64 bits on all architectures.
    */
   template <typename T>
   SerialIStream& VectorUInt64(std::vector<T>& values) {
@@ -143,6 +144,20 @@ class SerialIStream {
     values.reserve(size);
     for (size_t i = 0; i < size; ++i) {
       values.push_back(UInt64());
+    }
+    return *this;
+  }
+
+  /**
+   * Read a vector of objects from the stream.
+   * @tparam T Object type, which must implement Unserialize(SerialIStream&).
+   */
+  template <typename T>
+  SerialIStream& ObjectVector(std::vector<T>& objects) {
+    uint64_t size = UInt64();
+    objects.resize(size);
+    for (T& object : objects) {
+      object.Unserialize(*this);
     }
     return *this;
   }
