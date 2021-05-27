@@ -193,4 +193,46 @@ BOOST_AUTO_TEST_CASE(pointer) {
   BOOST_CHECK_EQUAL(out_unique->istream, &istr);
 }
 
+struct TestObject {
+  uint64_t a, b;
+  void Serialize(SerialOStream& stream) const { stream.UInt64(a).UInt64(b); }
+  void Unserialize(SerialIStream& stream) { stream.UInt64(a).UInt64(b); }
+  // The Boost checks require operator!= to be implemented
+  bool operator!=(const TestObject& rhs) const {
+    return rhs.a != a || rhs.b != b;
+  }
+};
+void operator<<(std::ostream& str, const TestObject& obj) {
+  str << "TestObject{" << obj.a << ", " << obj.b << '}';
+}
+
+BOOST_AUTO_TEST_CASE(object_vector) {
+  const std::vector<TestObject> empty;
+  const std::vector<TestObject> filled{{13, 37}, {0, 42}};
+
+  SerialOStream ostr;
+  ostr.ObjectVector(empty)
+      .ObjectVector(filled)
+      .ObjectVector(empty)
+      .ObjectVector(filled);
+
+  SerialIStream istr(std::move(ostr));
+
+  std::vector<TestObject> out_empty1;
+  std::vector<TestObject> out_empty2;
+  std::vector<TestObject> out_filled1;
+  std::vector<TestObject> out_filled2;
+  istr.ObjectVector(out_empty1)
+      .ObjectVector(out_filled1)
+      .ObjectVector(out_empty2)
+      .ObjectVector(out_filled2);
+
+  BOOST_CHECK(out_empty1.empty());
+  BOOST_CHECK_EQUAL_COLLECTIONS(filled.begin(), filled.end(),
+                                out_filled1.begin(), out_filled1.end());
+  BOOST_CHECK(out_empty2.empty());
+  BOOST_CHECK_EQUAL_COLLECTIONS(filled.begin(), filled.end(),
+                                out_filled2.begin(), out_filled2.end());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

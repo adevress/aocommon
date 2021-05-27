@@ -104,6 +104,17 @@ class SerialOStream {
     return *this;
   }
 
+  /**
+   * Write a vector of objects to the stream.
+   * @tparam T Object type, which must implement Serialize(SerialOStream&)
+   */
+  template <typename T>
+  SerialOStream& ObjectVector(const std::vector<T>& objects) {
+    UInt64(objects.size());
+    for (const T& o : objects) o.Serialize(*this);
+    return *this;
+  }
+
   template <typename T>
   SerialOStream& Ptr(const std::unique_ptr<T>& ptr) {
     return writePtr(ptr);
