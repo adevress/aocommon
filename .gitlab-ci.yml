@@ -2,20 +2,20 @@ image: ubuntu:20.04
 
 before_script:
  - apt-get update -qq
- - export DEBIAN_FRONTEND=noninteractive && apt-get install -y -qq 
-    casacore-data casacore-dev 
+ - export DEBIAN_FRONTEND=noninteractive && apt-get install -y -qq
+    casacore-data casacore-dev
     cmake
     g++
-    git 
+    git
     libboost-test-dev
     libcfitsio-dev
     pkg-config
     python3-pip
- - pip3 install gcovr clang-format==9.0.0
+ - pip3 install gcovr clang-format==9.0.0 cmake-format
 
 format:
   script:
-    - ./scripts/run-clang-format.sh
+    - ./scripts/run-format.sh
 
 aocommon:
   script:
@@ -29,4 +29,3 @@ aocommon:
   artifacts:
     reports:
       cobertura: build/coverage.xml
-      
