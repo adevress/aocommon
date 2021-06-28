@@ -197,13 +197,25 @@ struct TestObject {
   uint64_t a, b;
   void Serialize(SerialOStream& stream) const { stream.UInt64(a).UInt64(b); }
   void Unserialize(SerialIStream& stream) { stream.UInt64(a).UInt64(b); }
-  // The Boost checks require operator!= to be implemented
-  bool operator!=(const TestObject& rhs) const {
-    return rhs.a != a || rhs.b != b;
+  // The Boost checks require operator== and operator!= to be implemented.
+  bool operator==(const TestObject& rhs) const {
+    return a == rhs.a && b == rhs.b;
   }
+  bool operator!=(const TestObject& rhs) const { return !operator==(rhs); }
 };
 void operator<<(std::ostream& str, const TestObject& obj) {
   str << "TestObject{" << obj.a << ", " << obj.b << '}';
+}
+
+BOOST_AUTO_TEST_CASE(object) {
+  const TestObject in{42, 4242};
+  SerialOStream ostr;
+  BOOST_CHECK_EQUAL(&ostr.Object(in), &ostr);
+
+  SerialIStream istr(std::move(ostr));
+  TestObject out;
+  BOOST_CHECK_EQUAL(&istr.Object(out), &istr);
+  BOOST_CHECK_EQUAL(out, in);
 }
 
 BOOST_AUTO_TEST_CASE(object_vector) {
