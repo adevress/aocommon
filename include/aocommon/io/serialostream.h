@@ -105,6 +105,18 @@ class SerialOStream {
   }
 
   /**
+   * Write an object to the stream using its Serialize function.
+   * @tparam T Object type, which must implement Serialize(SerialOStream&).
+   * @param object The object instance that must be written.
+   * @return A reference to the stream, for chaining writes.
+   */
+  template <typename T>
+  SerialOStream& Object(const T& object) {
+    object.Serialize(*this);
+    return *this;
+  }
+
+  /**
    * Write a vector of objects to the stream.
    * @tparam T Object type, which must implement Serialize(SerialOStream&)
    */

@@ -149,6 +149,18 @@ class SerialIStream {
   }
 
   /**
+   * Read an object from the stream using its Unserialize function.
+   * @tparam T Object type, which must implement Unserialize(SerialIStream&).
+   * @param object The object instance that must be read.
+   * @return A reference to the stream, for chaining reads.
+   */
+  template <typename T>
+  SerialIStream& Object(T& object) {
+    object.Unserialize(*this);
+    return *this;
+  }
+
+  /**
    * Read a vector of objects from the stream.
    * @tparam T Object type, which must implement Unserialize(SerialIStream&).
    */
