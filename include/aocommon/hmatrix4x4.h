@@ -24,6 +24,12 @@ class HMatrix4x4 {
   HMatrix4x4() { std::fill_n(_data, 16, 0.0); }
 
   /**
+   * Construct a HMatrix4x4 object form a buffer with size 16
+   *
+   */
+  HMatrix4x4(const double buffer[16]) { std::copy_n(buffer, 16, _data); }
+
+  /**
    * Construct a new HMatrix4x4 object from the lower triangular entries in a
    * Matrix4x4 object. No error is thrown if the input is not Hermitian.
    *

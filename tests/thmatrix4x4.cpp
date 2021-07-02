@@ -42,6 +42,17 @@ BOOST_AUTO_TEST_CASE(unit) {
   CheckMatrix(unit.ToMatrix(), MC4x4::Unit());
 }
 
+BOOST_AUTO_TEST_CASE(buffer) {
+  HMC4x4 ref = HMC4x4::Unit();
+  std::array<double, 16> buffer;
+  for (size_t i = 0; i != buffer.size(); ++i) {
+    buffer[i] = ref.Data(i);
+  }
+  HMC4x4 unit(buffer.data());
+  CheckMatrix(unit, ref);
+  CheckMatrix(unit.ToMatrix(), MC4x4::Unit());
+}
+
 BOOST_AUTO_TEST_CASE(inversion) {
   HMC4x4 m1(HMC4x4::Unit());
   BOOST_CHECK(m1.Invert());
