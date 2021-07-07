@@ -7,6 +7,10 @@
 #include <sstream>
 
 namespace aocommon {
+
+template <typename T>
+class MC2x2DiagBase;
+
 /**
  * Class implements a vector with length 4 of complex-valued doubles.
  *
@@ -588,6 +592,11 @@ class MC2x2Base {
   }
 
   /**
+   * Construct from a diagonal matrix
+   */
+  MC2x2Base(const MC2x2DiagBase<ValType>& diag);
+
+  /**
    * Copy assignment operator
    */
   MC2x2Base<ValType>& operator=(const MC2x2Base<ValType>& source) {
@@ -977,5 +986,12 @@ using MC2x2 = MC2x2Base<double>;
 using MC2x2F = MC2x2Base<float>;
 
 }  // namespace aocommon
+
+#include "matrix2x2diag.h"
+
+template <typename ValType>
+aocommon::MC2x2Base<ValType>::MC2x2Base(
+    const aocommon::MC2x2DiagBase<ValType>& diag)
+    : _values{diag[0], 0.0, 0.0, diag[1]} {}
 
 #endif
