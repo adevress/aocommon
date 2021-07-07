@@ -1,6 +1,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <aocommon/matrix2x2.h>
+#include <aocommon/matrix2x2diag.h>
 
 #include <iostream>
 
@@ -9,6 +10,19 @@ using aocommon::MC2x2;
 using aocommon::MC2x2F;
 
 BOOST_AUTO_TEST_SUITE(matrix2x2)
+
+BOOST_AUTO_TEST_CASE(from_diagonal) {
+  const aocommon::MC2x2Diag a({1.0, 2.0}, {3.0, 4.0});
+  MC2x2 b(a);
+  BOOST_CHECK_CLOSE(b[0].real(), 1, 1e-6);
+  BOOST_CHECK_CLOSE(b[0].imag(), 2, 1e-6);
+  BOOST_CHECK_CLOSE(b[1].real(), 0, 1e-6);
+  BOOST_CHECK_CLOSE(b[1].imag(), 0, 1e-6);
+  BOOST_CHECK_CLOSE(b[2].real(), 0, 1e-6);
+  BOOST_CHECK_CLOSE(b[2].imag(), 0, 1e-6);
+  BOOST_CHECK_CLOSE(b[3].real(), 3, 1e-6);
+  BOOST_CHECK_CLOSE(b[3].imag(), 4, 1e-6);
+}
 
 BOOST_AUTO_TEST_CASE(complex_times_real) {
   MC2x2 a({1.0, 2.0}, {0, 0}, {0, 0}, {3.0, 4.0});
