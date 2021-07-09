@@ -1,7 +1,7 @@
 #ifndef AO_IO_SERIAL_OSTREAM_H
 #define AO_IO_SERIAL_OSTREAM_H
 
-#include <aocommon/uvector.h>
+#include "../uvector.h"
 
 #include <complex>
 #include <cstdint>

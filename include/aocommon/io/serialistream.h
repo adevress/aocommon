@@ -1,7 +1,7 @@
 #ifndef AO_IO_SERIAL_ISTREAM_H
 #define AO_IO_SERIAL_ISTREAM_H
 
-#include <aocommon/uvector.h>
+#include "../uvector.h"
 #include "serialostream.h"
 
 #include <complex>
