@@ -1,18 +1,19 @@
 #ifndef FITSWRITER_H
 #define FITSWRITER_H
 
-#include <fitsio.h>
-
-#include <array>
-#include <string>
-#include <vector>
-#include <map>
-#include <cmath>
-
 #include "fitsbase.h"
 #include "fitsreader.h"
 #include "../polarization.h"
 #include "../uvector.h"
+
+#include <array>
+#include <cmath>
+#include <limits>
+#include <map>
+#include <string>
+#include <vector>
+
+#include <fitsio.h>
 
 namespace aocommon {
 
