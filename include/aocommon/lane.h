@@ -230,7 +230,7 @@ class Lane {
    * @param element Object to be moved into the cyclic buffer.
    */
   template <typename... Args>
-  void emplace(Args &&... args) {
+  void emplace(Args &&...args) {
     std::unique_lock<std::mutex> lock(_mutex);
     LANE_REGISTER_DEBUG_INFO;
 

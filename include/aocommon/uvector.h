@@ -707,7 +707,7 @@ class UVector : private Alloc {
    * @return Position of the new element.
    */
   template <typename... Args>
-  iterator emplace(const_iterator position, Args &&... args) {
+  iterator emplace(const_iterator position, Args &&...args) {
     if (_end == _endOfStorage) {
       size_t index = position - _begin;
       enlarge_for_insert(enlarge_size(1), index, 1);
@@ -726,7 +726,7 @@ class UVector : private Alloc {
    * @param args List of arguments to be forwarded to construct the new element.
    */
   template <typename... Args>
-  void emplace_back(Args &&... args) {
+  void emplace_back(Args &&...args) {
     if (_end == _endOfStorage) enlarge(enlarge_size(1));
     *_end = Tp(std::forward<Args>(args)...);
     ++_end;
