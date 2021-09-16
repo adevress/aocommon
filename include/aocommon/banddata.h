@@ -208,9 +208,9 @@ class BandData {
    * @returns Highest frequency.
    */
   double HighestFrequency() const {
-    return _channelCount == 0 ? 0
-                              : lastChannel() > firstChannel() ? lastChannel()
-                                                               : firstChannel();
+    return _channelCount == 0               ? 0
+           : lastChannel() > firstChannel() ? lastChannel()
+                                            : firstChannel();
   }
 
   /**
