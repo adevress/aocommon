@@ -562,7 +562,6 @@ void testAllocater() {
   BOOST_CHECK(vecC.get_allocator().Id() == 6);
   BOOST_CHECK(vecC[0] == 21);
   vecC = std::move(vecA);
-  BOOST_CHECK(vecA.end() - vecA.begin() >= 0);
   BOOST_CHECK(vecC.get_allocator().Id() == 5);
   BOOST_CHECK(vecC[0] == 11);
   Vec vecD(std::move(vecC));
