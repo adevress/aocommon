@@ -48,8 +48,10 @@ inline void check_openblas_multithreading() {
   if (!openblas_get_parallel) return;
 
   const std::string please =
-      R"(Please use a multi-threaded OpenBLAS version but configure it to use a single
-thread by setting the OPENBLAS_NUM_THREADS environment variable to 1.)";
+      "Please use a multi-threaded OpenBLAS version but configure it to use a "
+      "single\n"
+      "thread by setting the OPENBLAS_NUM_THREADS environment variable "
+      "to 1.";
 
   switch (openblas_get_parallel()) {
     case 0: {
@@ -59,17 +61,19 @@ thread by setting the OPENBLAS_NUM_THREADS environment variable to 1.)";
       if (version >= 0 && version < 307) {
         // Before 0.3.7, OpenBLAS certainly does not support locking.
         throw std::runtime_error(
-            R"(This software was linked to a single-threaded version of OpenBLAS with a
-version before 0.3.7, which does not support multi-threaded environments.
-)" + please);
+            "This software was linked to a single-threaded version of OpenBLAS "
+            "with a version before 0.3.7, which does not support "
+            "multi-threaded environments.\n" +
+            please);
       } else {
         // OpenBLAS may support locking, but typically does not.
         // Unfortunately there is no means of checking if OpenBLAS supports
         // locking, so assume that the library is bad.
         throw std::runtime_error(
-            R"(This software was linked to a single-threaded version of OpenBLAS,
-which typically does not support multi-threaded environments.
-)" + please);
+            "This software was linked to a single-threaded version of "
+            "OpenBLAS, which typically does not support multi-threaded "
+            "environments.\n" +
+            please);
       }
 
       break;
@@ -92,13 +96,13 @@ which typically does not support multi-threaded environments.
         // throw an error and ask the user to fix the problem
 
         throw std::runtime_error(
-            R"(This software was linked to a multi-threaded version of OpenBLAS.
-OpenBLAS multi-threading interferes with other multi-threaded parts of the code,
-which has a severe impact on performance.
-Please disable OpenBLAS multi-threading by setting the environment variable
-OPENBLAS_NUM_THREADS to 1.
-For csh like shells, use:  setenv OPENBLAS_NUM_THREADS 1
-For bash like shells, use: export OPENBLAS_NUM_THREADS=1)");
+            "This software was linked to a multi-threaded version of OpenBLAS. "
+            "OpenBLAS multi-threading interferes with other multi-threaded "
+            "parts of the code, which has a severe impact on performance. "
+            "Please disable OpenBLAS multi-threading by setting the "
+            "environment variable OPENBLAS_NUM_THREADS to 1. For csh like "
+            "shells, use:  setenv OPENBLAS_NUM_THREADS 1 For bash like shells, "
+            "use: export OPENBLAS_NUM_THREADS=1");
       }
       break;
     }
