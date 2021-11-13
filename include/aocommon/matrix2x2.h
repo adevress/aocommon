@@ -118,8 +118,9 @@ class Matrix2x2 {
   /**
    * Multiply rhs matrix with factor, then add assign to lhs matrix
    */
-  template <typename T, typename RHS>
-  static void MultiplyAdd(std::complex<T>* dest, const RHS* rhs, T factor) {
+  template <typename T, typename RHS, typename FactorType>
+  static void MultiplyAdd(std::complex<T>* dest, const RHS* rhs,
+                          FactorType factor) {
     for (size_t p = 0; p != 4; ++p) dest[p] += rhs[p] * factor;
   }
 
@@ -807,7 +808,9 @@ class MC2x2Base {
   /**
    * Multiply input matrix with factor, then add assign to stored matrix
    */
-  void AddWithFactorAndAssign(const MC2x2Base<ValType>& rhs, ValType factor) {
+  template <typename FactorType>
+  void AddWithFactorAndAssign(const MC2x2Base<ValType>& rhs,
+                              FactorType factor) {
     Matrix2x2::MultiplyAdd(_values, rhs._values, factor);
   }
 
