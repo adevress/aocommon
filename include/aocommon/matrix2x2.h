@@ -805,6 +805,15 @@ class MC2x2Base {
   }
 
   /**
+   * Computes the double dot, i.e. A:B (A_ij Bij)
+   * See https://en.wikipedia.org/wiki/Dyadics#Double-dot_product
+   */
+  std::complex<ValType> DoubleDot(const MC2x2Base<ValType>& rhs) const {
+    return _values[0] * rhs[0] + _values[1] * rhs[1] + _values[2] * rhs[2] +
+           _values[3] * rhs[3];
+  }
+
+  /**
    * Multiply input matrix with factor, then add assign to stored matrix
    */
   void AddWithFactorAndAssign(const MC2x2Base<ValType>& rhs, ValType factor) {
@@ -824,6 +833,14 @@ class MC2x2Base {
   MC2x2Base<ValType> HermTranspose() const {
     return MC2x2Base(std::conj(_values[0]), std::conj(_values[2]),
                      std::conj(_values[1]), std::conj(_values[3]));
+  }
+
+  /**
+   * Compute the elementwise conjugate of the matrix (without transposing!)
+   */
+  MC2x2Base<ValType> Conjugate() const {
+    return MC2x2Base(std::conj(_values[0]), std::conj(_values[1]),
+                     std::conj(_values[2]), std::conj(_values[3]));
   }
 
   /**

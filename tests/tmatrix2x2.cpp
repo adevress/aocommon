@@ -414,6 +414,38 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
   for (size_t i = 0; i != 4; ++i) BOOST_CHECK_LT(std::norm(result[i]), 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(conjugate, *boost::unit_test::tolerance(1e8)) {
+  const std::complex<double> a(1, 2);
+  const std::complex<double> b(3, 4);
+  const std::complex<double> c(5, 6);
+  const std::complex<double> d(7, 8);
+
+  const MC2x2 m(a, b, c, d);
+  const MC2x2 m_conj = m.Conjugate();
+  BOOST_TEST(m_conj[0] == std::conj(a));
+  BOOST_TEST(m_conj[1] == std::conj(b));
+  BOOST_TEST(m_conj[2] == std::conj(c));
+  BOOST_TEST(m_conj[3] == std::conj(d));
+}
+
+BOOST_AUTO_TEST_CASE(double_dot) {
+  const std::complex<double> a(1, 2);
+  const std::complex<double> b(3, 4);
+  const std::complex<double> c(5, 6);
+  const std::complex<double> d(7, 8);
+  const MC2x2 m(a, b, c, d);
+
+  // Double contraction with conjugate of itself should equal the matrix norm
+  const std::complex<double> result0 = m.DoubleDot(m.Conjugate());
+  BOOST_CHECK_CLOSE(result0.real(), aocommon::Norm(m), 1e-8);
+  BOOST_CHECK_CLOSE(result0.imag(), 0.0, 1e-8);
+
+  const std::complex<double> result1 = m.DoubleDot(m);
+  const std::complex<double> result_ref = a * a + b * b + c * c + d * d;
+  BOOST_CHECK_CLOSE(result1.real(), result_ref.real(), 1e-8);
+  BOOST_CHECK_CLOSE(result1.imag(), result_ref.imag(), 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(trace) {
   const std::complex<double> a(1, 2);
   const std::complex<double> b(3, 4);
