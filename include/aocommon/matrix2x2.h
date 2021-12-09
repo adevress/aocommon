@@ -558,8 +558,10 @@ template <typename ValType>
 class MC2x2Base {
  public:
   MC2x2Base() {}
-  MC2x2Base(const MC2x2Base<ValType>& source) {
-    Matrix2x2::Assign(_values, source._values);
+
+  template <typename OtherValType>
+  MC2x2Base(const MC2x2Base<OtherValType>& source) {
+    Matrix2x2::Assign(_values, source.Data());
   }
 
   /**
