@@ -185,6 +185,6 @@ class ThreadPool {
   std::condition_variable _onProgress;
 };
 
-};  // namespace aocommon
+}  // namespace aocommon
 
 #endif

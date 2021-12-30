@@ -559,6 +559,13 @@ class MC2x2Base {
  public:
   MC2x2Base() {}
 
+  /**
+   * Copy constructor. Even though the template copy constructor below covers
+   * this case, the compiler declares this copy constructor implicitly, which
+   * is deprecated in C++11 -> Declare the copy constructor explicitly.
+   */
+  MC2x2Base(const MC2x2Base& source) = default;
+
   template <typename OtherValType>
   MC2x2Base(const MC2x2Base<OtherValType>& source) {
     Matrix2x2::Assign(_values, source.Data());
