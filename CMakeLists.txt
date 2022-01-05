@@ -51,6 +51,7 @@ add_executable(
   tests/tserialstream.cpp
   tests/tthreadpool.cpp
   tests/tthrowruntimeerror.cpp
+  tests/ttransform_if.cpp
   tests/tuvector.cpp)
 target_link_libraries(
   runtests ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY} ${CMAKE_THREAD_LIBS_INIT}
