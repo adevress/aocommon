@@ -10,69 +10,110 @@
 #include <thread>
 #include <vector>
 
-#include <sched.h>
-
 namespace aocommon {
 
-template <typename Iter>
+/**
+ * Run a loop in parallel. In this class, loops are "load balanced", i.e.,
+ * if the iteration of one thread takes more time, other threads will perform
+ * more iterations (this is sometimes called "dynamic" timing).
+ *
+ * The downside of load balancing is that every iteration involves a virtual
+ * call, which may be relatively expensive when iterations themselves involve
+ * very little work. In those cases, either use the @ref StaticFor class
+ * or increase the load per iteration (thereby decreasing the nr of iterations).
+ *
+ * Once started, the threads are reused in second calls of Run(), and are kept
+ * alive until the ParallelFor is destructed.
+ */
+template <typename IterType>
 class ParallelFor {
  public:
-  ParallelFor(size_t nThreads)
-      : _nThreads(nThreads),
-        _barrier(nThreads, [&]() { _hasTasks = false; }),
-        _stop(false),
-        _hasTasks(false) {}
+  ParallelFor(size_t n_threads)
+      : n_threads_(n_threads),
+        barrier_(n_threads, [&]() { has_tasks_ = false; }),
+        stop_(false),
+        has_tasks_(false) {}
 
   ~ParallelFor() {
-    std::unique_lock<std::mutex> lock(_mutex);
-    if (!_threads.empty()) {
-      _stop = true;
-      _hasTasks = true;
-      _conditionChanged.notify_all();
+    std::unique_lock<std::mutex> lock(mutex_);
+    if (!threads_.empty()) {
+      stop_ = true;
+      has_tasks_ = true;
+      condition_changed_.notify_all();
       lock.unlock();
-      for (std::thread &thr : _threads) thr.join();
+      for (std::thread &thr : threads_) thr.join();
     }
   }
 
   /**
-   * Iteratively call a function in parallel.
+   * Iteratively call a function in parallel (with thread id).
    *
-   * The function is expected to accept two size_t parameters, the loop
+   * The provided function is expected to accept two parameters, the loop
    * index and the thread id, e.g.:
    *   void loopFunction(size_t iteration, size_t threadID);
    * It is called (end-start) times.
    *
    * This function is very similar to ThreadPool::For(), but does not
    * support recursion. For non-recursive loop, this function will be
-   * faster.
+   * faster. The function will block until all iterations have been
+   * performed.
    */
-  void Run(Iter start, Iter end, std::function<void(Iter, size_t)> function) {
-    if (end == start + 1 || _nThreads == 1) {
-      for (Iter iter = start; iter != end; ++iter) function(iter, 0);
+  void Run(IterType start, IterType end,
+           std::function<void(IterType, size_t)> function) {
+    if (end == start + 1 || n_threads_ == 1) {
+      for (IterType iter = start; iter != end; ++iter) function(iter, 0);
     } else {
-      if (_threads.empty()) startThreads();
-      std::unique_lock<std::mutex> lock(_mutex);
-      _current = start;
-      _end = end;
-      _loopFunction = std::move(function);
-      _hasTasks = true;
-      _conditionChanged.notify_all();
+      std::unique_lock<std::mutex> lock(mutex_);
+      current_ = start;
+      end_ = end;
+      loop_function_1_parameter_ = {};
+      loop_function_2_parameters_ = std::move(function);
+      has_tasks_ = true;
+      if (threads_.empty()) StartThreads();
+      condition_changed_.notify_all();
       lock.unlock();
-      loop(0);
-      _barrier.wait();
+      Loop(0);
+      barrier_.wait();
     }
   }
 
-  size_t NThreads() const { return _nThreads; }
+  /**
+   * Iteratively call a function in parallel (without thread id).
+   *
+   * The provided function is expected to take only the loop index
+   * as parameter. If the thread ID is required, use the other overload.
+   * This function behaves otherwise equal to the other overload.
+   * @see Run(IterType, IterType, std::function<void(IterType, size_t)>)
+   */
+  void Run(IterType start, IterType end,
+           std::function<void(IterType)> function) {
+    if (end == start + 1 || n_threads_ == 1) {
+      for (IterType iter = start; iter != end; ++iter) function(iter);
+    } else {
+      std::unique_lock<std::mutex> lock(mutex_);
+      has_tasks_ = true;
+      current_ = start;
+      end_ = end;
+      loop_function_1_parameter_ = std::move(function);
+      loop_function_2_parameters_ = {};
+      if (threads_.empty()) StartThreads();
+      condition_changed_.notify_all();
+      lock.unlock();
+      Loop(0);
+      barrier_.wait();
+    }
+  }
+
+  size_t NThreads() const { return n_threads_; }
 
   /**
    * This method is only allowed to be called before Run() is
    * called.
    */
-  void SetNThreads(size_t nThreads) {
-    if (_threads.empty()) {
-      _nThreads = nThreads;
-      _barrier = Barrier(nThreads, [&]() { _hasTasks = false; });
+  void SetNThreads(size_t n_threads) {
+    if (threads_.empty()) {
+      n_threads_ = n_threads;
+      barrier_ = Barrier(n_threads, [&]() { has_tasks_ = false; });
     } else {
       throw std::runtime_error("Can not set NThreads after calling Run()");
     }
@@ -81,55 +122,71 @@ class ParallelFor {
  private:
   ParallelFor(const ParallelFor &) = delete;
 
-  void loop(size_t thread) {
-    Iter iter;
-    while (next(iter)) {
-      _loopFunction(iter, thread);
+  /**
+   * Keep doing iterations until there are no more iterations necessary.
+   */
+  void Loop(size_t thread) {
+    IterType iter;
+    while (Next(iter)) {
+      if (loop_function_2_parameters_) {
+        loop_function_2_parameters_(iter, thread);
+      } else {
+        loop_function_1_parameter_(iter);
+      }
     }
   }
 
-  void run(size_t thread) {
-    waitForTasks();
-    while (!_stop) {
-      loop(thread);
-      _barrier.wait();
-      waitForTasks();
+  /**
+   * Keep running loops until the class is destructed.
+   */
+  void RunLoops(size_t thread) {
+    while (!stop_) {
+      Loop(thread);
+      barrier_.wait();
+      WaitForTasks();
     }
   }
 
-  bool next(Iter &iter) {
-    std::lock_guard<std::mutex> lock(_mutex);
-    if (_current == _end)
+  /**
+   * Obtain the next iteration number. Method is safe to call from multiple
+   * threads.
+   * @returns false if there are no more iterations necessary.
+   */
+  bool Next(IterType &iter) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (current_ == end_) {
       return false;
-    else {
-      iter = _current;
-      ++_current;
+    } else {
+      iter = current_;
+      ++current_;
       return true;
     }
   }
 
-  void waitForTasks() {
-    std::unique_lock<std::mutex> lock(_mutex);
-    while (!_hasTasks) _conditionChanged.wait(lock);
+  void WaitForTasks() {
+    std::unique_lock<std::mutex> lock(mutex_);
+    while (!has_tasks_) condition_changed_.wait(lock);
   }
 
-  void startThreads() {
-    if (_nThreads > 1) {
-      _threads.reserve(_nThreads - 1);
-      for (unsigned t = 1; t != _nThreads; ++t)
-        _threads.emplace_back(&ParallelFor::run, this, t);
+  void StartThreads() {
+    if (n_threads_ > 1) {
+      threads_.reserve(n_threads_ - 1);
+      for (size_t t = 1; t != n_threads_; ++t)
+        threads_.emplace_back(&ParallelFor::RunLoops, this, t);
     }
   }
 
-  Iter _current, _end;
-  std::mutex _mutex;
-  size_t _nThreads;
-  Barrier _barrier;
-  std::atomic<bool> _stop;
-  bool _hasTasks;
-  std::condition_variable _conditionChanged;
-  std::vector<std::thread> _threads;
-  std::function<void(size_t, size_t)> _loopFunction;
+  IterType current_;
+  IterType end_;
+  std::mutex mutex_;
+  size_t n_threads_;
+  Barrier barrier_;
+  std::atomic<bool> stop_;
+  bool has_tasks_;
+  std::condition_variable condition_changed_;
+  std::vector<std::thread> threads_;
+  std::function<void(size_t, size_t)> loop_function_2_parameters_;
+  std::function<void(size_t)> loop_function_1_parameter_;
 };
 }  // namespace aocommon
 
