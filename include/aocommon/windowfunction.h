@@ -1,5 +1,5 @@
-#ifndef AO_WINDOW_FUNCTION_H
-#define AO_WINDOW_FUNCTION_H
+#ifndef AOCOMMON_WINDOW_FUNCTION_H_
+#define AOCOMMON_WINDOW_FUNCTION_H_
 
 #include <cmath>
 #include <stdexcept>

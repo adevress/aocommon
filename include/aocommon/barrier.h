@@ -1,5 +1,5 @@
-#ifndef BARRIER_H
-#define BARRIER_H
+#ifndef AOCOMMON_BARRIER_H_
+#define AOCOMMON_BARRIER_H_
 
 #include <condition_variable>
 #include <functional>

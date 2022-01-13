@@ -1,5 +1,5 @@
-#ifndef AO_THROWRUNTIMEERROR_H
-#define AO_THROWRUNTIMEERROR_H
+#ifndef AOCOMMON_THROWRUNTIMEERROR_H_
+#define AOCOMMON_THROWRUNTIMEERROR_H_
 
 #include <sstream>
 #include <stdexcept>

@@ -1,5 +1,5 @@
-#ifndef AO_UVECTOR_11_H
-#define AO_UVECTOR_11_H
+#ifndef AOCOMMON_UVECTOR_11_H_
+#define AOCOMMON_UVECTOR_11_H_
 
 #include <algorithm>
 #include <cstring>

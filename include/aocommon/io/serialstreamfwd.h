@@ -1,5 +1,5 @@
-#ifndef AO_IO_SERIAL_STREAM_FWD_H
-#define AO_IO_SERIAL_STREAM_FWD_H
+#ifndef AOCOMMON_IO_SERIAL_STREAM_FWD_H_
+#define AOCOMMON_IO_SERIAL_STREAM_FWD_H_
 
 // This header contains the forward declarations for the streaming classes.
 

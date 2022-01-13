@@ -1,5 +1,5 @@
-#ifndef THREAD_POOL_H
-#define THREAD_POOL_H
+#ifndef AOCOMMON_THREAD_POOL_H_
+#define AOCOMMON_THREAD_POOL_H_
 
 #include <sched.h>
 

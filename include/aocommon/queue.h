@@ -1,5 +1,5 @@
-#ifndef AO_QUEUE_H
-#define AO_QUEUE_H
+#ifndef AOCOMMON_QUEUE_H_
+#define AOCOMMON_QUEUE_H_
 
 #include <boost/circular_buffer.hpp>
 

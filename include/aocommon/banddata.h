@@ -1,5 +1,5 @@
-#ifndef BANDDATA_H
-#define BANDDATA_H
+#ifndef AOCOMMON_BANDDATA_H_
+#define AOCOMMON_BANDDATA_H_
 
 #include "uvector.h"
 

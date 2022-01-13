@@ -1,5 +1,5 @@
-#ifndef MATRIX_2X2_H
-#define MATRIX_2X2_H
+#ifndef AOCOMMON_MATRIX_2X2_H_
+#define AOCOMMON_MATRIX_2X2_H_
 
 #include <cmath>
 #include <complex>

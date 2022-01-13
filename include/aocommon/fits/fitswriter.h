@@ -1,5 +1,5 @@
-#ifndef FITSWRITER_H
-#define FITSWRITER_H
+#ifndef AOCOMMON_FITS_FITSWRITER_H_
+#define AOCOMMON_FITS_FITSWRITER_H_
 
 #include "fitsbase.h"
 #include "fitsreader.h"

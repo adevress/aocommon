@@ -1,5 +1,5 @@
-#ifndef FITS_IO_CHECKER_H
-#define FITS_IO_CHECKER_H
+#ifndef AOCOMMON_FITS_FITSBASE_H_
+#define AOCOMMON_FITS_FITSBASE_H_
 
 #include <fitsio.h>
 

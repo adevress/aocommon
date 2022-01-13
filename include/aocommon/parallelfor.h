@@ -1,5 +1,5 @@
-#ifndef PARALLEL_FOR_H
-#define PARALLEL_FOR_H
+#ifndef AOCOMMON_PARALLEL_FOR_H_
+#define AOCOMMON_PARALLEL_FOR_H_
 
 #include "barrier.h"
 

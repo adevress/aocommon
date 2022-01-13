@@ -1,5 +1,5 @@
-#ifndef STATIC_FOR_H
-#define STATIC_FOR_H
+#ifndef AOCOMMON_STATIC_FOR_H_
+#define AOCOMMON_STATIC_FOR_H_
 
 #include "barrier.h"
 

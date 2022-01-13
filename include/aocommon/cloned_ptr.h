@@ -1,5 +1,5 @@
-#ifndef CLONED_PTR_H
-#define CLONED_PTR_H
+#ifndef AOCOMMON_CLONED_PTR_H_
+#define AOCOMMON_CLONED_PTR_H_
 
 #include <cstddef>
 #include <memory>

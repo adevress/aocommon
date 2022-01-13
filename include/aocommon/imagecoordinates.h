@@ -1,5 +1,5 @@
-#ifndef IMAGE_COORDINATES_H
-#define IMAGE_COORDINATES_H
+#ifndef AOCOMMON_IMAGE_COORDINATES_H_
+#define AOCOMMON_IMAGE_COORDINATES_H_
 
 #include <algorithm>
 #include <cmath>

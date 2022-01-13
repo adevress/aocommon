@@ -1,5 +1,5 @@
-#ifndef MATRIX_4X4_H
-#define MATRIX_4X4_H
+#ifndef AOCOMMON_MATRIX_4X4_H_
+#define AOCOMMON_MATRIX_4X4_H_
 
 #include <complex>
 #include <string>

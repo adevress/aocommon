@@ -1,5 +1,5 @@
-#ifndef AOCOMMON_CHECKBLAS_H
-#define AOCOMMON_CHECKBLAS_H
+#ifndef AOCOMMON_CHECKBLAS_H_
+#define AOCOMMON_CHECKBLAS_H_
 
 #include <cstdio>
 #include <cstddef>

@@ -1,5 +1,5 @@
-#ifndef RADECCOORD_H
-#define RADECCOORD_H
+#ifndef AOCOMMON_RADECCOORD_H_
+#define AOCOMMON_RADECCOORD_H_
 
 #include <string>
 #include <sstream>

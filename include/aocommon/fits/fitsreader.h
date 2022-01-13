@@ -1,5 +1,5 @@
-#ifndef FITSREADER_H
-#define FITSREADER_H
+#ifndef AOCOMMON_FITS_FITSREADER_H_
+#define AOCOMMON_FITS_FITSREADER_H_
 
 #include <string>
 #include <vector>

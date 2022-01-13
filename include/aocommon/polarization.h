@@ -1,5 +1,5 @@
-#ifndef POLARIZATION_H
-#define POLARIZATION_H
+#ifndef AOCOMMON_POLARIZATION_H_
+#define AOCOMMON_POLARIZATION_H_
 
 #include <complex>
 #include <stdexcept>
