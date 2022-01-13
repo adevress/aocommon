@@ -115,7 +115,7 @@ class FitsWriter : public FitsBase {
   }
 
   void StartMulti(const std::string& filename) {
-    if (_multiFPtr != 0)
+    if (_multiFPtr != nullptr)
       throw std::runtime_error(
           "StartMulti() called twice without calling FinishMulti()");
     _multiFilename = filename;
@@ -125,7 +125,7 @@ class FitsWriter : public FitsBase {
 
   template <typename NumType>
   void AddToMulti(const NumType* image) {
-    if (_multiFPtr == 0)
+    if (_multiFPtr == nullptr)
       throw std::runtime_error("AddToMulti() called before StartMulti()");
     writeImage(_multiFPtr, _multiFilename, image, _currentPixel.data());
     size_t index = 2;
@@ -142,7 +142,7 @@ class FitsWriter : public FitsBase {
     int status = 0;
     fits_close_file(_multiFPtr, &status);
     checkStatus(status, _multiFilename);
-    _multiFPtr = 0;
+    _multiFPtr = nullptr;
   }
 
   void SetBeamInfo(double widthRad) { SetBeamInfo(widthRad, widthRad, 0.0); }

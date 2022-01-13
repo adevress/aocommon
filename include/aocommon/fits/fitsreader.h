@@ -102,10 +102,12 @@ class FitsReader : public FitsBase {
 
     if (sizeof(NumType) == 8)
       fits_read_pix(_fitsPtr, TDOUBLE, &firstPixel[0],
-                    _meta.imgWidth * _meta.imgHeight, 0, image, 0, &status);
+                    _meta.imgWidth * _meta.imgHeight, nullptr, image, nullptr,
+                    &status);
     else if (sizeof(NumType) == 4)
       fits_read_pix(_fitsPtr, TFLOAT, &firstPixel[0],
-                    _meta.imgWidth * _meta.imgHeight, 0, image, 0, &status);
+                    _meta.imgWidth * _meta.imgHeight, nullptr, image, nullptr,
+                    &status);
     else
       throw std::runtime_error("sizeof(NumType)!=8 || 4 not implemented");
     checkStatus(status, _meta.filename);
@@ -153,7 +155,7 @@ class FitsReader : public FitsBase {
   bool ReadDoubleKeyIfExists(const char* key, double& dest) {
     int status = 0;
     double doubleValue;
-    fits_read_key(_fitsPtr, TDOUBLE, key, &doubleValue, 0, &status);
+    fits_read_key(_fitsPtr, TDOUBLE, key, &doubleValue, nullptr, &status);
     if (status == 0) dest = doubleValue;
     return status == 0;
   }
@@ -175,7 +177,7 @@ class FitsReader : public FitsBase {
   bool ReadFloatKeyIfExists(const char* key, float& dest) {
     int status = 0;
     float floatValue;
-    fits_read_key(_fitsPtr, TFLOAT, key, &floatValue, 0, &status);
+    fits_read_key(_fitsPtr, TFLOAT, key, &floatValue, nullptr, &status);
     if (status == 0) dest = floatValue;
     return status == 0;
   }
@@ -210,7 +212,7 @@ class FitsReader : public FitsBase {
   double ReadDoubleKey(const char* key) {
     int status = 0;
     double value;
-    fits_read_key(_fitsPtr, TDOUBLE, key, &value, 0, &status);
+    fits_read_key(_fitsPtr, TDOUBLE, key, &value, nullptr, &status);
     checkStatus(status, _meta.filename, std::string("Read float key ") + key);
     return value;
   }
@@ -233,7 +235,7 @@ class FitsReader : public FitsBase {
   bool readDateKeyIfExists(const char* key, double& dest) {
     int status = 0;
     char keyStr[256];
-    fits_read_key(_fitsPtr, TSTRING, key, keyStr, 0, &status);
+    fits_read_key(_fitsPtr, TSTRING, key, keyStr, nullptr, &status);
     if (status == 0) {
       dest = FitsReader::ParseFitsDateToMJD(keyStr);
       return true;

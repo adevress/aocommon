@@ -2,7 +2,9 @@ cmake_minimum_required(VERSION 2.8.8)
 
 project(aocommon)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -std=c++11 -ggdb")
+set(CMAKE_CXX_FLAGS
+    "${CMAKE_CXX_FLAGS} -Wall -Werror=zero-as-null-pointer-constant -std=c++11 -ggdb"
+)
 
 # add target to generate API documentation with Doxygen
 find_package(Threads REQUIRED)
@@ -41,6 +43,7 @@ add_executable(
   tests/tbanddata.cpp
   tests/tfits.cpp
   tests/thmatrix4x4.cpp
+  tests/tlane.cpp
   tests/tmatrix2x2.cpp
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp

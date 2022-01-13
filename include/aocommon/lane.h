@@ -111,7 +111,7 @@ class Lane {
    * resized with @ref resize().
    */
   Lane() noexcept
-      : _buffer(0),
+      : _buffer(nullptr),
         _capacity(0),
         _write_position(0),
         _free_write_space(0),
@@ -137,7 +137,7 @@ class Lane {
    * @param source Original Lane to be moved from.
    */
   Lane(Lane<Tp> &&source) noexcept
-      : _buffer(0),
+      : _buffer(nullptr),
         _capacity(0),
         _write_position(0),
         _free_write_space(0),
