@@ -32,10 +32,10 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/CMake)
 set(CASACORE_MAKE_REQUIRED_EXTERNALS_OPTIONAL TRUE)
 find_package(Casacore REQUIRED COMPONENTS casa ms tables measures fits)
-include_directories(${CASACORE_INCLUDE_DIRS})
+include_directories(SYSTEM ${CASACORE_INCLUDE_DIRS})
 
 find_package(CFITSIO REQUIRED)
-include_directories(${CFITSIO_INCLUDE_DIR})
+include_directories(SYSTEM ${CFITSIO_INCLUDE_DIR})
 
 add_executable(
   runtests
@@ -47,6 +47,7 @@ add_executable(
   tests/tmatrix2x2.cpp
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
+  tests/tmultibanddata.cpp
   tests/tparallelfor.cpp
   tests/tqueue.cpp
   tests/tradeccoord.cpp
