@@ -1,6 +1,8 @@
 #ifndef AOCOMMON_THREAD_POOL_H_
 #define AOCOMMON_THREAD_POOL_H_
 
+#include "system.h"
+
 #include <sched.h>
 
 #include <condition_variable>
@@ -16,9 +18,9 @@ namespace aocommon {
 class ThreadPool {
  public:
   /**
-   * Create a thread pool with NThreads()==NCPUs().
+   * Create a thread pool with NThreads()==system::ProcessorCount().
    */
-  ThreadPool() : ThreadPool(NCPUs()){};
+  ThreadPool() : ThreadPool(aocommon::system::ProcessorCount()){};
 
   /**
    * Create a thread pool with the specified number of threads.
@@ -94,15 +96,11 @@ class ThreadPool {
     localThread.join();
   }
 
-  static unsigned NCPUs() {
-#ifdef __APPLE__
-    return sysconf(_SC_NPROCESSORS_ONLN);
-#else
-    cpu_set_t cs;
-    CPU_ZERO(&cs);
-    sched_getaffinity(0, sizeof(cs), &cs);
-    return CPU_COUNT(&cs);
-#endif
+  [[deprecated(
+      "aocommon::ThreadPool::NCPUs is deprecated, use "
+      "aocommon::system::ProcessorCount() instead")]] static unsigned
+  NCPUs() {
+    return system::ProcessorCount();
   }
 
  private:
