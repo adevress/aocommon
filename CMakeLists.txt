@@ -40,8 +40,10 @@ include_directories(SYSTEM ${CFITSIO_INCLUDE_DIR})
 add_executable(
   runtests
   tests/runtests.cpp
+  tests/tangle.cpp
   tests/tbanddata.cpp
   tests/tfits.cpp
+  tests/tfluxdensity.cpp
   tests/thmatrix4x4.cpp
   tests/tlane.cpp
   tests/tmatrix2x2.cpp

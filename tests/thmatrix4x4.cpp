@@ -1,6 +1,3 @@
-#ifndef TEST_HMATRIX4X4_H
-#define TEST_HMATRIX4X4_H
-
 #include <boost/test/unit_test.hpp>
 
 #include <aocommon/hmatrix4x4.h>
@@ -192,5 +189,3 @@ BOOST_AUTO_TEST_CASE(norm) {
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-
-#endif
