@@ -3,6 +3,7 @@
 #include <aocommon/lane.h>
 
 #include <fstream>
+#include <thread>
 #include <vector>
 
 #include <boost/test/unit_test.hpp>
@@ -218,6 +219,35 @@ BOOST_AUTO_TEST_CASE(resize) {
 BOOST_AUTO_TEST_CASE(wait_for_empty) {
   Lane<int> l(1);
   BOOST_CHECK_NO_THROW(l.wait_for_empty());
+}
+
+BOOST_AUTO_TEST_CASE(multiple_threads) {
+  Lane<int> l(5);
+
+  std::thread t([&l]() {
+    for (size_t i = 100; i != 150; ++i) {
+      int result;
+      BOOST_REQUIRE(l.read(result));
+      BOOST_CHECK_EQUAL(result, i);
+    }
+    l.discard(25);
+    for (size_t i = 175; i != 250; ++i) {
+      int result;
+      BOOST_REQUIRE(l.read(result));
+      BOOST_CHECK_EQUAL(result, i);
+    }
+  });
+
+  for (size_t i = 100; i != 190; ++i) l.write(i);
+  for (size_t i = 190; i != 240; ++i) l.emplace(i);
+  std::vector<int> values;
+  for (size_t i = 240; i != 250; ++i) values.emplace_back(i);
+  l.write(values.data(), values.size());
+  l.wait_for_empty();
+  l.write_end();
+
+  t.join();
+  BOOST_CHECK(l.empty());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

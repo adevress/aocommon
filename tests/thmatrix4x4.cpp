@@ -70,6 +70,9 @@ BOOST_AUTO_TEST_CASE(from_data) {
   HMC4x4 m = HMC4x4::FromData({1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
                                0.0, 0.0, 0.0, 0.0, 0.0, 1.0});
   CheckMatrix(m, HMC4x4::Unit());
+
+  auto invalid_size = {1.0, 0.0};
+  BOOST_CHECK_THROW(HMC4x4::FromData(invalid_size), std::runtime_error);
 }
 
 BOOST_AUTO_TEST_CASE(indexing1) {

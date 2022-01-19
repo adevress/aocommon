@@ -25,6 +25,16 @@ BOOST_AUTO_TEST_CASE(barrier) {
 
 BOOST_AUTO_TEST_CASE(unused) { BOOST_CHECK_NO_THROW(ParallelFor<size_t>(4);); }
 
+BOOST_AUTO_TEST_CASE(single_thread) {
+  ParallelFor<size_t> loop(1);
+  std::vector<size_t> counts(10, 0);
+  loop.Run(0, 10, [&](size_t iter) { counts[iter]++; });
+
+  const std::vector<size_t> ref(10, 1);
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
+                                ref.end());
+}
+
 BOOST_AUTO_TEST_CASE(parallel_with_thread_id) {
   ParallelFor<size_t> loop(4);
   std::mutex mutex;
