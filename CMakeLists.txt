@@ -45,6 +45,7 @@ add_executable(
   tests/tfits.cpp
   tests/tfluxdensity.cpp
   tests/thmatrix4x4.cpp
+  tests/timage.cpp
   tests/tlane.cpp
   tests/tmatrix2x2.cpp
   tests/tmatrix2x2diag.cpp
