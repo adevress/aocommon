@@ -454,36 +454,36 @@ using DImage = ImageBase<double>;
 using ImageCF = ImageBase<std::complex<float>>;
 
 template <class T>
-using ImageTC = ImageBase<std::complex<T>>;
+using ComplexImageBase = ImageBase<std::complex<T>>;
 
 template <>
-typename ImageBase<double>::value_type ImageBase<double>::Min() const {
+inline typename ImageBase<double>::value_type ImageBase<double>::Min() const {
   return *std::min_element(begin(), end());
 }
 
 template <>
-typename ImageBase<float>::value_type ImageBase<float>::Min() const {
+inline typename ImageBase<float>::value_type ImageBase<float>::Min() const {
   return *std::min_element(begin(), end());
 }
 
 template <>
-typename ImageBase<double>::value_type ImageBase<double>::Max() const {
+inline typename ImageBase<double>::value_type ImageBase<double>::Max() const {
   return *std::max_element(begin(), end());
 }
 
 template <>
-typename ImageBase<float>::value_type ImageBase<float>::Max() const {
+inline typename ImageBase<float>::value_type ImageBase<float>::Max() const {
   return *std::max_element(begin(), end());
 }
 
 template <>
-typename ImageBase<float>::value_type ImageBase<float>::MedianWithCopy(
+inline typename ImageBase<float>::value_type ImageBase<float>::MedianWithCopy(
     const value_type* data, size_t size, aocommon::UVector<value_type>& copy) {
   return detail::MedianWithCopyImplementation(data, size, copy);
 }
 
 template <>
-typename ImageBase<double>::value_type ImageBase<double>::MedianWithCopy(
+inline typename ImageBase<double>::value_type ImageBase<double>::MedianWithCopy(
     const value_type* data, size_t size, aocommon::UVector<value_type>& copy) {
   return detail::MedianWithCopyImplementation(data, size, copy);
 }
@@ -502,13 +502,13 @@ typename ImageBase<NumT>::value_type ImageBase<NumT>::Median(
 }
 
 template <>
-typename ImageBase<float>::value_type ImageBase<float>::MAD(
+inline typename ImageBase<float>::value_type ImageBase<float>::MAD(
     const value_type* data, size_t size) {
   return detail::MadImplementation(data, size);
 }
 
 template <>
-typename ImageBase<double>::value_type ImageBase<double>::MAD(
+inline typename ImageBase<double>::value_type ImageBase<double>::MAD(
     const value_type* data, size_t size) {
   return detail::MadImplementation(data, size);
 }
