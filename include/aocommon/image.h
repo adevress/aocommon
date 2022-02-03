@@ -5,6 +5,7 @@
 #include <aocommon/io/serialistream.h>
 #include <aocommon/uvector.h>
 
+#include <cassert>
 #include <cstring>
 #include <cmath>
 #include <complex>
@@ -92,6 +93,17 @@ class ImageBase {
   ImageBase(size_t width, size_t height, value_type initial_value)
       : data_(new value_type[width * height]), width_(width), height_(height) {
     std::fill(data_, data_ + width_ * height_, initial_value);
+  }
+
+  /**
+   * @brief Construct an new ImageBase object with given width and height, with
+   * values initialized from an initializer list.
+   */
+  ImageBase(size_t width, size_t height,
+            std::initializer_list<NumT> initial_values)
+      : data_(new value_type[width * height]), width_(width), height_(height) {
+    assert(initial_values.size() == width * height);
+    std::copy_n(initial_values.begin(), width_ * height_, data_);
   }
 
   ~ImageBase() noexcept { delete[] data_; }
@@ -296,6 +308,37 @@ class ImageBase {
       for (size_t x = 0; x != from_width; ++x) {
         if (from_mask[y * from_width + x])
           to[to_x + (to_y + y) * to_width + x] = from[y * from_width + x];
+      }
+    }
+  }
+
+  /**
+   * Add the contents of an image to a bigger image at a specific place.
+   * This function is templated such that it also works with images stored
+   * as (one-dimensional) arrays of size width x height.
+   * The height of the target image is not necessary as parameter, but it
+   * is assumed that the subimage fits completely in the target image at the
+   * specified position.
+   *
+   * @param to Target image to which the subimage is added.
+   * @param to_x Horizontal size of the target image where the subimage is
+   * placed
+   * @param to_y Vertical size of target image
+   * @param to_width Width of target image.
+   * @param from Subimage to be placed on the target image
+   * @param from_width Horizontal size of the @c from image
+   * @param from_height Vertical size of the @c from image
+   */
+  template <typename ValueTypeTo, typename ValueTypeFrom>
+  static void AddSubImage(ValueTypeTo* to, size_t to_x, size_t to_y,
+                          size_t to_width, const ValueTypeFrom* from,
+                          size_t from_width, size_t from_height) {
+    assert(to_x + from_width < to_width);
+    for (size_t y = 0; y != from_height; ++y) {
+      ValueTypeTo* to_line = &to[to_x + (to_y + y) * to_width];
+      const ValueTypeFrom* from_line = &from[y * from_width];
+      for (size_t x = 0; x != from_width; ++x) {
+        to_line[x] += from_line[x];
       }
     }
   }

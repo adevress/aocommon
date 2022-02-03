@@ -10,7 +10,7 @@ using aocommon::DImage;
 using aocommon::Image;
 using aocommon::ImageBase;
 
-BOOST_AUTO_TEST_SUITE(image_operations)
+BOOST_AUTO_TEST_SUITE(image)
 
 BOOST_AUTO_TEST_CASE(median_empty) {
   BOOST_CHECK_EQUAL(Image::Median(nullptr, 0), 0.0f);
@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE(stddev_from_mad) {
                              5.0f, 0.05);
 }
 
-BOOST_AUTO_TEST_CASE(image_constructors) {
+BOOST_AUTO_TEST_CASE(constructors) {
   const size_t width = 10;
   const size_t height = 20;
   {
@@ -175,6 +175,15 @@ BOOST_AUTO_TEST_CASE(image_constructors) {
     image2.Reset();
     BOOST_CHECK(image2.Empty());
     BOOST_CHECK(image2.Data() == nullptr);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(initializer_list_constructor) {
+  Image image(2, 4, {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f});
+  BOOST_REQUIRE_EQUAL(image.Width(), 2);
+  BOOST_REQUIRE_EQUAL(image.Height(), 4);
+  for (size_t i = 0; i != 8; ++i) {
+    BOOST_CHECK_CLOSE(image[i], i + 1.0f, 1e-6f);
   }
 }
 
@@ -312,6 +321,23 @@ BOOST_AUTO_TEST_CASE(serialization) {
   BOOST_CHECK_EQUAL(image_in.Size(), image_out.Size());
   for (size_t i = 0; i != arr.size(); ++i) {
     BOOST_CHECK_EQUAL(image_out[i], arr[i]);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(add_sub_image) {
+  Image image(4, 5, {10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f,
+                     17.0f, 18.0f, 19.0f, 20.0f, 21.0f, 22.0f, 23.0f,
+                     24.0f, 25.0f, 26.0f, 27.0f, 28.0f, 29.0f});
+  const Image sub_image(2, 2, {100.0f, 200.0f, 300.0f, 400.0f});
+  image.AddSubImage(image.Data(), 1, 1, image.Width(), sub_image.Data(),
+                    sub_image.Width(), sub_image.Height());
+  const Image reference(4, 5,
+                        {10.0f, 11.0f, 12.0f,  13.0f,  14.0f, 115.0f, 216.0f,
+                         17.0f, 18.0f, 319.0f, 420.0f, 21.0f, 22.0f,  23.0f,
+                         24.0f, 25.0f, 26.0f,  27.0f,  28.0f, 29.0f});
+  BOOST_REQUIRE_EQUAL(image.Size(), reference.Size());
+  for (size_t i = 0; i != image.Size(); ++i) {
+    BOOST_CHECK_CLOSE(image[i], reference[i], 1e-6);
   }
 }
 
