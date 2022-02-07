@@ -16,10 +16,13 @@ class ImageCoordinates {
   template <typename T>
   static void RaDecToLM(T ra, T dec, T phaseCentreRa, T phaseCentreDec,
                         T &destL, T &destM) {
-    const T deltaAlpha = ra - phaseCentreRa, sinDeltaAlpha = sin(deltaAlpha),
-            cosDeltaAlpha = cos(deltaAlpha), sinDec = sin(dec),
-            cosDec = cos(dec), sinDec0 = sin(phaseCentreDec),
-            cosDec0 = cos(phaseCentreDec);
+    const T deltaAlpha = ra - phaseCentreRa;
+    const T sinDeltaAlpha = std::sin(deltaAlpha);
+    const T cosDeltaAlpha = std::cos(deltaAlpha);
+    const T sinDec = std::sin(dec);
+    const T cosDec = std::cos(dec);
+    const T sinDec0 = std::sin(phaseCentreDec);
+    const T cosDec0 = std::cos(phaseCentreDec);
 
     destL = cosDec * sinDeltaAlpha;
     destM = sinDec * cosDec0 - cosDec * sinDec0 * cosDeltaAlpha;
@@ -27,9 +30,11 @@ class ImageCoordinates {
 
   template <typename T>
   static T RaDecToN(T ra, T dec, T phaseCentreRa, T phaseCentreDec) {
-    const T cosDeltaAlpha = cos(ra - phaseCentreRa), sinDec = sin(dec),
-            cosDec = cos(dec), sinDec0 = sin(phaseCentreDec),
-            cosDec0 = cos(phaseCentreDec);
+    const T cosDeltaAlpha = std::cos(ra - phaseCentreRa);
+    const T sinDec = std::sin(dec);
+    const T cosDec = std::cos(dec);
+    const T sinDec0 = std::sin(phaseCentreDec);
+    const T cosDec0 = std::cos(phaseCentreDec);
 
     return sinDec * sinDec0 + cosDec * cosDec0 * cosDeltaAlpha;
   }
@@ -37,18 +42,20 @@ class ImageCoordinates {
   template <typename T>
   static void LMToRaDec(T l, T m, T phaseCentreRa, T phaseCentreDec, T &destRa,
                         T &destDec) {
-    const T cosDec0 = cos(phaseCentreDec), sinDec0 = sin(phaseCentreDec),
-            lmTerm = sqrt((T)1.0 - l * l - m * m),
-            deltaAlpha = atan2(l, lmTerm * cosDec0 - m * sinDec0);
+    const T cosDec0 = std::cos(phaseCentreDec);
+    const T sinDec0 = std::sin(phaseCentreDec);
+    const T lmTerm = std::sqrt(T(1.0) - l * l - m * m);
+    const T deltaAlpha = std::atan2(l, lmTerm * cosDec0 - m * sinDec0);
 
     destRa = deltaAlpha + phaseCentreRa;
-    destDec = asin(m * cosDec0 + lmTerm * sinDec0);
+    destDec = std::asin(m * cosDec0 + lmTerm * sinDec0);
   }
 
   template <typename T>
   static void XYToLM(size_t x, size_t y, T pixelSizeX, T pixelSizeY,
                      size_t width, size_t height, T &l, T &m) {
-    T midX = (T)width / 2.0, midY = (T)height / 2.0;
+    const T midX = T(width) / 2.0;
+    const T midY = T(height) / 2.0;
     l = (midX - (T)x) * pixelSizeX;
     m = ((T)y - midY) * pixelSizeY;
   }
@@ -56,27 +63,31 @@ class ImageCoordinates {
   template <typename T>
   static void LMToXY(T l, T m, T pixelSizeX, T pixelSizeY, size_t width,
                      size_t height, int &x, int &y) {
-    T midX = (T)width / 2.0, midY = (T)height / 2.0;
-    x = round(-l / pixelSizeX) + midX;
-    y = round(m / pixelSizeY) + midY;
+    const T midX = T(width) / 2.0;
+    const T midY = T(height) / 2.0;
+    x = std::round(-l / pixelSizeX) + midX;
+    y = std::round(m / pixelSizeY) + midY;
   }
 
   template <typename T>
   static void LMToXYfloat(T l, T m, T pixelSizeX, T pixelSizeY, size_t width,
                           size_t height, T &x, T &y) {
-    T midX = (T)width / 2.0, midY = (T)height / 2.0;
+    const T midX = T(width) / 2.0;
+    const T midY = T(height) / 2.0;
     x = -l / pixelSizeX + midX;
     y = m / pixelSizeY + midY;
   }
 
   template <typename T>
   static T AngularDistance(T ra1, T dec1, T ra2, T dec2) {
-    T sinDec1, sinDec2, cosDec1, cosDec2;
-    SinCos(dec1, &sinDec1, &cosDec1);
-    SinCos(dec2, &sinDec2, &cosDec2);
-    T cosVal = sinDec1 * sinDec2 + cosDec1 * cosDec2 * std::cos(ra1 - ra2);
+    const T sinDec1 = std::sin(dec1);
+    const T cosDec1 = std::cos(dec1);
+    const T sinDec2 = std::sin(dec2);
+    const T cosDec2 = std::cos(dec2);
+    const T cosVal =
+        sinDec1 * sinDec2 + cosDec1 * cosDec2 * std::cos(ra1 - ra2);
     // Rounding errors sometimes cause cosVal to be slightly larger than 1,
-    // which would cause an NaN return value.
+    // which would cause a NaN return value.
     return cosVal <= 1.0 ? std::acos(cosVal) : 0.0;
   }
 
@@ -88,7 +99,8 @@ class ImageCoordinates {
       while (sorted[i] < 0.0) sorted[i] += 2.0 * M_PI;
     }
     std::sort(sorted.begin(), sorted.end());
-    T gapSize = 0.0, gapCentre = 0.0;
+    T gapSize = 0.0;
+    T gapCentre = 0.0;
     for (size_t i = 0; i != sorted.size(); ++i) {
       double dist;
       if (i == sorted.size() - 1)
@@ -116,23 +128,7 @@ class ImageCoordinates {
   }
 
  private:
-  static void SinCos(double angle, double *sinAngle, double *cosAngle) {
-    *sinAngle = std::sin(angle);
-    *cosAngle = std::cos(angle);
-  }
-
-  static void SinCos(long double angle, long double *sinAngle,
-                     long double *cosAngle) {
-    *sinAngle = std::sin(angle);
-    *cosAngle = std::cos(angle);
-  }
-
-  static void SinCos(float angle, float *sinAngle, float *cosAngle) {
-    *sinAngle = std::sin(angle);
-    *cosAngle = std::cos(angle);
-  }
-
-  ImageCoordinates();
+  ImageCoordinates() = delete;
 };
 
 }  // namespace aocommon
