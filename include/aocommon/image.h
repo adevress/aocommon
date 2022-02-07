@@ -333,7 +333,7 @@ class ImageBase {
   static void AddSubImage(ValueTypeTo* to, size_t to_x, size_t to_y,
                           size_t to_width, const ValueTypeFrom* from,
                           size_t from_width, size_t from_height) {
-    assert(to_x + from_width < to_width);
+    assert(to_x + from_width <= to_width);
     for (size_t y = 0; y != from_height; ++y) {
       ValueTypeTo* to_line = &to[to_x + (to_y + y) * to_width];
       const ValueTypeFrom* from_line = &from[y * from_width];
