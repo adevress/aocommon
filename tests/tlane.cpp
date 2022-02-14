@@ -106,6 +106,24 @@ BOOST_AUTO_TEST_CASE(emplace) {
   BOOST_CHECK(l.empty());
 }
 
+BOOST_AUTO_TEST_CASE(emplace_noncopyable) {
+  // This test is to make sure that emplace() with multiple parameters and
+  // move-only operands compiles
+  using ValueType = std::pair<std::unique_ptr<int>, std::unique_ptr<int>>;
+  aocommon::Lane<ValueType> l(4);
+  ValueType v(boost::make_unique<int>(5), boost::make_unique<int>(11));
+  l.emplace(std::move(v));
+  BOOST_CHECK(!l.empty());
+
+  ValueType result;
+  BOOST_REQUIRE(l.read(result));
+  BOOST_REQUIRE(result.first);
+  BOOST_REQUIRE(result.second);
+  BOOST_CHECK_EQUAL(*result.first, 5);
+  BOOST_CHECK_EQUAL(*result.second, 11);
+  BOOST_CHECK(l.empty());
+}
+
 BOOST_AUTO_TEST_CASE(noncopyable_read_write) {
   Lane<std::unique_ptr<int>> l(4);
   constexpr size_t n = 2;
