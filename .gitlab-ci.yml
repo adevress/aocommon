@@ -8,6 +8,7 @@ before_script:
     g++
     git
     libboost-test-dev
+    libboost-date-time-dev
     libcfitsio-dev
     pkg-config
     python3-pip

@@ -2,9 +2,22 @@ cmake_minimum_required(VERSION 2.8.8)
 
 project(aocommon)
 
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag("-std=c++17" COMPILER_HAS_CXX17)
+
 set(CMAKE_CXX_FLAGS
-    "${CMAKE_CXX_FLAGS} -Wall -Werror=zero-as-null-pointer-constant -std=c++11 -ggdb"
-)
+    "${CMAKE_CXX_FLAGS} -Wall -Werror=zero-as-null-pointer-constant -ggdb")
+
+if(COMPILER_HAS_CXX17 AND NOT DISABLE_CXX17)
+  add_compile_options(-std=c++17)
+  add_definitions(-DHAVE_LOGGER)
+else()
+  add_compile_options(-std=c++11)
+  message(
+    WARNING
+      "Selected compiler does not support the C++17 standard. This will disable the Logger class, which requires C++17."
+  )
+endif()
 
 # add target to generate API documentation with Doxygen
 find_package(Threads REQUIRED)
@@ -23,7 +36,7 @@ endif(DOXYGEN_FOUND)
 
 find_package(
   Boost
-  COMPONENTS unit_test_framework
+  COMPONENTS unit_test_framework date_time
   REQUIRED)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -47,6 +60,7 @@ add_executable(
   tests/thmatrix4x4.cpp
   tests/timage.cpp
   tests/tlane.cpp
+  tests/tlogger.cpp
   tests/tmatrix2x2.cpp
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
@@ -61,8 +75,8 @@ add_executable(
   tests/ttransform_if.cpp
   tests/tuvector.cpp)
 target_link_libraries(
-  runtests ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY} ${CMAKE_THREAD_LIBS_INIT}
-  ${CASACORE_LIBRARIES} ${CFITSIO_LIBRARY})
+  runtests ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY} ${Boost_DATE_TIME_LIBRARY}
+  ${CMAKE_THREAD_LIBS_INIT} ${CASACORE_LIBRARIES} ${CFITSIO_LIBRARY})
 
 add_custom_target(execute_runtests_target ALL DEPENDS execute_runtests)
 add_custom_command(
