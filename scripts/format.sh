@@ -59,7 +59,7 @@ CMAKE_FILES=$(find . $FIND_EXCLUDES -type f \( $CMAKE_FIND_NAMES \) -print)
 
 if [ -n "$DRYRUN" ]; then
   # If the clang-format xml has no replacement entries, all files are formatted.
-  if !(clang-format -style=file --output-replacements-xml $CXX_FILES |
+  if !(clang-format-12 -style=file --output-replacements-xml $CXX_FILES |
        grep -q "<replacement ") && cmake-format --check $CMAKE_FILES; then
     # print in bold-face green
     echo -e "\e[1m\e[32mGreat job, all files are properly formatted!\e[0m"
@@ -71,7 +71,7 @@ if [ -n "$DRYRUN" ]; then
     exit 1;
   fi
 else
-  clang-format -i -style=file $CXX_FILES
+  clang-format-12 -i -style=file $CXX_FILES
   cmake-format -i $CMAKE_FILES
   # print in bold-face
   echo -e "\e[1mSuccessfully formatted all files.\e[0m"
