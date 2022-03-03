@@ -2,8 +2,8 @@
 #define AOCOMMON_POLARIZATION_H_
 
 #include <complex>
-#include <stdexcept>
 #include <set>
+#include <stdexcept>
 #include <vector>
 
 namespace aocommon {
@@ -60,7 +60,15 @@ class Polarization {
      * WSClean's MSProvider, which would mean all values are gridded at once, as
      * required for an a-term correcting gridder.
      */
-    Instrumental
+    Instrumental,
+    /**
+     * DiagonalInstrumental is similar to @ref Instrumental, but refers to
+     * situations where only the diagonal instrumental values are of concern.
+     * It can for example refer to XX and YY; or LL and RR. For WSClean, this
+     * value is used when imaging Stokes I with diagonal a-term corrections,
+     * such that only the XX and YY visibilities are required.
+     */
+    DiagonalInstrumental
   };
 
   static size_t TypeToIndex(enum PolarizationEnum polarization,
@@ -261,9 +269,10 @@ class Polarization {
         return "stokes";
       case Instrumental:
         return "instr";
-      default:
-        return "";
+      case DiagonalInstrumental:
+        return "diag_instr";
     }
+    return "";
   }
 
   static std::string TypeToFullString(enum PolarizationEnum polarization) {
@@ -296,9 +305,10 @@ class Polarization {
         return "Full Stokes";
       case Instrumental:
         return "instrumental";
-      default:
-        return "Unknown polarization";
+      case DiagonalInstrumental:
+        return "diagonal instrumental";
     }
+    return "Unknown polarization";
   }
 
   static bool HasFullPolarization(
@@ -517,6 +527,23 @@ class Polarization {
     stokes[1] = (circular[1] + circular[2]).real() * 0.5;
     stokes[2] = (circular[1] - circular[2]).imag() * 0.5;
     stokes[3] = (circular[0] - circular[3]).real() * 0.5;
+  }
+
+  /**
+   * Get the number of visibilities that are required to store this
+   * polarization. For the special polarization values @ref Instrument and @ref
+   * DiagonalInstrument, 4 and 2 are returned respectively. For other
+   * polarizations, the value 1 is returned.
+   */
+  static size_t GetVisibilityCount(PolarizationEnum polarization) {
+    switch (polarization) {
+      case aocommon::Polarization::Instrumental:
+        return 4;
+      case aocommon::Polarization::DiagonalInstrumental:
+        return 2;
+      default:
+        return 1;
+    }
   }
 };
 
