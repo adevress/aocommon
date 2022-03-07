@@ -2,7 +2,10 @@
 #define AOCOMMON_SYSTEM_H_
 
 #include <unistd.h>
+#include <sched.h>
+
 #include <cstring>
+#include <stdexcept>
 
 namespace aocommon {
 namespace system {
