@@ -12,6 +12,14 @@ using aocommon::ImageBase;
 
 BOOST_AUTO_TEST_SUITE(image)
 
+struct ImageFixture {
+  ImageFixture()
+      : image(3, 2, {6.0, 5.0, 4.0, 3.0, 2.0, 1.0}), image_ref(image) {}
+
+  Image image;
+  const Image image_ref;
+};
+
 BOOST_AUTO_TEST_CASE(median_empty) {
   BOOST_CHECK_EQUAL(Image::Median(nullptr, 0), 0.0f);
 }
@@ -187,70 +195,72 @@ BOOST_AUTO_TEST_CASE(initializer_list_constructor) {
   }
 }
 
-BOOST_AUTO_TEST_CASE(mathematical_operators) {
-  const size_t width = 3;
-  const size_t height = 2;
-  aocommon::UVector<float> arr = {6.0, 5.0, 4.0, 3.0, 2.0, 1.0};
-  Image image(width, height);
-  image.Assign(arr.begin(), arr.end());
-
-  // Indexing operator
+BOOST_FIXTURE_TEST_CASE(indexing_operator, ImageFixture) {
+  const aocommon::UVector<float> arr = {6.0, 5.0, 4.0, 3.0, 2.0, 1.0};
   for (size_t i = 0; i != image.Size(); ++i) {
     BOOST_CHECK_EQUAL(image[i], arr[i]);
   }
+}
 
-  // Add assign
-  Image image1 = image;
-  image += image1;
+BOOST_FIXTURE_TEST_CASE(add_assign, ImageFixture) {
+  image += image;
   for (size_t i = 0; i != image.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image[i], arr[i] + arr[i], 1e-4);
+    BOOST_CHECK_CLOSE(image[i], image_ref[i] + image_ref[i], 1e-4);
   }
+}
 
-  // Multiply assign
+BOOST_FIXTURE_TEST_CASE(multiply_assign, ImageFixture) {
   image *= image;
   for (size_t i = 0; i != image.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image[i], (arr[i] + arr[i]) * (arr[i] + arr[i]), 1e-4);
+    BOOST_CHECK_CLOSE(image[i], image_ref[i] * image_ref[i], 1e-4);
   }
+}
 
-  // Subtract assign
+BOOST_FIXTURE_TEST_CASE(subtract_assign, ImageFixture) {
   image -= image;
   for (size_t i = 0; i != image.Size(); ++i) {
     BOOST_CHECK_CLOSE(image[i], 0.0f, 1e-4);
   }
+}
 
-  // Divide assign
-  image1 /= 2.0;
-  for (size_t i = 0; i != image1.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image1[i], arr[i] / 2.0f, 1e-4);
-  }
-
-  // Multiply assign factor
-  image = image1;
-  image *= 2.0;
+BOOST_FIXTURE_TEST_CASE(divide_assign, ImageFixture) {
+  const float factor = 2.0;
+  image /= factor;
   for (size_t i = 0; i != image.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image[i], arr[i], 1e-4);
+    BOOST_CHECK_CLOSE(image[i], image_ref[i] / factor, 1e-4);
   }
+}
 
-  // Sqrt
+BOOST_FIXTURE_TEST_CASE(multiply_assign_factor, ImageFixture) {
+  const float factor = 2.0;
+  image *= factor;
+  for (size_t i = 0; i != image.Size(); ++i) {
+    BOOST_CHECK_CLOSE(image[i], factor * image_ref[i], 1e-4);
+  }
+}
+
+BOOST_FIXTURE_TEST_CASE(sqrt, ImageFixture) {
   image.Sqrt();
   for (size_t i = 0; i != image.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image[i], std::sqrt(arr[i]), 1e-4);
+    BOOST_CHECK_CLOSE(image[i], std::sqrt(image_ref[i]), 1e-4);
   }
+}
 
-  // Square
+BOOST_FIXTURE_TEST_CASE(square, ImageFixture) {
   image.Square();
   for (size_t i = 0; i != image.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image[i], arr[i], 1e-4);
+    BOOST_CHECK_CLOSE(image[i], image_ref[i] * image_ref[i], 1e-4);
   }
+}
 
-  // Add with factor
+BOOST_FIXTURE_TEST_CASE(add_with_factor, ImageFixture) {
   image.AddWithFactor(image, 4.0f);
   for (size_t i = 0; i != image.Size(); ++i) {
-    BOOST_CHECK_CLOSE(image[i], 5.0f * arr[i], 1e-4);
+    BOOST_CHECK_CLOSE(image[i], 5.0f * image_ref[i], 1e-4);
   }
+}
 
-  // Square with factor
-  Image image_ref = image;
+BOOST_FIXTURE_TEST_CASE(square_with_factor, ImageFixture) {
   const float factor = 2.0;
   image.SquareWithFactor(factor);
   for (size_t i = 0; i != image.Size(); ++i) {
@@ -258,16 +268,18 @@ BOOST_AUTO_TEST_CASE(mathematical_operators) {
   }
 }
 
-BOOST_AUTO_TEST_CASE(negate) {
-  const size_t width = 3;
-  const size_t height = 2;
-  aocommon::UVector<float> arr = {6.0, 5.0, 4.0, 3.0, 2.0, 1.0};
-  Image image(width, height);
-  image.Assign(arr.begin(), arr.end());
+BOOST_FIXTURE_TEST_CASE(sqrt_with_factor, ImageFixture) {
+  const float factor = 2.0;
+  image.SqrtWithFactor(factor);
+  for (size_t i = 0; i != image.Size(); ++i) {
+    BOOST_CHECK_CLOSE(image[i], std::sqrt(image_ref[i]) * factor, 1e-4);
+  }
+}
 
+BOOST_FIXTURE_TEST_CASE(negate, ImageFixture) {
   image.Negate();
-  for (size_t i = 0; i != arr.size(); ++i) {
-    BOOST_CHECK_EQUAL(image[i], -arr[i]);
+  for (size_t i = 0; i != image.Size(); ++i) {
+    BOOST_CHECK_EQUAL(image[i], -image_ref[i]);
   }
 }
 

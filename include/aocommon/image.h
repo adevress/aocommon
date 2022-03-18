@@ -213,6 +213,13 @@ class ImageBase {
       data_[i] = std::sqrt(data_[i]);
     return *this;
   }
+
+  ImageBase<NumT>& SqrtWithFactor(NumT factor) {
+    for (size_t i = 0; i != width_ * height_; ++i)
+      data_[i] = std::sqrt(data_[i]) * factor;
+    return *this;
+  }
+
   ImageBase<NumT>& Square() {
     for (size_t i = 0; i != width_ * height_; ++i) data_[i] *= data_[i];
     return *this;
