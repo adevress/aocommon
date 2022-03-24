@@ -15,7 +15,7 @@ class ImageCoordinates {
  public:
   template <typename T>
   static void RaDecToLM(T ra, T dec, T phaseCentreRa, T phaseCentreDec,
-                        T &destL, T &destM) {
+                        T& destL, T& destM) {
     const T deltaAlpha = ra - phaseCentreRa;
     const T sinDeltaAlpha = std::sin(deltaAlpha);
     const T cosDeltaAlpha = std::cos(deltaAlpha);
@@ -40,8 +40,8 @@ class ImageCoordinates {
   }
 
   template <typename T>
-  static void LMToRaDec(T l, T m, T phaseCentreRa, T phaseCentreDec, T &destRa,
-                        T &destDec) {
+  static void LMToRaDec(T l, T m, T phaseCentreRa, T phaseCentreDec, T& destRa,
+                        T& destDec) {
     const T cosDec0 = std::cos(phaseCentreDec);
     const T sinDec0 = std::sin(phaseCentreDec);
     const T lmTerm = std::sqrt(T(1.0) - l * l - m * m);
@@ -53,7 +53,7 @@ class ImageCoordinates {
 
   template <typename T>
   static void XYToLM(size_t x, size_t y, T pixelSizeX, T pixelSizeY,
-                     size_t width, size_t height, T &l, T &m) {
+                     size_t width, size_t height, T& l, T& m) {
     const T midX = T(width) / 2.0;
     const T midY = T(height) / 2.0;
     l = (midX - (T)x) * pixelSizeX;
@@ -62,7 +62,7 @@ class ImageCoordinates {
 
   template <typename T>
   static void LMToXY(T l, T m, T pixelSizeX, T pixelSizeY, size_t width,
-                     size_t height, int &x, int &y) {
+                     size_t height, int& x, int& y) {
     const T midX = T(width) / 2.0;
     const T midY = T(height) / 2.0;
     x = std::round(-l / pixelSizeX) + midX;
@@ -71,7 +71,7 @@ class ImageCoordinates {
 
   template <typename T>
   static void LMToXYfloat(T l, T m, T pixelSizeX, T pixelSizeY, size_t width,
-                          size_t height, T &x, T &y) {
+                          size_t height, T& x, T& y) {
     const T midX = T(width) / 2.0;
     const T midY = T(height) / 2.0;
     x = -l / pixelSizeX + midX;
@@ -92,7 +92,7 @@ class ImageCoordinates {
   }
 
   template <typename T>
-  static T MeanRA(const std::vector<T> &raValues) {
+  static T MeanRA(const std::vector<T>& raValues) {
     std::vector<T> sorted(raValues);
     for (size_t i = 0; i != sorted.size(); ++i) {
       while (sorted[i] >= 2 * M_PI) sorted[i] -= 2.0 * M_PI;

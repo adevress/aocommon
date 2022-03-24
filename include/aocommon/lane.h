@@ -129,14 +129,14 @@ class Lane {
         _free_write_space(_capacity),
         _status(status_normal) {}
 
-  Lane(const Lane<Tp> &source) = delete;
+  Lane(const Lane<Tp>& source) = delete;
 
   /** @brief Move construct a Lane.
    * @details This operation is not thread safe: the behaviour is undefined when
    * other threads access the source Lane.
    * @param source Original Lane to be moved from.
    */
-  Lane(Lane<Tp> &&source) noexcept
+  Lane(Lane<Tp>&& source) noexcept
       : _buffer(nullptr),
         _capacity(0),
         _write_position(0),
@@ -153,7 +153,7 @@ class Lane {
     delete[] _buffer;
   }
 
-  Lane<Tp> &operator=(const Lane<Tp> &source) = delete;
+  Lane<Tp>& operator=(const Lane<Tp>& source) = delete;
 
   /** @brief Move assignment.
    * @details This operation is not thread safe: the behaviour is undefined when
@@ -161,7 +161,7 @@ class Lane {
    * @param source Original Lane to be moved from.
    * @returns This Lane.
    */
-  Lane<Tp> &operator=(Lane<Tp> &&source) noexcept {
+  Lane<Tp>& operator=(Lane<Tp>&& source) noexcept {
     swap(source);
     return *this;
   }
@@ -170,7 +170,7 @@ class Lane {
    * @details This operation is not thread safe: the behaviour is undefined when
    * other threads access either Lane.
    */
-  void swap(Lane<Tp> &other) noexcept {
+  void swap(Lane<Tp>& other) noexcept {
     std::swap(_buffer, other._buffer);
     std::swap(_capacity, other._capacity);
     std::swap(_write_position, other._write_position);
@@ -199,7 +199,7 @@ class Lane {
    * will be ignored.
    * @param element Object to be copied into the cyclic buffer.
    */
-  void write(const value_type &element) {
+  void write(const value_type& element) {
     std::unique_lock<std::mutex> lock(_mutex);
     LANE_REGISTER_DEBUG_INFO;
 
@@ -230,7 +230,7 @@ class Lane {
    * @param element Object to be moved into the cyclic buffer.
    */
   template <typename... Args>
-  void emplace(Args &&...args) {
+  void emplace(Args&&... args) {
     std::unique_lock<std::mutex> lock(_mutex);
     LANE_REGISTER_DEBUG_INFO;
 
@@ -257,7 +257,7 @@ class Lane {
    * will be ignored.
    * @param element Object to be moved into the cyclic buffer.
    */
-  void write(value_type &&element) {
+  void write(value_type&& element) {
     std::unique_lock<std::mutex> lock(_mutex);
     LANE_REGISTER_DEBUG_INFO;
 
@@ -276,15 +276,15 @@ class Lane {
     }
   }
 
-  void write(const value_type *elements, size_t n) {
+  void write(const value_type* elements, size_t n) {
     write_generic(elements, n);
   }
 
-  void move_write(value_type *elements, size_t n) {
+  void move_write(value_type* elements, size_t n) {
     write_generic(elements, n);
   }
 
-  bool read(value_type &destination) {
+  bool read(value_type& destination) {
     std::unique_lock<std::mutex> lock(_mutex);
     LANE_REGISTER_DEBUG_INFO;
     while (free_read_space() == 0 && _status == status_normal) {
@@ -302,7 +302,7 @@ class Lane {
     }
   }
 
-  size_t read(value_type *destinations, size_t n) {
+  size_t read(value_type* destinations, size_t n) {
     size_t n_left = n;
 
     std::unique_lock<std::mutex> lock(_mutex);
@@ -383,7 +383,7 @@ class Lane {
    * Change the capacity of the Lane. This will erase all data in the Lane.
    */
   void resize(size_t new_capacity) {
-    Tp *new_buffer = new Tp[new_capacity];
+    Tp* new_buffer = new Tp[new_capacity];
     delete[] _buffer;
     _buffer = new_buffer;
     _capacity = new_capacity;
@@ -409,10 +409,10 @@ class Lane {
    * set_lane_debug_name() macro instead.
    * @param nameStr New debug description of this Lane.
    */
-  void setDebugName(const std::string &nameStr) { _debugName = nameStr; }
+  void setDebugName(const std::string& nameStr) { _debugName = nameStr; }
 #endif
  private:
-  Tp *_buffer;
+  Tp* _buffer;
 
   size_t _capacity;
 
@@ -437,7 +437,7 @@ class Lane {
 
   // This is a template to allow const and non-const (to be able to move)
   template <typename T>
-  void write_generic(T *elements, size_t n) {
+  void write_generic(T* elements, size_t n) {
     std::unique_lock<std::mutex> lock(_mutex);
     LANE_REGISTER_DEBUG_INFO;
 
@@ -465,7 +465,7 @@ class Lane {
 
   // This is a template to allow const and non-const (to be able to move)
   template <typename T>
-  void immediate_write(T *elements, size_t n) noexcept {
+  void immediate_write(T* elements, size_t n) noexcept {
     // Split the writing in two ranges if needed. The first range fits in
     // [_write_position, _capacity), the second range in [0, end). By doing
     // so, we only have to calculate the modulo in the write position once.
@@ -494,7 +494,7 @@ class Lane {
     }
   }
 
-  void immediate_read(value_type *elements, size_t n) noexcept {
+  void immediate_read(value_type* elements, size_t n) noexcept {
     // As with write, split in two ranges if needed. The first range fits in
     // [read_position(), _capacity), the second range in [0, end).
     if (n > 0) {
@@ -563,7 +563,7 @@ class Lane {
 };
 
 template <typename Tp>
-void swap(aocommon::Lane<Tp> &first, aocommon::Lane<Tp> &second) noexcept {
+void swap(aocommon::Lane<Tp>& first, aocommon::Lane<Tp>& second) noexcept {
   first.swap(second);
 }
 

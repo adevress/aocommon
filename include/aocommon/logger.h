@@ -31,10 +31,10 @@ class Logger {
      * the output stream object, to enable testing. Internal to the @ref Logger
      * class, only std::cout will be used.
      */
-    explicit LogWriter(std::ostream &output)
+    explicit LogWriter(std::ostream& output)
         : output_(output), at_new_line_(true) {}
 
-    LogWriter &operator<<(const std::string &str) {
+    LogWriter& operator<<(const std::string& str) {
       std::lock_guard<std::mutex> lock(mutex_);
       size_t start = 0;
       size_t end;
@@ -45,17 +45,17 @@ class Logger {
       OutputLinePart(str.substr(start, str.size() - start), false);
       return *this;
     }
-    LogWriter &operator<<(const char *str) {
+    LogWriter& operator<<(const char* str) {
       (*this) << std::string(str);
       return *this;
     }
-    LogWriter &operator<<(const char c) {
+    LogWriter& operator<<(const char c) {
       std::lock_guard<std::mutex> lock(mutex_);
       OutputLinePart(std::string(1, c), c == '\n');
       return *this;
     }
     template <typename S>
-    LogWriter &operator<<(const S &str) {
+    LogWriter& operator<<(const S& str) {
       std::ostringstream stream;
       stream << str;
       (*this) << stream.str();
@@ -68,10 +68,10 @@ class Logger {
 
    private:
     std::mutex mutex_;
-    std::ostream &output_;
+    std::ostream& output_;
     bool at_new_line_;
 
-    void OutputLinePart(const std::string &str, bool ends_with_cr) {
+    void OutputLinePart(const std::string& str, bool ends_with_cr) {
       if ((int)cout_level_ <= (int)Level && !str.empty()) {
         if (at_new_line_ && log_time_) OutputTime(output_);
         output_ << str;
@@ -109,7 +109,7 @@ class Logger {
  private:
   Logger() = default;
 
-  static void OutputTime(std::ostream &output) {
+  static void OutputTime(std::ostream& output) {
     boost::posix_time::ptime t(boost::posix_time::microsec_clock::local_time());
     const std::string str = boost::posix_time::to_simple_string(t);
     output << str << ' ';
@@ -128,8 +128,8 @@ class LogReceiver {
   template <enum Logger::LoggerLevel Level>
   class LevelReceiver {
    public:
-    LevelReceiver(LogReceiver *parent) : parent_(parent) {}
-    LevelReceiver &operator<<(const std::string &str) {
+    LevelReceiver(LogReceiver* parent) : parent_(parent) {}
+    LevelReceiver& operator<<(const std::string& str) {
       size_t start = 0, end;
       while (std::string::npos != (end = str.find('\n', start))) {
         parent_->Output(Level, str.substr(start, end - start + 1));
@@ -138,16 +138,16 @@ class LogReceiver {
       parent_->Output(Level, str.substr(start, str.size() - start));
       return *this;
     }
-    LevelReceiver &operator<<(const char *str) {
+    LevelReceiver& operator<<(const char* str) {
       (*this) << std::string(str);
       return *this;
     }
-    LevelReceiver &operator<<(const char c) {
+    LevelReceiver& operator<<(const char c) {
       parent_->Output(Level, std::string(1, c));
       return *this;
     }
     template <typename S>
-    LevelReceiver &operator<<(const S &str) {
+    LevelReceiver& operator<<(const S& str) {
       std::ostringstream stream;
       stream << str;
       (*this) << stream.str();
@@ -155,7 +155,7 @@ class LogReceiver {
     }
 
    private:
-    LogReceiver *parent_;
+    LogReceiver* parent_;
   };  // end of class LevelReceiver
 
   LevelReceiver<Logger::kFatalLevel> Fatal;
@@ -166,9 +166,9 @@ class LogReceiver {
 
  protected:
   virtual void Output(enum Logger::LoggerLevel level,
-                      const std::string &str) = 0;
+                      const std::string& str) = 0;
 
-  void Forward(enum Logger::LoggerLevel level, const std::string &str) {
+  void Forward(enum Logger::LoggerLevel level, const std::string& str) {
     switch (level) {
       case Logger::kFatalLevel:
         Logger::Fatal << str;
@@ -193,7 +193,7 @@ class LogReceiver {
 
 class ForwardingLogReceiver final : public LogReceiver {
  protected:
-  void Output(enum Logger::LoggerLevel level, const std::string &str) override {
+  void Output(enum Logger::LoggerLevel level, const std::string& str) override {
     Forward(level, str);
   }
 };

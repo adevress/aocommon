@@ -41,7 +41,7 @@ class ParallelFor {
       has_tasks_ = true;
       condition_changed_.notify_all();
       lock.unlock();
-      for (std::thread &thr : threads_) thr.join();
+      for (std::thread& thr : threads_) thr.join();
     }
   }
 
@@ -120,7 +120,7 @@ class ParallelFor {
   }
 
  private:
-  ParallelFor(const ParallelFor &) = delete;
+  ParallelFor(const ParallelFor&) = delete;
 
   /**
    * Keep doing iterations until there are no more iterations necessary.
@@ -152,7 +152,7 @@ class ParallelFor {
    * threads.
    * @returns false if there are no more iterations necessary.
    */
-  bool Next(IterType &iter) {
+  bool Next(IterType& iter) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (current_ == end_) {
       return false;

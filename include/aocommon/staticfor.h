@@ -64,7 +64,7 @@ class StaticFor {
       _hasTasks = true;
       _conditionChanged.notify_all();
       lock.unlock();
-      for (std::thread &thr : _threads) thr.join();
+      for (std::thread& thr : _threads) thr.join();
     }
   }
 
@@ -114,7 +114,7 @@ class StaticFor {
   }
 
  private:
-  StaticFor(const StaticFor &) = delete;
+  StaticFor(const StaticFor&) = delete;
 
   void run(Iter start, Iter end) {
     if (end == start + 1 || _nThreads <= 1) {
