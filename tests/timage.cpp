@@ -151,39 +151,80 @@ BOOST_AUTO_TEST_CASE(stddev_from_mad) {
                              5.0f, 0.05);
 }
 
-BOOST_AUTO_TEST_CASE(constructors) {
-  const size_t width = 10;
-  const size_t height = 20;
-  {
-    Image image(width, height);
-    BOOST_CHECK_EQUAL(image.Width(), width);
-    BOOST_CHECK_EQUAL(image.Height(), height);
-    BOOST_CHECK_EQUAL(image.Size(), width * height);
-  }
+BOOST_AUTO_TEST_CASE(uninitialized_constructor) {
+  const size_t kWidth = 10;
+  const size_t kHeight = 20;
+  Image image(kWidth, kHeight);
+  BOOST_CHECK_EQUAL(image.Width(), kWidth);
+  BOOST_CHECK_EQUAL(image.Height(), kHeight);
+  BOOST_CHECK_EQUAL(image.Size(), kWidth * kHeight);
+}
 
-  {
-    Image image(width, height, 42.0);
-    aocommon::UVector<float> ref(width * height, 42.0);
-    BOOST_CHECK_EQUAL_COLLECTIONS(image.begin(), image.end(), ref.begin(),
-                                  ref.end());
+BOOST_AUTO_TEST_CASE(initializing_constructors) {
+  const size_t kWidth = 10;
+  const size_t kHeight = 20;
+  Image image(kWidth, kHeight, 42.0);
+  aocommon::UVector<float> ref(kWidth * kHeight, 42.0);
+  BOOST_CHECK_EQUAL_COLLECTIONS(image.begin(), image.end(), ref.begin(),
+                                ref.end());
 
-    // Copy constructor
-    Image image1(image);
-    BOOST_CHECK_EQUAL_COLLECTIONS(image1.begin(), image1.end(), image.begin(),
-                                  image.end());
+  // Copy constructor
+  Image image1(image);
+  BOOST_CHECK_EQUAL_COLLECTIONS(image1.begin(), image1.end(), image.begin(),
+                                image.end());
 
-    // Move constructor
-    Image image2(std::move(image1));
-    BOOST_CHECK_EQUAL_COLLECTIONS(image2.begin(), image2.end(), image.begin(),
-                                  image.end());
-    BOOST_CHECK(image1.Empty());
-    BOOST_CHECK(image1.Data() == nullptr);
+  // Move constructor
+  Image image2(std::move(image1));
+  BOOST_CHECK_EQUAL_COLLECTIONS(image2.begin(), image2.end(), image.begin(),
+                                image.end());
+  BOOST_CHECK(image1.Empty());
+  BOOST_CHECK(image1.Data() == nullptr);
 
-    // reset
-    image2.Reset();
-    BOOST_CHECK(image2.Empty());
-    BOOST_CHECK(image2.Data() == nullptr);
-  }
+  // reset
+  image2.Reset();
+  BOOST_CHECK(image2.Empty());
+  BOOST_CHECK(image2.Data() == nullptr);
+}
+
+BOOST_AUTO_TEST_CASE(non_owning_constructors) {
+  const size_t kWidth = 10;
+  const size_t kHeight = 20;
+  std::vector<float> data(kWidth * kHeight, 42.0);
+  Image image1(data.data(), kWidth, kHeight);
+  BOOST_CHECK(!image1.Empty());
+  BOOST_CHECK_EQUAL(image1.Width(), kWidth);
+  BOOST_CHECK_EQUAL(image1.Height(), kHeight);
+  // Image1 should borrow the data:
+  BOOST_CHECK_EQUAL(image1.Data(), data.data());
+
+  std::vector<float> ref(kWidth * kHeight, 42.0);
+  BOOST_CHECK_EQUAL_COLLECTIONS(image1.begin(), image1.end(), ref.begin(),
+                                ref.end());
+
+  // Copy constructor from non-owning image
+  Image image2(image1);
+  BOOST_CHECK_EQUAL_COLLECTIONS(image2.begin(), image2.end(), image1.begin(),
+                                image1.end());
+  // Image2 should have its own copy:
+  BOOST_CHECK_NE(image2.Data(), data.data());
+  BOOST_CHECK_EQUAL_COLLECTIONS(image2.begin(), image2.end(), ref.begin(),
+                                ref.end());
+
+  // Move constructor from non-owning image
+  Image image3(std::move(image1));
+  BOOST_CHECK_EQUAL_COLLECTIONS(image3.begin(), image3.end(), ref.begin(),
+                                ref.end());
+  BOOST_CHECK_EQUAL(image3.Data(), data.data());
+  BOOST_CHECK(image1.Empty());
+  BOOST_CHECK(image1.Data() == nullptr);
+
+  BOOST_CHECK_EQUAL_COLLECTIONS(image3.begin(), image3.end(), ref.begin(),
+                                ref.end());
+
+  // reset
+  image3.Reset();
+  BOOST_CHECK(image3.Empty());
+  BOOST_CHECK(image3.Data() == nullptr);
 }
 
 BOOST_AUTO_TEST_CASE(initializer_list_constructor) {

@@ -5,6 +5,7 @@
 #include <aocommon/io/serialistream.h>
 #include <aocommon/uvector.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cstring>
 #include <cmath>
@@ -77,21 +78,28 @@ class ImageBase {
   using iterator = value_type*;
   using const_iterator = const value_type*;
 
-  constexpr ImageBase() noexcept : data_(nullptr), width_(0), height_(0) {}
+  constexpr ImageBase() noexcept
+      : data_(nullptr), width_(0), height_(0), is_owner_(true) {}
 
   /**
    * @brief Construct new ImageBase object of given width and
    * height, but with uninitialized values.
    */
   ImageBase(size_t width, size_t height)
-      : data_(new value_type[width * height]), width_(width), height_(height) {}
+      : data_(new value_type[width * height]),
+        width_(width),
+        height_(height),
+        is_owner_(true) {}
 
   /**
    * @brief Construct an new ImageBase object with given width and height, with
    * all values initialized to \c initial_value.
    */
   ImageBase(size_t width, size_t height, value_type initial_value)
-      : data_(new value_type[width * height]), width_(width), height_(height) {
+      : data_(new value_type[width * height]),
+        width_(width),
+        height_(height),
+        is_owner_(true) {
     std::fill(data_, data_ + width_ * height_, initial_value);
   }
 
@@ -101,25 +109,44 @@ class ImageBase {
    */
   ImageBase(size_t width, size_t height,
             std::initializer_list<NumT> initial_values)
-      : data_(new value_type[width * height]), width_(width), height_(height) {
+      : data_(new value_type[width * height]),
+        width_(width),
+        height_(height),
+        is_owner_(true) {
     assert(initial_values.size() == width * height);
     std::copy_n(initial_values.begin(), width_ * height_, data_);
   }
 
-  ~ImageBase() noexcept { delete[] data_; }
+  /**
+   * @brief Construct new ImageBase object and let it use an existing
+   * data array.
+   * The data array should be at least of size @p width * @p height.
+   * One use-case for this constructor is to let an Image use the
+   * data from a Python Numpy array.
+   */
+  ImageBase(value_type* data_pointer, size_t width, size_t height)
+      : data_(data_pointer), width_(width), height_(height), is_owner_(false) {}
+
+  ~ImageBase() noexcept {
+    if (is_owner_) {
+      delete[] data_;
+    }
+  }
 
   ImageBase(const ImageBase<NumT>& source)
       : data_(new value_type[source.width_ * source.height_]),
         width_(source.width_),
-        height_(source.height_) {
+        height_(source.height_),
+        is_owner_(true) {
     std::copy(source.data_, source.data_ + width_ * height_, data_);
   }
 
   ImageBase<NumT>& operator=(const ImageBase<NumT>& source) {
     if (width_ * height_ != source.width_ * source.height_) {
-      delete[] data_;
+      if (is_owner_) delete[] data_;
       // Make data_ robust against failure of "new" (e.g. due to out of mem
       // failures)
+      is_owner_ = true;
       data_ = nullptr;
       data_ = new value_type[source.width_ * source.height_];
     }
@@ -135,23 +162,27 @@ class ImageBase {
   }
 
   ImageBase<NumT>& Assign(const NumT* begin, const NumT* end) {
-    if (size_t(end - begin) != width_ * height_)
-      throw std::runtime_error("Invalid Assign()");
+    assert(size_t(end - begin) == width_ * height_);
     std::copy(begin, end, data_);
     return *this;
   }
 
   ImageBase(ImageBase<NumT>&& source) noexcept
-      : data_(source.data_), width_(source.width_), height_(source.height_) {
+      : data_(source.data_),
+        width_(source.width_),
+        height_(source.height_),
+        is_owner_(source.is_owner_) {
     source.width_ = 0;
     source.height_ = 0;
     source.data_ = nullptr;
+    source.is_owner_ = true;
   }
 
   ImageBase<NumT>& operator=(ImageBase<NumT>&& source) noexcept {
     std::swap(data_, source.data_);
     std::swap(width_, source.width_);
     std::swap(height_, source.height_);
+    std::swap(is_owner_, source.is_owner_);
     return *this;
   }
 
@@ -251,10 +282,11 @@ class ImageBase {
   }
 
   void Reset() {
-    delete[] data_;
+    if (is_owner_) delete[] data_;
     data_ = nullptr;
     width_ = 0;
     height_ = 0;
+    is_owner_ = true;
   }
 
   /** Cut-off the borders of an image.
@@ -421,14 +453,17 @@ class ImageBase {
 
   void Serialize(aocommon::SerialOStream& stream) const {
     stream.UInt64(width_).UInt64(height_);
+    // it is not necessary to serialize is_owner_, because the unserialized
+    // class will always be owner.
     size_t n = sizeof(NumT) * width_ * height_;
     std::copy_n(reinterpret_cast<const unsigned char*>(data_), n,
                 stream.Chunk(n));
   }
   void Unserialize(aocommon::SerialIStream& stream) {
-    delete[] data_;
+    if (is_owner_) delete[] data_;
     // Make robust against stream failing
     data_ = nullptr;
+    is_owner_ = true;
     stream.UInt64(width_).UInt64(height_);
     if (width_ * height_ != 0) {
       data_ = new value_type[width_ * height_];
@@ -441,6 +476,7 @@ class ImageBase {
   value_type* data_;
   size_t width_;
   size_t height_;
+  bool is_owner_;
 
   static value_type MedianWithCopy(const value_type* data, size_t size,
                                    aocommon::UVector<value_type>& copy);
