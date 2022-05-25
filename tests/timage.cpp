@@ -394,4 +394,21 @@ BOOST_AUTO_TEST_CASE(add_sub_image) {
   }
 }
 
+BOOST_AUTO_TEST_CASE(remove_nans) {
+  const Image reference_a(2, 3, {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f});
+
+  Image test_image = reference_a;
+  test_image.RemoveNans();
+  BOOST_CHECK_EQUAL_COLLECTIONS(reference_a.begin(), reference_a.end(),
+                                test_image.begin(), test_image.end());
+
+  test_image[0] = std::numeric_limits<float>::infinity();
+  test_image[3] = std::numeric_limits<float>::quiet_NaN();
+  test_image[5] = -std::numeric_limits<float>::infinity();
+  test_image.RemoveNans();
+  const Image reference_b(2, 3, {0.0f, 2.0f, 3.0f, 0.0f, 5.0f, 0.0f});
+  BOOST_CHECK_EQUAL_COLLECTIONS(reference_b.begin(), reference_b.end(),
+                                test_image.begin(), test_image.end());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

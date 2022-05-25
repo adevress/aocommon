@@ -32,4 +32,6 @@ aocommon:
     - make coverage
   artifacts:
     reports:
-      cobertura: build/coverage.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml

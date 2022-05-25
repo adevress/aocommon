@@ -472,6 +472,15 @@ class ImageBase {
     std::copy_n(stream.Chunk(n), n, reinterpret_cast<unsigned char*>(data_));
   }
 
+  /**
+   * Replace all non-finite values by zero.
+   */
+  void RemoveNans() {
+    for (NumT& value : *this) {
+      if (!std::isfinite(value)) value = 0.0;
+    }
+  }
+
  private:
   value_type* data_;
   size_t width_;
