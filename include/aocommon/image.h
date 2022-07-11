@@ -361,6 +361,19 @@ class ImageBase {
     }
   }
 
+  // Even though Resize() also supports trimming, this function is performance
+  // critical. It therefore has a separate implementation, besides Resize().
+  static void Trim(value_type* output, size_t out_width, size_t out_height,
+                   const value_type* input, size_t in_width, size_t in_height) {
+    const size_t start_x = (in_width - out_width) / 2;
+    const size_t start_y = (in_height - out_height) / 2;
+    const size_t end_y = (in_height + out_height) / 2;
+    for (size_t y = start_y; y != end_y; ++y) {
+      std::copy_n(&input[y * in_width + start_x], out_width,
+                  &output[(y - start_y) * out_width]);
+    }
+  }
+
   /**
    * Cut-off the borders of an image.
    * @param out_width New width. Should be &lt;= in_width.
@@ -369,7 +382,35 @@ class ImageBase {
    */
   [[nodiscard]] ImageBase<NumT> Trim(size_t out_width,
                                      size_t out_height) const {
-    return Resize(out_width, out_height);
+    ImageBase<NumT> image(out_width, out_height);
+    Trim(image.Data(), out_width, out_height, Data(), Width(), Height());
+    return image;
+  }
+
+  // Even though Resize() also supports untrimming, this function is performance
+  // critical. It therefore has a separate implementation, besides Resize().
+  static void Untrim(value_type* output, size_t out_width, size_t out_height,
+                     const value_type* input, size_t in_width,
+                     size_t in_height) {
+    const size_t start_x = (out_width - in_width) / 2;
+    const size_t end_x = (out_width + in_width) / 2;
+    const size_t start_y = (out_height - in_height) / 2;
+    const size_t end_y = (out_height + in_height) / 2;
+    for (size_t y = 0; y != start_y; ++y) {
+      value_type* ptr = &output[y * out_width];
+      std::fill_n(ptr, out_width, 0.0);
+    }
+    for (size_t y = start_y; y != end_y; ++y) {
+      value_type* ptr = &output[y * out_width];
+      std::fill_n(ptr, start_x, 0.0);
+      std::copy_n(&input[(y - start_y) * in_width], in_width,
+                  &output[y * out_width + start_x]);
+      std::fill_n(ptr + end_x, out_width, 0.0);
+    }
+    for (size_t y = end_y; y != out_height; ++y) {
+      value_type* ptr = &output[y * out_width];
+      std::fill_n(ptr, out_width, 0.0);
+    }
   }
 
   /** Extend an image with zeros, complement of Trim.
@@ -379,7 +420,9 @@ class ImageBase {
    */
   [[nodiscard]] ImageBase<NumT> Untrim(size_t out_width,
                                        size_t out_height) const {
-    return Resize(out_width, out_height);
+    ImageBase<NumT> image(out_width, out_height);
+    Untrim(image.Data(), out_width, out_height, Data(), Width(), Height());
+    return image;
   }
 
   static void Resize(value_type* output, size_t out_width, size_t out_height,
@@ -404,30 +447,33 @@ class ImageBase {
       in_end_y = (in_height + out_height) / 2;
     }
 
-    size_t in_start_x = 0;         // Start position for reading input data.
-    size_t in_end_x = in_width;    // End position for reading input data.
-    size_t out_start_x = 0;        // Start position for writing output data.
-    size_t out_end_x = out_width;  // End position for writing output data.
-    if (out_width > in_width) {
-      // Output image is larger -> adjust output positions.
-      out_start_x = (out_width - in_width) / 2;
-      out_end_x = (out_width + in_width) / 2;
-    } else {
-      // Output image is smaller -> adjust input positions.
-      in_start_x = (in_width - out_width) / 2;
-      in_end_x = (in_width + out_width) / 2;
-    }
-
+    const value_type* in_ptr = input + in_start_y * in_width;
     value_type* out_ptr = output + out_start_y * out_width;
-    const value_type* in_ptr = input + in_start_y * in_width + in_start_x;
-    for (size_t y = in_start_y; y != in_end_y; ++y) {
-      // Create left border, if the output image has a larger width.
-      out_ptr = std::fill_n(out_ptr, out_start_x, fill);
-      // Copy data from the input image to the output image.
-      out_ptr = std::copy_n(in_ptr, in_end_x - in_start_x, out_ptr);
-      in_ptr += in_width;
-      // Create right border, if the output image has a larger width.
-      out_ptr = std::fill_n(out_ptr, out_width - out_end_x, fill);
+
+    if (out_width > in_width) {
+      // Start and end positions for writing output data.
+      const size_t out_start_x = (out_width - in_width) / 2;
+      const size_t out_end_x = (out_width + in_width) / 2;
+
+      for (size_t y = in_start_y; y != in_end_y; ++y) {
+        // Create left border.
+        out_ptr = std::fill_n(out_ptr, out_start_x, fill);
+        // Copy data from the input image to the output image.
+        out_ptr = std::copy_n(in_ptr, in_width, out_ptr);
+        in_ptr += in_width;
+        // Create right border.
+        out_ptr = std::fill_n(out_ptr, out_width - out_end_x, fill);
+      }
+    } else {
+      // Start position for reading input data.
+      const size_t in_start_x = (in_width - out_width) / 2;
+      in_ptr += in_start_x;
+
+      for (size_t y = in_start_y; y != in_end_y; ++y) {
+        // Copy data from the input image to the output image.
+        out_ptr = std::copy_n(in_ptr, out_width, out_ptr);
+        in_ptr += in_width;
+      }
     }
   }
 
