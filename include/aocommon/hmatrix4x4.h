@@ -107,6 +107,14 @@ class HMatrix4x4 {
   }
 
   /**
+   * Return the values that are on the diagonal. These are by definition
+   * real, because the matrix is Hermitian.
+   */
+  std::array<double, 4> DiagonalValues() const {
+    return {_data[0], _data[3], _data[8], _data[15]};
+  }
+
+  /**
    * Addition assignment operator
    */
   HMatrix4x4& operator+=(const HMatrix4x4& rhs) {
