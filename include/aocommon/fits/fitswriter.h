@@ -443,6 +443,13 @@ class FitsWriter : public FitsBase {
 
     fits_write_key(fptr, TDOUBLE, "EQUINOX", (void*)&equinox, "J2000", &status);
     checkStatus(status, filename);
+    // LONPOLE is set to 180 to prevent an underspecified WCS when the
+    // observation is centered on the NCP. Without it, some tools interpret the
+    // image up-side-down.
+    double lonpole = 180.0;
+    fits_write_key(fptr, TDOUBLE, "LONPOLE", reinterpret_cast<void*>(&lonpole),
+                   "", &status);
+    checkStatus(status, filename);
     fits_write_key(fptr, TSTRING, "BTYPE", (void*)"Intensity", "", &status);
     checkStatus(status, filename);
     if (!_telescopeName.empty()) {
