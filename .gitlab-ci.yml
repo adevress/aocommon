@@ -13,7 +13,7 @@ before_script:
     pkg-config
     python3-pip
     clang-format-12
- - pip3 install gcovr cmake-format
+ - pip3 install gcovr black cmake-format
 
 format:
   script:
