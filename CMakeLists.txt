@@ -55,6 +55,7 @@ add_executable(
   tests/runtests.cpp
   tests/tangle.cpp
   tests/tbanddata.cpp
+  tests/tbarrier.cpp
   tests/tfits.cpp
   tests/tfluxdensity.cpp
   tests/thmatrix4x4.cpp
