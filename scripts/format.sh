@@ -70,9 +70,13 @@ PYTHON_FILES=$(find . $FIND_EXCLUDES -type f \( $PYTHON_FIND_NAMES \) -print)
 # Use line length 79, which complies with PEP-8.
 BLACK="black -l 79"
 
+if [[ "${CLANG_FORMAT_BINARY}" == "" ]] ; then
+    CLANG_FORMAT_BINARY="clang-format"
+fi
+
 if [ -n "$DRYRUN" ]; then
   # If the clang-format xml has no replacement entries, all files are formatted.
-  if !(clang-format-12 -style=file --output-replacements-xml $CXX_FILES |
+  if !(${CLANG_FORMAT_BINARY} -style=file --output-replacements-xml $CXX_FILES |
        grep -q "<replacement ") &&
        cmake-format --check $CMAKE_FILES &&
        $BLACK --check $PYTHON_FILES; then
@@ -86,7 +90,7 @@ if [ -n "$DRYRUN" ]; then
     exit 1;
   fi
 else
-  clang-format-12 -i -style=file $CXX_FILES
+  ${CLANG_FORMAT_BINARY} -i -style=file $CXX_FILES
   cmake-format -i $CMAKE_FILES
   $BLACK -q $PYTHON_FILES
   # print in bold-face
