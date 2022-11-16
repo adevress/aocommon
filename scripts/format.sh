@@ -82,12 +82,11 @@ if [ -n "$DRYRUN" ]; then
        $BLACK --check $PYTHON_FILES; then
     # print in bold-face green
     echo -e "\e[1m\e[32mGreat job, all files are properly formatted!\e[0m"
-    exit 0;
   else
     # Print in bold-face red
     echo -e "\e[1m\e[31mAt least one file is not properly formatted!\e[0m"
     echo -e "\e[1m\e[31mRun $0 for formatting all files!\e[0m"
-    exit 1;
+    exit 1
   fi
 else
   ${CLANG_FORMAT_BINARY} -i -style=file $CXX_FILES
