@@ -8,14 +8,21 @@ check_cxx_compiler_flag("-std=c++17" COMPILER_HAS_CXX17)
 set(CMAKE_CXX_FLAGS
     "${CMAKE_CXX_FLAGS} -Wall -Werror=zero-as-null-pointer-constant -ggdb")
 
+set(TEST_XTENSOR FALSE)
 if(COMPILER_HAS_CXX17 AND NOT DISABLE_CXX17)
   add_compile_options(-std=c++17)
   add_definitions(-DHAVE_LOGGER)
+
+  # XTensor requires the FetchContent module.
+  include(FetchContent OPTIONAL RESULT_VARIABLE FETCHCONTENT_LOCATION)
+  if(NOT "${FETCHCONTENT_LOCATION}" STREQUAL "NOTFOUND")
+    set(TEST_XTENSOR TRUE)
+  endif()
 else()
   add_compile_options(-std=c++11)
   message(
     WARNING
-      "Selected compiler does not support the C++17 standard. This will disable the Logger class, which requires C++17."
+      "Selected compiler does not support the C++17 standard. This will disable the Logger and XTensor-related classes, which require C++17."
   )
 endif()
 
@@ -78,6 +85,11 @@ add_executable(
 target_link_libraries(
   runtests ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY} ${Boost_DATE_TIME_LIBRARY}
   ${CMAKE_THREAD_LIBS_INIT} ${CASACORE_LIBRARIES} ${CFITSIO_LIBRARY})
+if(TEST_XTENSOR)
+  include(CMake/FetchXTensor.cmake)
+  target_sources(runtests PUBLIC tests/tspan.cpp)
+  target_link_libraries(runtests xtensor)
+endif()
 
 add_custom_target(execute_runtests_target ALL DEPENDS execute_runtests)
 add_custom_command(
