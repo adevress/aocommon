@@ -1,11 +1,12 @@
 #ifndef AOCOMMON_FITS_FITSREADER_H_
 #define AOCOMMON_FITS_FITSREADER_H_
 
-#include <string>
-#include <vector>
+#include <cmath>
+#include <functional>
 #include <stdexcept>
 #include <sstream>
-#include <cmath>
+#include <string>
+#include <vector>
 
 #include <fitsio.h>
 
@@ -198,6 +199,11 @@ class FitsReader : public FitsBase {
 
   fitsfile* FitsHandle() const { return _fitsPtr; }
 
+  /**
+   * The total number of two dimensional images stored in this fits file. This
+   * is the product of all dimensions except first two.
+   */
+  size_t NImages() const { return _meta.nImages; }
   size_t NMatrixElements() const { return _meta.nMatrixElements; }
   size_t NFrequencies() const { return _meta.nFrequencies; }
   size_t NAntennas() const { return _meta.nAntennas; }
@@ -280,6 +286,9 @@ class FitsReader : public FitsBase {
 
     _meta.imgWidth = naxes[0];
     _meta.imgHeight = naxes[1];
+
+    _meta.nImages = std::accumulate(naxes.begin() + 2, naxes.end(), 1L,
+                                    std::multiplies<long>());
 
     // There are fits files that say naxis=2 but then still define
     // the third and fourth axes, so we always continue reading
@@ -459,6 +468,7 @@ class FitsReader : public FitsBase {
           allowMultipleImages(allowMultipleImages_) {}
     std::string filename;
     size_t imgWidth, imgHeight;
+    size_t nImages;
     size_t nMatrixElements, nAntennas, nFrequencies, nTimesteps;
     double phaseCentreRA, phaseCentreDec;
     double pixelSizeX, pixelSizeY;
