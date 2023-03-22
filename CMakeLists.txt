@@ -67,6 +67,7 @@ add_executable(
   tests/tthreadpool.cpp
   tests/tthrowruntimeerror.cpp
   tests/ttransform_if.cpp
+  tests/tutensor.cpp
   tests/tuvector.cpp)
 target_link_libraries(
   runtests
