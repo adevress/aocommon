@@ -10,8 +10,8 @@
 namespace aocommon::xt {
 
 // Define an xtensor type that uses aocommon::UVector for its storage.
-// Like UVector, an UTensor does not initialize its contents.
-// An UTensor is useful for value types without trivial default constructor,
+// Like UVector, a UTensor does not initialize its contents.
+// A UTensor is useful for value types without trivial default constructor,
 // such as std::complex, since a regular xtensor only skips initialization for
 // types that have a trivial default constructor.
 template <class T, std::size_t N, ::xt::layout_type L = XTENSOR_DEFAULT_LAYOUT,
