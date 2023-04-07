@@ -186,6 +186,15 @@ class ImageBase {
     return *this;
   }
 
+  bool operator==(const ImageBase<NumT>& rhs) const noexcept {
+    return width_ == rhs.width_ && height_ == rhs.height_ &&
+           std::equal(begin(), end(), rhs.begin());
+  }
+
+  bool operator!=(const ImageBase<NumT>& rhs) const noexcept {
+    return !(*this == rhs);
+  }
+
   static std::unique_ptr<ImageBase<NumT>> Make(size_t width, size_t height) {
     return std::unique_ptr<ImageBase<NumT>>(new ImageBase<NumT>(width, height));
   }
@@ -423,6 +432,27 @@ class ImageBase {
     ImageBase<NumT> image(out_width, out_height);
     Untrim(image.Data(), out_width, out_height, Data(), Width(), Height());
     return image;
+  }
+
+  /**
+   * Make a new image space with specified extra padding. Each side can be
+   * specified separately. The original image can be obtained using @ref
+   * TrimBox().
+   */
+  ImageBase<NumT> Pad(size_t left, size_t top, size_t right,
+                      size_t bottom) const {
+    const size_t result_width = width_ + left + right;
+    ImageBase<NumT> result(result_width, height_ + top + bottom);
+    float* result_iterator = std::fill_n(result.data_, top * result_width, 0.0);
+    const float* source_iterator = data_;
+    for (size_t y = 0; y != height_; ++y) {
+      result_iterator = std::fill_n(result_iterator, left, 0.0);
+      result_iterator = std::copy_n(source_iterator, width_, result_iterator);
+      result_iterator = std::fill_n(result_iterator, right, 0.0);
+      source_iterator += width_;
+    }
+    std::fill_n(result_iterator, bottom * result_width, 0.0);
+    return result;
   }
 
   static void Resize(value_type* output, size_t out_width, size_t out_height,

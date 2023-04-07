@@ -31,6 +31,25 @@ static Image CreateTestImage(int width, int height) {
   return image;
 }
 
+BOOST_AUTO_TEST_CASE(equality) {
+  BOOST_CHECK(Image() == Image());
+  BOOST_CHECK(!(Image() == Image(1, 1, 0.0)));
+  BOOST_CHECK(Image(1, 2, 2.0) == Image(1, 2, 2.0));
+  BOOST_CHECK(!(Image(1, 2, 2.0) == Image(2, 1, 2.0)));
+  BOOST_CHECK(!(Image(1, 2, 2.0) == Image(1, 2, 3.0)));
+  Image image = CreateTestImage(8, 8);
+  *(image.end() - 1) = -1.0;
+  BOOST_CHECK(!(image == CreateTestImage(8, 8)));
+}
+
+BOOST_AUTO_TEST_CASE(inequality) {
+  BOOST_CHECK(!(Image() != Image()));
+  BOOST_CHECK(Image() != Image(1, 1, 0.0));
+  BOOST_CHECK(!(Image(1, 2, 2.0) != Image(1, 2, 2.0)));
+  BOOST_CHECK(Image(1, 2, 2.0) != Image(2, 1, 2.0));
+  BOOST_CHECK(Image(1, 2, 2.0) != Image(1, 2, 3.0));
+}
+
 BOOST_AUTO_TEST_CASE(median_empty) {
   BOOST_CHECK_EQUAL(Image::Median(nullptr, 0), 0.0f);
 }
@@ -465,6 +484,33 @@ BOOST_AUTO_TEST_CASE(resize_to_nothing) {
   const Image resized_1_0 = image.Resize(1, 0);
   BOOST_CHECK_EQUAL(resized_1_0.Width(), 1);
   BOOST_CHECK_EQUAL(resized_1_0.Height(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(pad) {
+  const size_t kWidth = 2;
+  const size_t kHeight = 2;
+  const Image image = CreateTestImage(kWidth, kHeight);
+  BOOST_CHECK(image.Pad(0, 0, 0, 0) == image);
+
+  const size_t kLeft = 1;
+  const size_t kTop = 2;
+  const size_t kRight = 3;
+  const size_t kBottom = 4;
+  const Image padded = image.Pad(kLeft, kTop, kRight, kBottom);
+  const Image reference = Image(
+      kWidth + kLeft + kRight, kHeight + kTop + kBottom,
+      {
+          0.0, 0.0,   0.0,   0.0, 0.0, 0.0, 0.0, 0.0,   0.0,   0.0, 0.0, 0.0,
+          0.0, 101.0, 102.0, 0.0, 0.0, 0.0, 0.0, 201.0, 202.0, 0.0, 0.0, 0.0,
+          0.0, 0.0,   0.0,   0.0, 0.0, 0.0, 0.0, 0.0,   0.0,   0.0, 0.0, 0.0,
+          0.0, 0.0,   0.0,   0.0, 0.0, 0.0, 0.0, 0.0,   0.0,   0.0, 0.0, 0.0,
+      });
+  BOOST_REQUIRE_EQUAL(padded.Width(), reference.Width());
+  BOOST_REQUIRE_EQUAL(padded.Height(), reference.Height());
+  for (size_t i = 0; i != padded.Width() * padded.Height(); ++i) {
+    BOOST_CHECK_CLOSE_FRACTION(padded[i], reference[i], 1e-6);
+  }
+  BOOST_CHECK(padded.TrimBox(kLeft, kTop, kWidth, kHeight) == image);
 }
 
 BOOST_AUTO_TEST_CASE(serialization) {
