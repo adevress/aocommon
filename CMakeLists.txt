@@ -59,6 +59,7 @@ add_executable(
   tests/tmatrix4x4.cpp
   tests/tmultibanddata.cpp
   tests/tparallelfor.cpp
+  tests/tpolarization.cpp
   tests/tqueue.cpp
   tests/tradeccoord.cpp
   tests/tstaticfor.cpp
