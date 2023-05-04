@@ -20,7 +20,7 @@ FetchContent_Declare(
   xsimd
   GIT_REPOSITORY https://github.com/xtensor-stack/xsimd.git
   GIT_SHALLOW TRUE
-  GIT_TAG ${XSMID_GIT_TAG})
+  GIT_TAG ${XSIMD_GIT_TAG})
 FetchContent_Declare(
   xtensor
   GIT_REPOSITORY https://github.com/xtensor-stack/xtensor.git
