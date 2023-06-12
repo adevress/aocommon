@@ -11,20 +11,42 @@ endif()
 
 include(FetchContent)
 
+# Checking out a specific git commit hash does not (always) work when
+# GIT_SHALLOW is TRUE. See the documentation for GIT_TAG in
+# https://cmake.org/cmake/help/latest/module/ExternalProject.html
+# -> If the GIT_TAG is a commit hash, use a non-shallow clone.
+string(LENGTH "${XTL_GIT_TAG}" XTL_TAG_LENGTH)
+string(LENGTH "${XSIMD_GIT_TAG}" XSIMD_TAG_LENGTH)
+string(LENGTH "${XTENSOR_GIT_TAG}" XTENSOR_TAG_LENGTH)
+
+set(XTL_SHALLOW TRUE)
+set(XSIMD_SHALLOW TRUE)
+set(XTENSOR_SHALLOW TRUE)
+
+if(XTL_TAG_LENGTH EQUAL 40 AND XTL_GIT_TAG MATCHES "^[0-9a-f]+$")
+  set(XTL_SHALLOW FALSE)
+endif()
+if(XSIMD_TAG_LENGTH EQUAL 40 AND XSIMD_GIT_TAG MATCHES "^[0-9a-f]+$")
+  set(XSIMD_SHALLOW FALSE)
+endif()
+if(XTENSOR_TAG_LENGTH EQUAL 40 AND XSIMD_GIT_TAG MATCHES "^[0-9a-f]+$")
+  set(XTENSOR_SHALLOW FALSE)
+endif()
+
 FetchContent_Declare(
   xtl
   GIT_REPOSITORY https://github.com/xtensor-stack/xtl.git
-  GIT_SHALLOW TRUE
+  GIT_SHALLOW ${XTL_SHALLOW}
   GIT_TAG ${XTL_GIT_TAG})
 FetchContent_Declare(
   xsimd
   GIT_REPOSITORY https://github.com/xtensor-stack/xsimd.git
-  GIT_SHALLOW TRUE
+  GIT_SHALLOW ${XSIMD_SHALLOW}
   GIT_TAG ${XSIMD_GIT_TAG})
 FetchContent_Declare(
   xtensor
   GIT_REPOSITORY https://github.com/xtensor-stack/xtensor.git
-  GIT_SHALLOW TRUE
+  GIT_SHALLOW ${XTENSOR_SHALLOW}
   GIT_TAG ${XTENSOR_GIT_TAG})
 
 # Ensure XTensor headers are included as system headers.
