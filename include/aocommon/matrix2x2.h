@@ -2,6 +2,7 @@
 #define AOCOMMON_MATRIX_2X2_H_
 
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <complex>
 #include <limits>
