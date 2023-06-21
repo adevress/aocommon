@@ -1,9 +1,12 @@
-#Allow overriding XTensor versions
+#Allow overriding XTensor versions, e.g., for testing a new version in DP3.
+#For avoiding ODR violations, repositories that use aocommon should not override
+#these versions in their master branch. That way, the XTensor versions will
+#be equal in all repositories.
 if (NOT XTL_GIT_TAG)
-  set(XTL_GIT_TAG 0.7.4)
+  set(XTL_GIT_TAG b3d0091a77af52f1b479b5b768260be4873aa8a7)
 endif()
 if (NOT XSIMD_GIT_TAG)
-  set(XSIMD_GIT_TAG 8.1.0)
+  set(XSIMD_GIT_TAG 2f5eddf8912c7e2527f0c50895c7560b964d29af)
 endif()
 if (NOT XTENSOR_GIT_TAG)
   set(XTENSOR_GIT_TAG 0.24.2)
