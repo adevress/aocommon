@@ -20,7 +20,7 @@ endif()
 
 # By default, only load the basic 'xtensor' and 'xtl' modules.
 if (NOT XTENSOR_LIBRARIES)
-  set(XTENSOR_LIBRARIES xtensor xtl)
+  set(XTENSOR_LIBRARIES xtl xtensor) # Load xtl first, since xtensor uses it.
 endif()
 
 include(FetchContent)
