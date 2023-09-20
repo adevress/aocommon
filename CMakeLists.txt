@@ -63,10 +63,10 @@ add_executable(
   tests/tpyuniqueptr.cpp
   tests/tqueue.cpp
   tests/tradeccoord.cpp
+  tests/trecursivefor.cpp
   tests/tstaticfor.cpp
   tests/tserialstream.cpp
   tests/tspan.cpp
-  tests/tthreadpool.cpp
   tests/tthrowruntimeerror.cpp
   tests/ttransform_if.cpp
   tests/tutensor.cpp

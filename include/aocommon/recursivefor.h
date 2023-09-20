@@ -1,5 +1,5 @@
-#ifndef AOCOMMON_THREAD_POOL_H_
-#define AOCOMMON_THREAD_POOL_H_
+#ifndef AOCOMMON_RECURSIVE_FOR_H_
+#define AOCOMMON_RECURSIVE_FOR_H_
 
 #include "system.h"
 
@@ -14,31 +14,31 @@
 
 namespace aocommon {
 
-/// \brief Defines a class for managing threads.
-class ThreadPool {
+/// \brief Defines a class for running recursive loops.
+class RecursiveFor {
  public:
   /**
-   * Create a thread pool with NThreads()==system::ProcessorCount().
+   * Create a recursive for with NThreads()==system::ProcessorCount().
    */
-  ThreadPool() : ThreadPool(aocommon::system::ProcessorCount()){};
+  RecursiveFor() : RecursiveFor(aocommon::system::ProcessorCount()){};
 
   /**
-   * Create a thread pool with the specified number of threads.
+   * Create a recursive for with the specified number of threads.
    */
-  ThreadPool(size_t nthreads) : _isStopped(false), _priority(0) {
+  RecursiveFor(size_t nthreads) : _isStopped(false), _priority(0) {
     if (nthreads == 0)
-      throw std::runtime_error("A ThreadPool was created with nthreads=0");
+      throw std::runtime_error("A RecursiveFor was created with nthreads=0");
     // We reserve one thread less, because we always want a new For loop
     // to be able to add a new thread (with index 0).
     _threads.reserve(nthreads - 1);
     for (size_t i = 1; i != nthreads; ++i)
-      _threads.emplace_back(&ThreadPool::threadFunc, this, i);
+      _threads.emplace_back(&RecursiveFor::threadFunc, this, i);
   }
 
-  ThreadPool(const ThreadPool&) = delete;
-  ThreadPool& operator=(const ThreadPool&) = delete;
+  RecursiveFor(const RecursiveFor&) = delete;
+  RecursiveFor& operator=(const RecursiveFor&) = delete;
 
-  ~ThreadPool() {
+  ~RecursiveFor() {
     std::unique_lock<std::mutex> lock(_mutex);
     _isStopped = true;
     _onProgress.notify_all();
@@ -62,7 +62,7 @@ class ThreadPool {
 
       _threads.reserve(nThreads - 1);
       for (size_t i = 1; i != nThreads; ++i)
-        _threads.emplace_back(&ThreadPool::threadFunc, this, i);
+        _threads.emplace_back(&RecursiveFor::threadFunc, this, i);
     }
   }
 
@@ -83,7 +83,7 @@ class ThreadPool {
 
     size_t progress = end - start;
 
-    std::thread localThread(&ThreadPool::threadSpecificPriorityFunc, this, 0,
+    std::thread localThread(&RecursiveFor::threadSpecificPriorityFunc, this, 0,
                             thisPriority, &progress);
 
     // Queue tasks for all iterations
@@ -94,13 +94,6 @@ class ThreadPool {
     }
 
     localThread.join();
-  }
-
-  [[deprecated(
-      "aocommon::ThreadPool::NCPUs is deprecated, use "
-      "aocommon::system::ProcessorCount() instead")]] static unsigned
-  NCPUs() {
-    return system::ProcessorCount();
   }
 
  private:
@@ -172,9 +165,9 @@ class ThreadPool {
     _onProgress.notify_all();
   }
 
-  // Priority, (function, progress*)
   bool _isStopped;
   size_t _priority;
+  // Priority, (function, progress*)
   std::multimap<size_t, std::pair<std::function<void(size_t)>, size_t*>,
                 std::greater<size_t>>
       _tasks;
