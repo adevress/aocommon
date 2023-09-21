@@ -7,16 +7,13 @@
 #include <boost/test/unit_test.hpp>
 
 using aocommon::StaticFor;
+using aocommon::ThreadPool;
 
 BOOST_AUTO_TEST_SUITE(staticfor)
 
-BOOST_AUTO_TEST_CASE(construct) {
-  StaticFor<size_t> sFor(4);
-  BOOST_CHECK_EQUAL(sFor.NThreads(), 4);
-}
-
 BOOST_AUTO_TEST_CASE(run) {
-  StaticFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  StaticFor<size_t> loop;
   std::mutex mutex;
   std::vector<size_t> counts(10, 0);
   loop.Run(0, 10, [&](size_t a, size_t b) {
@@ -32,7 +29,8 @@ BOOST_AUTO_TEST_CASE(run) {
 }
 
 BOOST_AUTO_TEST_CASE(single_threaded) {
-  StaticFor<size_t> loop(1);
+  ThreadPool::GetInstance().SetNThreads(1);
+  StaticFor<size_t> loop;
   std::vector<size_t> counts(10, 0);
   loop.Run(0, 10, [&](size_t a, size_t b) {
     for (size_t iter = a; iter != b; ++iter) {
@@ -48,7 +46,8 @@ BOOST_AUTO_TEST_CASE(single_threaded) {
 BOOST_AUTO_TEST_CASE(resume_run) {
   std::vector<size_t> counts(20, 0);
   std::mutex mutex;
-  StaticFor<size_t> loop(40);
+  ThreadPool::GetInstance().SetNThreads(40);
+  StaticFor<size_t> loop;
   loop.Run(0, 10, [&](size_t a, size_t b) {
     for (size_t iter = a; iter != b; ++iter) {
       std::unique_lock<std::mutex> lock(mutex);
@@ -72,7 +71,8 @@ BOOST_AUTO_TEST_CASE(resume_run) {
 }
 
 BOOST_AUTO_TEST_CASE(run_with_thread_id) {
-  StaticFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  StaticFor<size_t> loop;
   std::mutex mutex;
   std::vector<size_t> counts(10, 0);
   std::vector<size_t> threads(4, 0);

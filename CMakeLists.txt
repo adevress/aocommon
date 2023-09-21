@@ -67,6 +67,7 @@ add_executable(
   tests/tstaticfor.cpp
   tests/tserialstream.cpp
   tests/tspan.cpp
+  tests/tthreadpool.cpp
   tests/tthrowruntimeerror.cpp
   tests/ttransform_if.cpp
   tests/tutensor.cpp

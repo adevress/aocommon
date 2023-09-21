@@ -2,8 +2,8 @@
 #define AOCOMMON_STATIC_FOR_H_
 
 #include "barrier.h"
+#include "threadpool.h"
 
-#include <atomic>
 #include <condition_variable>
 #include <cstring>
 #include <mutex>
@@ -26,8 +26,12 @@ namespace aocommon {
  * between iterations, and thus the loop is faster, as long as
  * iterations take similar time.
  *
- * An example to count to 1000 with 4 threads:
- * StaticFor<size_t> loop(4);
+ * StaticFor makes use of the static ThreadPool instance. To use
+ * multiple threads, call ThreadPool::GetInstance().SetNThreads()
+ * beforehand.
+ *
+ * An example to count to 1000:
+ * StaticFor<size_t> loop;
  * loop.Run(0, 1000, [&](size_t a, size_t b) {
  *   for(size_t i=a; i!=b; ++i) {
  *     std::cout << i << '\n';
@@ -36,7 +40,7 @@ namespace aocommon {
  *
  * It is also possible to acquire the thread index, by providing
  * a function with 3 parameters:
- * StaticFor<size_t> loop(4);
+ * StaticFor<size_t> loop;
  * loop.Run(0, 1000, [&](size_t a, size_t b, size_t thread) {
  *   for(size_t i=a; i!=b; ++i) {
  *     std::cout << i << " from thread " << thread << '\n';
@@ -50,28 +54,7 @@ namespace aocommon {
 template <typename Iter>
 class StaticFor {
  public:
-  /**
-   * Construct class with given nr of threads.
-   */
-  StaticFor(size_t nThreads)
-      : _nThreads(nThreads),
-        _barrier(nThreads, [&]() { _hasTasks = false; }),
-        _stop(false),
-        _hasTasks(false) {}
-
-  /**
-   * Destructor will wait for all threads to be finished.
-   */
-  ~StaticFor() {
-    std::unique_lock<std::mutex> lock(_mutex);
-    if (!_threads.empty()) {
-      _stop = true;
-      _hasTasks = true;
-      _conditionChanged.notify_all();
-      lock.unlock();
-      for (std::thread& thr : _threads) thr.join();
-    }
-  }
+  StaticFor() = default;
 
   /**
    * Iteratively call a function in parallel.
@@ -100,46 +83,20 @@ class StaticFor {
     _loopFunctionEx = nullptr;
   }
 
-  /**
-   * Number of threads
-   */
-  size_t NThreads() const { return _nThreads; }
-
-  /**
-   * This method is only allowed to be called before Run() is
-   * called.
-   */
-  void SetNThreads(size_t nThreads) {
-    if (_threads.empty()) {
-      _nThreads = nThreads;
-      _barrier = Barrier(nThreads, [&]() { _hasTasks = false; });
-    } else {
-      throw std::runtime_error("Can not set NThreads after calling Run()");
-    }
-  }
-
  private:
   StaticFor(const StaticFor&) = delete;
 
   void run(Iter start, Iter end) {
-    if (end == start + 1 || _nThreads <= 1) {
+    const size_t n_threads = ThreadPool::GetInstance().NThreads();
+    if (end == start + 1 || n_threads <= 1) {
       callFunction(start, end, 0);
     } else {
-      if (_threads.empty()) startThreads();
-      std::unique_lock<std::mutex> lock(_mutex);
       _iterStart = start;
       _iterEnd = end;
       _currentChunk = 0;
-      _nChunks = std::min(_nThreads, end - start);
-      _hasTasks = true;
-      _conditionChanged.notify_all();
-      lock.unlock();
-
-      // To avoid one extra thread-spawn, this thread also performs
-      // the iterations for one chunk: (with thread id 0)
-      loop(0);
-
-      _barrier.wait();
+      _nChunks = std::min(n_threads, end - start);
+      ThreadPool::GetInstance().ExecuteInParallel(
+          [&](size_t thread_index) { loop(thread_index); });
     }
   }
 
@@ -161,37 +118,8 @@ class StaticFor {
     }
   }
 
-  void threadLoop(size_t threadId) {
-    waitForTasks();
-    while (!_stop) {
-      loop(threadId);
-      _barrier.wait();
-      waitForTasks();
-    }
-  }
-
-  void waitForTasks() {
-    std::unique_lock<std::mutex> lock(_mutex);
-    while (!_hasTasks) _conditionChanged.wait(lock);
-  }
-
-  void startThreads() {
-    if (_nThreads > 1) {
-      _threads.reserve(_nThreads - 1);
-      for (unsigned t = 1; t != _nThreads; ++t)
-        _threads.emplace_back(&StaticFor::threadLoop, this, t);
-    }
-  }
-
   size_t _currentChunk, _nChunks;
   Iter _iterStart, _iterEnd;
-  std::mutex _mutex;
-  size_t _nThreads;
-  Barrier _barrier;
-  std::atomic<bool> _stop;
-  bool _hasTasks;
-  std::condition_variable _conditionChanged;
-  std::vector<std::thread> _threads;
   std::function<void(Iter, Iter)> _loopFunction;
   std::function<void(Iter, Iter, size_t)> _loopFunctionEx;
 };
