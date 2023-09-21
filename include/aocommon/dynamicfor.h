@@ -1,5 +1,5 @@
-#ifndef AOCOMMON_PARALLEL_FOR_H_
-#define AOCOMMON_PARALLEL_FOR_H_
+#ifndef AOCOMMON_DYNAMIC_FOR_H_
+#define AOCOMMON_DYNAMIC_FOR_H_
 
 #include "barrier.h"
 
@@ -24,18 +24,18 @@ namespace aocommon {
  * or increase the load per iteration (thereby decreasing the nr of iterations).
  *
  * Once started, the threads are reused in second calls of Run(), and are kept
- * alive until the ParallelFor is destructed.
+ * alive until the DynamicFor is destructed.
  */
 template <typename IterType>
-class ParallelFor {
+class DynamicFor {
  public:
-  ParallelFor(size_t n_threads)
+  DynamicFor(size_t n_threads)
       : n_threads_(n_threads),
         barrier_(n_threads, [&]() { has_tasks_ = false; }),
         stop_(false),
         has_tasks_(false) {}
 
-  ~ParallelFor() {
+  ~DynamicFor() {
     std::unique_lock<std::mutex> lock(mutex_);
     if (!threads_.empty()) {
       stop_ = true;
@@ -130,7 +130,7 @@ class ParallelFor {
   }
 
  private:
-  ParallelFor(const ParallelFor&) = delete;
+  DynamicFor(const DynamicFor&) = delete;
 
   /**
    * Throw if an exception occurred and reset exception state.
@@ -198,7 +198,7 @@ class ParallelFor {
     if (n_threads_ > 1) {
       threads_.reserve(n_threads_ - 1);
       for (size_t t = 1; t != n_threads_; ++t)
-        threads_.emplace_back(&ParallelFor::RunLoops, this, t);
+        threads_.emplace_back(&DynamicFor::RunLoops, this, t);
     }
   }
 
@@ -215,6 +215,7 @@ class ParallelFor {
   std::function<void(size_t)> loop_function_1_parameter_;
   std::exception_ptr most_recent_exception_;
 };
+
 }  // namespace aocommon
 
 #endif

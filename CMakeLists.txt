@@ -48,6 +48,7 @@ add_executable(
   tests/tangle.cpp
   tests/tbanddata.cpp
   tests/tbarrier.cpp
+  tests/tdynamicfor.cpp
   tests/tfits.cpp
   tests/tfluxdensity.cpp
   tests/thmatrix4x4.cpp
@@ -58,7 +59,6 @@ add_executable(
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
   tests/tmultibanddata.cpp
-  tests/tparallelfor.cpp
   tests/tpolarization.cpp
   tests/tpyuniqueptr.cpp
   tests/tqueue.cpp
