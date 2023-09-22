@@ -1,14 +1,11 @@
 #ifndef AOCOMMON_DYNAMIC_FOR_H_
 #define AOCOMMON_DYNAMIC_FOR_H_
 
-#include "barrier.h"
+#include "threadpool.h"
 
-#include <atomic>
-#include <condition_variable>
 #include <cstring>
 #include <mutex>
 #include <stdexcept>
-#include <thread>
 #include <vector>
 
 namespace aocommon {
@@ -29,22 +26,7 @@ namespace aocommon {
 template <typename IterType>
 class DynamicFor {
  public:
-  DynamicFor(size_t n_threads)
-      : n_threads_(n_threads),
-        barrier_(n_threads, [&]() { has_tasks_ = false; }),
-        stop_(false),
-        has_tasks_(false) {}
-
-  ~DynamicFor() {
-    std::unique_lock<std::mutex> lock(mutex_);
-    if (!threads_.empty()) {
-      stop_ = true;
-      has_tasks_ = true;
-      condition_changed_.notify_all();
-      lock.unlock();
-      for (std::thread& thr : threads_) thr.join();
-    }
-  }
+  DynamicFor() = default;
 
   /**
    * Iteratively call a function in parallel (with thread id).
@@ -54,7 +36,7 @@ class DynamicFor {
    *   void loopFunction(size_t iteration, size_t threadID);
    * It is called (end-start) times unless an exception occurs.
    *
-   * This function is very similar to ThreadPool::For(), but does not
+   * This function is very similar to RecursiveFor::For(), but does not
    * support recursion. For non-recursive loop, this function will be
    * faster. The function will block until all iterations have been
    * performed.
@@ -65,20 +47,16 @@ class DynamicFor {
    */
   void Run(IterType start, IterType end,
            std::function<void(IterType, size_t)> function) {
-    if (end == start + 1 || n_threads_ == 1) {
+    const size_t n_threads = ThreadPool::GetInstance().NThreads();
+    if (end == start + 1 || n_threads == 1) {
       for (IterType iter = start; iter != end; ++iter) function(iter, 0);
     } else {
-      std::unique_lock<std::mutex> lock(mutex_);
       current_ = start;
       end_ = end;
       loop_function_1_parameter_ = {};
       loop_function_2_parameters_ = std::move(function);
-      has_tasks_ = true;
-      if (threads_.empty()) StartThreads();
-      condition_changed_.notify_all();
-      lock.unlock();
-      Loop(0);
-      barrier_.wait();
+      ThreadPool::GetInstance().ExecuteInParallel(
+          [&](size_t thread_index) { Loop(thread_index); });
       CheckForException();
     }
   }
@@ -96,36 +74,17 @@ class DynamicFor {
    */
   void Run(IterType start, IterType end,
            std::function<void(IterType)> function) {
-    if (end == start + 1 || n_threads_ == 1) {
+    const size_t n_threads = ThreadPool::GetInstance().NThreads();
+    if (end == start + 1 || n_threads == 1) {
       for (IterType iter = start; iter != end; ++iter) function(iter);
     } else {
-      std::unique_lock<std::mutex> lock(mutex_);
-      has_tasks_ = true;
       current_ = start;
       end_ = end;
       loop_function_1_parameter_ = std::move(function);
       loop_function_2_parameters_ = {};
-      if (threads_.empty()) StartThreads();
-      condition_changed_.notify_all();
-      lock.unlock();
-      Loop(0);
-      barrier_.wait();
+      ThreadPool::GetInstance().ExecuteInParallel(
+          [&](size_t thread_index) { Loop(thread_index); });
       CheckForException();
-    }
-  }
-
-  size_t NThreads() const { return n_threads_; }
-
-  /**
-   * This method is only allowed to be called before Run() is
-   * called.
-   */
-  void SetNThreads(size_t n_threads) {
-    if (threads_.empty()) {
-      n_threads_ = n_threads;
-      barrier_ = Barrier(n_threads, [&]() { has_tasks_ = false; });
-    } else {
-      throw std::runtime_error("Can not set NThreads after calling Run()");
     }
   }
 
@@ -163,17 +122,6 @@ class DynamicFor {
   }
 
   /**
-   * Keep running loops until the class is destructed.
-   */
-  void RunLoops(size_t thread) {
-    while (!stop_) {
-      Loop(thread);
-      barrier_.wait();
-      WaitForTasks();
-    }
-  }
-
-  /**
    * Obtain the next iteration number. Method is safe to call from multiple
    * threads.
    * @returns false if there are no more iterations necessary.
@@ -189,28 +137,9 @@ class DynamicFor {
     }
   }
 
-  void WaitForTasks() {
-    std::unique_lock<std::mutex> lock(mutex_);
-    while (!has_tasks_) condition_changed_.wait(lock);
-  }
-
-  void StartThreads() {
-    if (n_threads_ > 1) {
-      threads_.reserve(n_threads_ - 1);
-      for (size_t t = 1; t != n_threads_; ++t)
-        threads_.emplace_back(&DynamicFor::RunLoops, this, t);
-    }
-  }
-
   IterType current_;
   IterType end_;
   std::mutex mutex_;
-  size_t n_threads_;
-  Barrier barrier_;
-  std::atomic<bool> stop_;
-  bool has_tasks_;
-  std::condition_variable condition_changed_;
-  std::vector<std::thread> threads_;
   std::function<void(size_t, size_t)> loop_function_2_parameters_;
   std::function<void(size_t)> loop_function_1_parameter_;
   std::exception_ptr most_recent_exception_;

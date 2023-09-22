@@ -1,7 +1,9 @@
 #include <aocommon/dynamicfor.h>
+#include <aocommon/threadpool.h>
 
 #include <iostream>
 
+#include <atomic>
 #include <cmath>
 #include <exception>
 #include <mutex>
@@ -12,11 +14,12 @@
 #include <boost/test/unit_test.hpp>
 
 using aocommon::DynamicFor;
+using aocommon::ThreadPool;
 
 namespace {
 void BasicTest(DynamicFor<size_t>& loop, bool with_thread_id) {
   std::mutex mutex;
-  const size_t n_threads = loop.NThreads();
+  const size_t n_threads = ThreadPool::GetInstance().NThreads();
   std::vector<size_t> counts(10, 0);
   if (with_thread_id) {
     loop.Run(0, 10, [&](size_t iter, size_t thread_id) {
@@ -39,34 +42,39 @@ void BasicTest(DynamicFor<size_t>& loop, bool with_thread_id) {
 }
 }  // namespace
 
-BOOST_AUTO_TEST_SUITE(parallelfor)
+BOOST_AUTO_TEST_SUITE(dynamicfor)
 
-BOOST_AUTO_TEST_CASE(unused) { BOOST_CHECK_NO_THROW(DynamicFor<size_t>(4);); }
+BOOST_AUTO_TEST_CASE(unused) { BOOST_CHECK_NO_THROW(DynamicFor<size_t>();); }
 
 BOOST_AUTO_TEST_CASE(single_thread_with_thread_id) {
-  DynamicFor<size_t> loop(1);
+  ThreadPool::GetInstance().SetNThreads(1);
+  DynamicFor<size_t> loop;
   BasicTest(loop, true);
 }
 
 BOOST_AUTO_TEST_CASE(single_thread_without_thread_id) {
-  DynamicFor<size_t> loop(1);
+  ThreadPool::GetInstance().SetNThreads(1);
+  DynamicFor<size_t> loop;
   BasicTest(loop, false);
 }
 
 BOOST_AUTO_TEST_CASE(parallel_with_thread_id) {
-  DynamicFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  DynamicFor<size_t> loop;
   BasicTest(loop, true);
 }
 
 BOOST_AUTO_TEST_CASE(parallel_without_thread_id) {
-  DynamicFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  DynamicFor<size_t> loop;
   BasicTest(loop, false);
 }
 
 BOOST_AUTO_TEST_CASE(reuse_with_thread_id) {
   std::vector<size_t> counts(20, 0);
   std::mutex mutex;
-  DynamicFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  DynamicFor<size_t> loop;
   loop.Run(0, 10, [&](size_t iter, size_t thread_id) {
     // See BasicTest() for an explanation
     std::unique_lock<std::mutex> lock(mutex);
@@ -92,7 +100,8 @@ BOOST_AUTO_TEST_CASE(reuse_with_thread_id) {
 BOOST_AUTO_TEST_CASE(reuse_without_thread_id) {
   std::vector<size_t> counts(20, 0);
   std::mutex mutex;
-  DynamicFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  DynamicFor<size_t> loop;
   loop.Run(0, 10, [&](size_t iter) {
     // See BasicTest() for an explanation
     std::unique_lock<std::mutex> lock(mutex);
@@ -113,7 +122,8 @@ BOOST_AUTO_TEST_CASE(reuse_without_thread_id) {
 }
 
 BOOST_AUTO_TEST_CASE(exception_single_threaded) {
-  DynamicFor<size_t> loop(1);
+  ThreadPool::GetInstance().SetNThreads(1);
+  DynamicFor<size_t> loop;
   auto test_call = [&loop]() {
     loop.Run(0, 1000, [](size_t) { throw std::exception(); });
   };
@@ -124,7 +134,8 @@ BOOST_AUTO_TEST_CASE(exception_single_threaded) {
 }
 
 BOOST_AUTO_TEST_CASE(exception_multi_threaded) {
-  DynamicFor<size_t> loop(4);
+  ThreadPool::GetInstance().SetNThreads(4);
+  DynamicFor<size_t> loop;
   auto test_call = [&loop](size_t tested_thread) {
     std::atomic<bool> found(false);
     loop.Run(0, 1000, [tested_thread, &found](size_t, size_t thread_index) {
@@ -154,7 +165,8 @@ BOOST_AUTO_TEST_CASE(exception_multi_threaded) {
 
 BOOST_AUTO_TEST_CASE(multiple_exceptions) {
   const size_t kNThreads = 32;
-  DynamicFor<size_t> loop(kNThreads);
+  ThreadPool::GetInstance().SetNThreads(kNThreads);
+  DynamicFor<size_t> loop;
   auto test_call = [&loop]() {
     aocommon::Barrier barrier(kNThreads);
     loop.Run(0, 1000, [&barrier](size_t) {
