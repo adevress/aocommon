@@ -9,20 +9,12 @@
 
 using namespace aocommon;
 
-BOOST_AUTO_TEST_SUITE(recursive_for)
-
-BOOST_AUTO_TEST_CASE(empty) {
-  RecursiveFor();
-  BOOST_CHECK(true);
-
-  BOOST_CHECK_THROW(RecursiveFor(0), std::runtime_error);
-}
-
-BOOST_AUTO_TEST_CASE(single) {
-  RecursiveFor pool;
+namespace {
+void RunSingleLoop() {
+  RecursiveFor loop;
   std::mutex mutex;
   std::vector<size_t> counts(10, 0);
-  pool.For(0, 10, [&](size_t iter, size_t) {
+  loop.Run(0, 10, [&](size_t iter, size_t) {
     std::unique_lock<std::mutex> lock(mutex);
     counts[iter]++;
   });
@@ -30,13 +22,29 @@ BOOST_AUTO_TEST_CASE(single) {
   BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
                                 ref.end());
 }
+}  // namespace
+
+BOOST_AUTO_TEST_SUITE(recursive_for)
+
+BOOST_AUTO_TEST_CASE(empty) { BOOST_CHECK_NO_THROW(RecursiveFor()); }
+
+BOOST_AUTO_TEST_CASE(serial_single_loop) {
+  ThreadPool::GetInstance().SetNThreads(1);
+  RunSingleLoop();
+}
+
+BOOST_AUTO_TEST_CASE(parallel_single_loop) {
+  ThreadPool::GetInstance().SetNThreads(4);
+  RunSingleLoop();
+}
 
 BOOST_AUTO_TEST_CASE(recursive) {
-  RecursiveFor pool;
+  ThreadPool::GetInstance().SetNThreads(4);
+  RecursiveFor loop;
   std::mutex mutex;
   std::vector<size_t> counts(800, 0);
-  pool.For(0, 100, [&](size_t iter1, size_t) {
-    pool.For(0, 8, [&](size_t iter2, size_t) {
+  loop.Run(0, 100, [&](size_t iter1, size_t) {
+    loop.Run(0, 8, [&](size_t iter2, size_t) {
       std::unique_lock<std::mutex> lock(mutex);
       counts[iter1 + iter2 * 100]++;
     });
@@ -47,32 +55,28 @@ BOOST_AUTO_TEST_CASE(recursive) {
 }
 
 BOOST_AUTO_TEST_CASE(slow_task) {
+  constexpr size_t kNThread = 4;
+  ThreadPool::GetInstance().SetNThreads(kNThread);
   std::mutex mutex;
-  RecursiveFor pool;
-  std::vector<size_t> counts(5 * pool.NThreads(), 0);
-  pool.For(0, 5 * pool.NThreads(), [&](size_t iter, size_t) {
+  RecursiveFor loop;
+  std::vector<size_t> counts(5 * kNThread, 0);
+  loop.Run(0, 5 * kNThread, [&](size_t iter, size_t) {
     usleep(1000);
     std::unique_lock<std::mutex> lock(mutex);
     counts[iter]++;
   });
-  std::vector<size_t> ref(5 * pool.NThreads(), 1);
+  std::vector<size_t> ref(5 * kNThread, 1);
   BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
                                 ref.end());
 }
 
 BOOST_AUTO_TEST_CASE(reuse) {
+  ThreadPool::GetInstance().SetNThreads(4);
   RecursiveFor pool;
   for (size_t i = 0; i != 100; ++i) {
     volatile double x = 0.1;
-    pool.For(0, 100, [&](size_t iter, size_t) { (void)sin(x); });
+    pool.Run(0, 100, [&](size_t iter, size_t) { (void)std::sin(x); });
   }
-}
-
-BOOST_AUTO_TEST_CASE(set_n_threads) {
-  RecursiveFor pool(1);
-  BOOST_CHECK_EQUAL(pool.NThreads(), 1);
-  pool.SetNThreads(4);
-  BOOST_CHECK_EQUAL(pool.NThreads(), 4);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

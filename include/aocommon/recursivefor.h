@@ -2,6 +2,7 @@
 #define AOCOMMON_RECURSIVE_FOR_H_
 
 #include "system.h"
+#include "threadpool.h"
 
 #include <sched.h>
 
@@ -14,166 +15,141 @@
 
 namespace aocommon {
 
-/// \brief Defines a class for running recursive loops.
+/**
+ * Parallellizes a recursive loop. The iterations are executed in a
+ * first in last out progression, meaning that the iterations corresponding with
+ * the latest call to @ref RecursiveFor::Run() will have highest priority.
+ * Nevertheless, at least one thread (the calling thread) will stay assigned to
+ * perform iterations. Iterations are scheduled dynamically.
+ *
+ * The global thread pool remains occupied as long as the RecursiveFor is alive.
+ * Other uses of the thread pool (e.g. with @ref DynamicFor or @ref StaticFor)
+ * are therefore not allowed during the lifetime of the @ref RecursiveFor.
+ *
+ * A reason to use this class over for example only a @ref DynamicFor for the
+ * outer loop, is if the outer loop may not have enough iterations to keep all
+ * threads busy. An example is to loop over number of directions and number of
+ * sources in Dp3: the number of directions may be one, which would cause serial
+ * processing. Similarly, the number of sources per direction may be low, and
+ * only parallelizing over sources may thus also not be efficient.
+ */
 class RecursiveFor {
  public:
-  /**
-   * Create a recursive for with NThreads()==system::ProcessorCount().
-   */
-  RecursiveFor() : RecursiveFor(aocommon::system::ProcessorCount()){};
-
-  /**
-   * Create a recursive for with the specified number of threads.
-   */
-  RecursiveFor(size_t nthreads) : _isStopped(false), _priority(0) {
-    if (nthreads == 0)
-      throw std::runtime_error("A RecursiveFor was created with nthreads=0");
-    // We reserve one thread less, because we always want a new For loop
-    // to be able to add a new thread (with index 0).
-    _threads.reserve(nthreads - 1);
-    for (size_t i = 1; i != nthreads; ++i)
-      _threads.emplace_back(&RecursiveFor::threadFunc, this, i);
+  RecursiveFor() {
+    ThreadPool::GetInstance().StartParallelExecution(
+        [&](size_t thread_index) { RunIterations(thread_index); });
   }
 
   RecursiveFor(const RecursiveFor&) = delete;
   RecursiveFor& operator=(const RecursiveFor&) = delete;
 
   ~RecursiveFor() {
-    std::unique_lock<std::mutex> lock(_mutex);
-    _isStopped = true;
-    _onProgress.notify_all();
+    std::unique_lock<std::mutex> lock(mutex_);
+    stopped_ = true;
+    on_progress_.notify_all();
     lock.unlock();
-    for (std::thread& t : _threads) t.join();
-  }
-
-  size_t NThreads() const { return _threads.size() + 1; }
-
-  void SetNThreads(size_t nThreads) {
-    if (nThreads != NThreads()) {
-      std::unique_lock<std::mutex> lock(_mutex);
-      _isStopped = true;
-      _onProgress.notify_all();
-      lock.unlock();
-      for (std::thread& t : _threads) t.join();
-
-      _threads.clear();
-      _isStopped = false;
-      _priority = 0;
-
-      _threads.reserve(nThreads - 1);
-      for (size_t i = 1; i != nThreads; ++i)
-        _threads.emplace_back(&RecursiveFor::threadFunc, this, i);
-    }
+    ThreadPool::GetInstance().FinishParallelExecution();
   }
 
   /**
    * Iteratively call a function in parallel.
    *
-   * The function is expected to accept two size_t parameters, the loop
+   * The provided function is expected to accept two size_t parameters, the loop
    * index and the thread id, e.g.:
    *   void loopFunction(size_t iteration, size_t threadID);
    * It is called (end-start) times.
+   *
+   * The function blocks until all iterations have been done.
    */
   template <typename Func>
-  void For(size_t start, size_t end, Func func) {
-    std::unique_lock<std::mutex> lock(_mutex);
-    size_t thisPriority = _priority;
-    ++_priority;
+  void Run(size_t start, size_t end, Func func) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    size_t thisPriority = priority_;
+    ++priority_;
     lock.unlock();
 
     size_t progress = end - start;
 
-    std::thread localThread(&RecursiveFor::threadSpecificPriorityFunc, this, 0,
-                            thisPriority, &progress);
-
     // Queue tasks for all iterations
     while (start != end) {
-      write(thisPriority, std::bind(func, start, std::placeholders::_1),
-            &progress);
+      WriteTask(thisPriority, std::bind(func, start, std::placeholders::_1),
+                progress);
       ++start;
     }
-
-    localThread.join();
+    FinishSpecificPriority(0, thisPriority, progress);
   }
 
  private:
-  void threadFunc(size_t threadId) {
+  void RunIterations(size_t thread_index) {
     std::pair<std::function<void(size_t)>, size_t*> func;
-    while (read_highest_priority(func)) {
-      func.first(threadId);
+    while (ReadHighestPriority(func)) {
+      func.first(thread_index);
 
-      std::unique_lock<std::mutex> lock(_mutex);
+      std::unique_lock<std::mutex> lock(mutex_);
       --(*func.second);  // decrease progress counter (requires lock)
-      _onProgress.notify_all();
+      on_progress_.notify_all();
     }
   }
 
-  void threadSpecificPriorityFunc(size_t threadId, size_t priority,
-                                  size_t* progressPtr) {
+  void FinishSpecificPriority(size_t thread_index, size_t priority,
+                              size_t& progress) {
     std::pair<std::function<void(size_t)>, size_t*> func;
-    while (read_specific_priority(priority, func, progressPtr)) {
-      func.first(threadId);
+    while (ReadSpecificPriority(priority, func, progress)) {
+      func.first(thread_index);
 
-      std::unique_lock<std::mutex> lock(_mutex);
-      --(*progressPtr);
-      _onProgress.notify_all();
+      std::unique_lock<std::mutex> lock(mutex_);
+      --progress;
+      on_progress_.notify_all();
     }
   }
 
-  bool read_highest_priority(
+  bool ReadHighestPriority(
       std::pair<std::function<void(size_t)>, size_t*>& func) {
-    std::unique_lock<std::mutex> lock(_mutex);
-    while (!_isStopped && _tasks.empty()) _onProgress.wait(lock);
-    if (!_tasks.empty()) {
-      func = std::move(_tasks.begin()->second);
-      _tasks.erase(_tasks.begin());
-      _onProgress.notify_all();
+    std::unique_lock<std::mutex> lock(mutex_);
+    while (!stopped_ && tasks_.empty()) on_progress_.wait(lock);
+    if (!tasks_.empty()) {
+      func = std::move(tasks_.begin()->second);
+      tasks_.erase(tasks_.begin());
+      on_progress_.notify_all();
       return true;
     } else {
       return false;
     }
   }
 
-  bool read_specific_priority(
+  bool ReadSpecificPriority(
       size_t priority, std::pair<std::function<void(size_t)>, size_t*>& func,
-      size_t* progress) {
-    std::unique_lock<std::mutex> lock(_mutex);
-    auto iter = _tasks.find(priority);
-    while (!_isStopped && (*progress) > 0 && iter == _tasks.end()) {
-      _onProgress.wait(lock);
-      iter = _tasks.find(priority);
+      size_t& progress) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    auto iter = tasks_.find(priority);
+    while (!stopped_ && progress > 0 && iter == tasks_.end()) {
+      on_progress_.wait(lock);
+      iter = tasks_.find(priority);
     }
-    if (iter != _tasks.end()) {
+    if (iter != tasks_.end()) {
       func = std::move(iter->second);
-      _tasks.erase(iter);
-      _onProgress.notify_all();
+      tasks_.erase(iter);
+      on_progress_.notify_all();
       return true;
     } else {
       return false;
     }
   }
 
-  void write(size_t priority, std::function<void(size_t)>&& func,
-             size_t* progressPtr) {
-    // Wait until there is space in the map (so that the map
-    // doesn't get too large)
-    std::unique_lock<std::mutex> lock(_mutex);
-    while (_tasks.count(priority) >= NThreads()) {
-      _onProgress.wait(lock);
-    }
-    _tasks.emplace(priority, std::make_pair(std::move(func), progressPtr));
-    _onProgress.notify_all();
+  void WriteTask(size_t priority, std::function<void(size_t)>&& func,
+                 size_t& progress) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    tasks_.emplace(priority, std::pair(std::move(func), &progress));
+    on_progress_.notify_all();
   }
 
-  bool _isStopped;
-  size_t _priority;
+  bool stopped_ = false;
+  size_t priority_ = 0;
   // Priority, (function, progress*)
-  std::multimap<size_t, std::pair<std::function<void(size_t)>, size_t*>,
-                std::greater<size_t>>
-      _tasks;
-  std::vector<std::thread> _threads;
-  std::mutex _mutex;
-  std::condition_variable _onProgress;
+  using Task = std::pair<std::function<void(size_t)>, size_t*>;
+  std::multimap<size_t, Task, std::greater<size_t>> tasks_;
+  std::mutex mutex_;
+  std::condition_variable on_progress_;
 };
 
 }  // namespace aocommon

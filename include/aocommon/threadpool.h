@@ -76,6 +76,34 @@ class ThreadPool {
     }
   }
 
+  /**
+   * Similar to @ref ExecuteInParallel(), but non-blocking. This function
+   * calls the execute_function "n_threads-1" times. The calling thread
+   * is not used to call the function, thereby allowing the function to
+   * return immediately. In this case, the thread index provided to
+   * execute_function is always >= 1. A call to ExecuteInParalle() must
+   * be followed by a call to @ref FinishParallelExecution().
+   */
+  void StartParallelExecution(std::function<void(size_t)> execute_function) {
+    if (!threads_.empty()) {
+      std::lock_guard lock(mutex_);
+      execute_function_ = execute_function;
+      condition_.notify_all();
+    }
+  }
+
+  /**
+   * Finish a call to StartParallelExecution() and wait for all executing
+   * functions to finish. This call blocks until that condition is satisfied.
+   * This function should only be called once after a call to
+   * StartParallelExecution(). It should not be called to finish a call to
+   * ExecuteInParallel().
+   */
+  void FinishParallelExecution() {
+    std::unique_lock lock(mutex_);
+    BarrierWait(lock);
+  }
+
  private:
   void StartThreads(size_t n_threads) {
     assert(n_threads != 0);

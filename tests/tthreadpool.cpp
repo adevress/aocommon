@@ -66,4 +66,49 @@ BOOST_AUTO_TEST_CASE(multi_threaded) {
   BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads);
 }
 
+BOOST_AUTO_TEST_CASE(non_blocking_single_threaded) {
+  ThreadPool pool;
+  pool.SetNThreads(1);
+  bool is_executed = false;
+  // With only one thread, the function should never be executed
+  pool.StartParallelExecution([&](size_t) {
+    is_executed = true;
+    while (true)
+      ;
+  });
+  BOOST_CHECK(!is_executed);
+  pool.FinishParallelExecution();
+  BOOST_CHECK(!is_executed);
+}
+
+BOOST_AUTO_TEST_CASE(non_blocking_multi_threaded) {
+  ThreadPool pool;
+  constexpr size_t kNThreads = 10;
+  pool.SetNThreads(kNThreads);
+  std::vector<int> run_counts(kNThreads, 0);
+  std::set<std::thread::id> thread_ids;
+  std::mutex mutex;
+  auto run = [&](size_t thread_index) {
+    std::lock_guard lock(mutex);
+    thread_ids.insert(std::this_thread::get_id());
+    ++run_counts[thread_index];
+  };
+  pool.StartParallelExecution(run);
+  pool.FinishParallelExecution();
+  std::vector<int> ref_a(kNThreads, 1);
+  ref_a[0] = 0;
+  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(),
+                                ref_a.begin(), ref_a.end());
+  BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads - 1);
+
+  thread_ids.clear();
+  pool.StartParallelExecution(run);
+  pool.FinishParallelExecution();
+  std::vector<int> ref_b(kNThreads, 2);
+  ref_b[0] = 0;
+  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(),
+                                ref_b.begin(), ref_b.end());
+  BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads - 1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
