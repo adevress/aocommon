@@ -75,7 +75,7 @@ BOOST_AUTO_TEST_CASE(reuse) {
   RecursiveFor pool;
   for (size_t i = 0; i != 100; ++i) {
     volatile double x = 0.1;
-    pool.Run(0, 100, [&](size_t iter, size_t) { (void)std::sin(x); });
+    pool.Run(0, 100, [&](size_t, size_t) { (void)std::sin(x); });
   }
 }
 

@@ -66,16 +66,17 @@ class RecursiveFor {
     std::unique_lock<std::mutex> lock(mutex_);
     size_t thisPriority = priority_;
     ++priority_;
-    lock.unlock();
-
     size_t progress = end - start;
 
     // Queue tasks for all iterations
     while (start != end) {
-      WriteTask(thisPriority, std::bind(func, start, std::placeholders::_1),
-                progress);
+      tasks_.emplace(
+          thisPriority,
+          std::pair(std::bind(func, start, std::placeholders::_1), &progress));
       ++start;
     }
+    on_progress_.notify_all();
+    lock.unlock();
     FinishSpecificPriority(0, thisPriority, progress);
   }
 
@@ -134,13 +135,6 @@ class RecursiveFor {
     } else {
       return false;
     }
-  }
-
-  void WriteTask(size_t priority, std::function<void(size_t)>&& func,
-                 size_t& progress) {
-    std::unique_lock<std::mutex> lock(mutex_);
-    tasks_.emplace(priority, std::pair(std::move(func), &progress));
-    on_progress_.notify_all();
   }
 
   bool stopped_ = false;
