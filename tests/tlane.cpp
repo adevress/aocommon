@@ -1,8 +1,11 @@
-#include <iostream>
-
+#include <aocommon/binary_semaphore.h>
 #include <aocommon/lane.h>
 
+#include <cassert>
+#include <condition_variable>
 #include <fstream>
+#include <iostream>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -10,6 +13,34 @@
 #include <boost/make_unique.hpp>
 
 using aocommon::Lane;
+
+/**
+ * This replicates std::binary_semaphore from C++20.
+ */
+class BinarySemaphore {
+ public:
+  BinarySemaphore(bool acquire) : acquired_(acquire) {}
+
+  void Acquire() {
+    std::unique_lock lock(mutex_);
+    while (acquired_) {
+      condition_.wait(lock);
+    }
+    acquired_ = true;
+  }
+
+  void Release() {
+    std::scoped_lock lock(mutex_);
+    assert(acquired_);
+    acquired_ = false;
+    condition_.notify_one();
+  }
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable condition_;
+  bool acquired_;
+};
 
 // These are "first order" tests: none of these tests explicitly test
 // multi-threading / thread-safety features of Lane
@@ -265,6 +296,24 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
   l.write_end();
 
   t.join();
+  BOOST_CHECK(l.empty());
+}
+
+BOOST_AUTO_TEST_CASE(write_end) {
+  Lane<int> l(1);
+  l.write(1);
+  BinarySemaphore sync(true);
+  std::thread t([&]() {
+    sync.Release();
+    l.write(0);  // Blocks, since the lane is already full.
+  });
+  sync.Acquire();
+  // write_end() should abort any pending writes...
+  l.write_end();
+  t.join();
+  int result = 2;
+  BOOST_CHECK(l.read(result));
+  BOOST_CHECK_EQUAL(result, 1);
   BOOST_CHECK(l.empty());
 }
 
