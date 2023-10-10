@@ -4,6 +4,7 @@
 #include "barrier.h"
 #include "threadpool.h"
 
+#include <cassert>
 #include <condition_variable>
 #include <cstring>
 #include <mutex>
@@ -20,20 +21,21 @@ namespace aocommon {
  * is statically distributed over all threads. It is suitable
  * for large loops that approximately take an equal amount of
  * time per iteration. If one thread finishes its chunk
- * earlier, it won't be rescheduled to more.
+ * earlier, it won't be rescheduled to do more.
  *
  * The advantage of this is that it doesn't require communication
  * between iterations, and thus the loop is faster, as long as
  * iterations take similar time.
  *
- * StaticFor makes use of the static ThreadPool instance. To use
- * multiple threads, call ThreadPool::GetInstance().SetNThreads()
- * beforehand.
+ * StaticFor makes use of the static ThreadPool instance OR if
+ * a RecursiveFor instance is alive, it will nest itself inside
+ * the RecursiveFor. To use multiple threads, call
+ * ThreadPool::GetInstance().SetNThreads() beforehand.
  *
- * An example to count to 1000:
+ * An example (unnested) for-loop to count to 1000 in parallel:
  * StaticFor<size_t> loop;
- * loop.Run(0, 1000, [&](size_t a, size_t b) {
- *   for(size_t i=a; i!=b; ++i) {
+ * loop.Run(0, 1000, [&](size_t start, size_t end) {
+ *   for(size_t i=start; i!=end; ++i) {
  *     std::cout << i << '\n';
  *   }
  * }
@@ -41,8 +43,8 @@ namespace aocommon {
  * It is also possible to acquire the thread index, by providing
  * a function with 3 parameters:
  * StaticFor<size_t> loop;
- * loop.Run(0, 1000, [&](size_t a, size_t b, size_t thread) {
- *   for(size_t i=a; i!=b; ++i) {
+ * loop.Run(0, 1000, [&](size_t start, size_t end, size_t thread) {
+ *   for(size_t i=start; i!=end; ++i) {
  *     std::cout << i << " from thread " << thread << '\n';
  *   }
  * }
@@ -57,71 +59,82 @@ class StaticFor {
   StaticFor() = default;
 
   /**
-   * Iteratively call a function in parallel.
+   * Iteratively call a function in parallel. Requires start <= end.
    *
-   * The provided function is expected to accept two size_t parameters, the
-   * start and end indices of this thread, e.g.: void loopFunction(size_t
-   * chunkStart, size_t chunkEnd);
+   * The provided function is expected to accept two parameters, the
+   * start and end indices of this thread, e.g.:
+   *   void loopFunction(size_t chunk_start, size_t chunk_end);
    */
   void Run(Iter start, Iter end, std::function<void(Iter, Iter)> function) {
-    _loopFunction = std::move(function);
+    loop_function_without_id_ = std::move(function);
     run(start, end);
-    _loopFunction = nullptr;
+    loop_function_without_id_ = nullptr;
   }
 
   /**
-   * Iteratively call a function in parallel with thread id.
+   * Iteratively call a function in parallel with thread id. Requires start <=
+   * end.
    *
    * The provided function is expected to accept three parameters, the start
-   * and end indices of this thread, e.g.:
-   *   void loopFunction(size_t chunkStart, size_t chunkEnd, size_t threadId);
+   * and end indices of this thread and the thread index, e.g.:
+   *   void loopFunction(size_t chunk_start, size_t chunk_end, size_t
+   * thread_index);
    */
   void Run(Iter start, Iter end,
            std::function<void(Iter, Iter, size_t)> function) {
-    _loopFunctionEx = std::move(function);
+    loop_function_with_id_ = std::move(function);
     run(start, end);
-    _loopFunctionEx = nullptr;
+    loop_function_with_id_ = nullptr;
   }
 
  private:
   StaticFor(const StaticFor&) = delete;
 
   void run(Iter start, Iter end) {
+    assert(start <= end);
     const size_t n_threads = ThreadPool::GetInstance().NThreads();
     if (end == start + 1 || n_threads <= 1) {
       callFunction(start, end, 0);
     } else {
-      _iterStart = start;
-      _iterEnd = end;
-      _currentChunk = 0;
-      _nChunks = std::min(n_threads, end - start);
-      ThreadPool::GetInstance().ExecuteInParallel(
-          [&](size_t thread_index) { loop(thread_index); });
+      iter_start_ = start;
+      iter_end_ = end;
+      current_chunk_ = 0;
+      n_chunks_ = std::min(n_threads, end - start);
+      if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
+          recursive_for) {
+        recursive_for->Run(0, n_threads,
+                           [&](size_t thread_index) { loop(thread_index); });
+      } else {
+        ThreadPool::GetInstance().ExecuteInParallel(
+            [&](size_t thread_index) { loop(thread_index); });
+      }
     }
   }
 
   void callFunction(Iter start, Iter end, size_t threadId) const {
-    if (_loopFunction)
-      _loopFunction(start, end);
+    if (loop_function_without_id_)
+      loop_function_without_id_(start, end);
     else
-      _loopFunctionEx(start, end, threadId);
+      loop_function_with_id_(start, end, threadId);
   }
 
-  void loop(size_t threadId) {
-    if (threadId < _nChunks) {
-      Iter chunkStart =
-          _iterStart + (_iterEnd - _iterStart) * threadId / _nChunks;
-      Iter chunkEnd =
-          _iterStart + (_iterEnd - _iterStart) * (threadId + 1) / _nChunks;
+  void loop(size_t thread_index) {
+    if (thread_index < n_chunks_) {
+      Iter chunk_start =
+          iter_start_ + (iter_end_ - iter_start_) * thread_index / n_chunks_;
+      Iter chunk_end = iter_start_ + (iter_end_ - iter_start_) *
+                                         (thread_index + 1) / n_chunks_;
 
-      callFunction(chunkStart, chunkEnd, threadId);
+      callFunction(chunk_start, chunk_end, thread_index);
     }
   }
 
-  size_t _currentChunk, _nChunks;
-  Iter _iterStart, _iterEnd;
-  std::function<void(Iter, Iter)> _loopFunction;
-  std::function<void(Iter, Iter, size_t)> _loopFunctionEx;
+  size_t current_chunk_;
+  size_t n_chunks_;
+  Iter iter_start_;
+  Iter iter_end_;
+  std::function<void(Iter, Iter)> loop_function_without_id_;
+  std::function<void(Iter, Iter, size_t)> loop_function_with_id_;
 };
 
 }  // namespace aocommon

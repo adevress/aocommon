@@ -1,11 +1,14 @@
+#include <aocommon/recursivefor.h>
 #include <aocommon/staticfor.h>
 
+#include <atomic>
 #include <mutex>
 
 #include <unistd.h>  // for sleep
 
 #include <boost/test/unit_test.hpp>
 
+using aocommon::RecursiveFor;
 using aocommon::StaticFor;
 using aocommon::ThreadPool;
 
@@ -26,6 +29,16 @@ BOOST_AUTO_TEST_CASE(run) {
   std::vector<size_t> ref(10, 1);
   BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
                                 ref.end());
+}
+
+BOOST_AUTO_TEST_CASE(empty_loop) {
+  ThreadPool::GetInstance().SetNThreads(4);
+  StaticFor<size_t> loop;
+  std::atomic<bool> fail = false;
+  loop.Run(10, 10, [&](size_t a, size_t b) {
+    if (a != b) fail = true;
+  });
+  BOOST_CHECK(!fail);
 }
 
 BOOST_AUTO_TEST_CASE(single_threaded) {
@@ -95,6 +108,30 @@ BOOST_AUTO_TEST_CASE(run_with_thread_id) {
   // Therefore all we can check is whether there weren't more than
   // 4 blocks:
   for (size_t i = 0; i != threads.size(); ++i) BOOST_CHECK_LT(threads[i], 5);
+}
+
+BOOST_AUTO_TEST_CASE(inside_recursive_for) {
+  const size_t kNThreads = 7;
+  ThreadPool::GetInstance().SetNThreads(kNThreads);
+  RecursiveFor recursive_for;
+  std::mutex mutex;
+  std::map<std::pair<size_t, size_t>, size_t> counter;
+  recursive_for.Run(0, 10, [&](size_t outer, size_t) {
+    StaticFor<size_t> nested_for;
+    nested_for.Run(0, 10, [&, outer](size_t start, size_t end) {
+      for (size_t inner = start; inner != end; ++inner) {
+        std::lock_guard lock(mutex);
+        counter[std::make_pair(outer, inner)]++;
+      }
+    });
+  });
+  BOOST_CHECK_EQUAL(counter.size(), 100);
+  for (const std::pair<const std::pair<size_t, size_t>, size_t>& count :
+       counter) {
+    BOOST_CHECK_LT(count.first.first, 10);   // outer
+    BOOST_CHECK_LT(count.first.second, 10);  // inner
+    BOOST_CHECK_EQUAL(count.second, 1);      // count
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
