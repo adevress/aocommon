@@ -1,7 +1,7 @@
 #ifndef AOCOMMON_STATIC_FOR_H_
 #define AOCOMMON_STATIC_FOR_H_
 
-#include "barrier.h"
+#include "recursivefor.h"
 #include "threadpool.h"
 
 #include <cassert>
