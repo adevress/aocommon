@@ -81,7 +81,7 @@ class ThreadPool {
    * calls the execute_function "n_threads-1" times. The calling thread
    * is not used to call the function, thereby allowing the function to
    * return immediately. In this case, the thread index provided to
-   * execute_function is always >= 1. A call to ExecuteInParalle() must
+   * execute_function is always >= 1. A call to ExecuteInParallel() must
    * be followed by a call to @ref FinishParallelExecution().
    */
   void StartParallelExecution(std::function<void(size_t)> execute_function) {

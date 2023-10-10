@@ -1,4 +1,5 @@
 #include <aocommon/dynamicfor.h>
+#include <aocommon/recursivefor.h>
 #include <aocommon/threadpool.h>
 
 #include <iostream>
@@ -14,6 +15,7 @@
 #include <boost/test/unit_test.hpp>
 
 using aocommon::DynamicFor;
+using aocommon::RecursiveFor;
 using aocommon::ThreadPool;
 
 namespace {
@@ -68,6 +70,14 @@ BOOST_AUTO_TEST_CASE(parallel_without_thread_id) {
   ThreadPool::GetInstance().SetNThreads(4);
   DynamicFor<size_t> loop;
   BasicTest(loop, false);
+}
+
+BOOST_AUTO_TEST_CASE(empty_loop) {
+  ThreadPool::GetInstance().SetNThreads(4);
+  DynamicFor<size_t> loop;
+  std::atomic<bool> error = false;
+  loop.Run(10, 10, [&error](size_t) { error = true; });
+  BOOST_CHECK(!error);
 }
 
 BOOST_AUTO_TEST_CASE(reuse_with_thread_id) {
@@ -177,6 +187,41 @@ BOOST_AUTO_TEST_CASE(multiple_exceptions) {
 
   BOOST_CHECK_THROW(test_call(), std::exception);
   BasicTest(loop, true);
+}
+
+BOOST_AUTO_TEST_CASE(inside_recursive_for) {
+  const size_t kNThreads = 32;
+  ThreadPool::GetInstance().SetNThreads(kNThreads);
+  RecursiveFor recursive_for;
+  std::mutex mutex;
+  std::map<std::pair<size_t, size_t>, size_t> counter;
+  recursive_for.Run(0, 10, [&](size_t outer, size_t) {
+    DynamicFor<size_t> nested_for;
+    nested_for.Run(0, 10, [&, outer](size_t inner, size_t) {
+      std::lock_guard lock(mutex);
+      counter[std::make_pair(outer, inner)]++;
+    });
+  });
+  BOOST_CHECK_EQUAL(counter.size(), 100);
+  for (const std::pair<const std::pair<size_t, size_t>, size_t>& count :
+       counter) {
+    BOOST_CHECK_LT(count.first.first, 10);
+    BOOST_CHECK_LT(count.first.second, 10);
+    BOOST_CHECK_EQUAL(count.second, 1);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(nested_exception) {
+  const size_t kNThreads = 8;
+  ThreadPool::GetInstance().SetNThreads(kNThreads);
+  auto function = []() {
+    RecursiveFor recursive_for;
+    recursive_for.Run(0, 10, [&](size_t) {
+      DynamicFor<size_t> nested_for;
+      nested_for.Run(0, 10, [&](size_t) { throw std::exception(); });
+    });
+  };
+  BOOST_CHECK_THROW(function(), std::exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

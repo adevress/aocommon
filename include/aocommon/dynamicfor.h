@@ -1,6 +1,7 @@
 #ifndef AOCOMMON_DYNAMIC_FOR_H_
 #define AOCOMMON_DYNAMIC_FOR_H_
 
+#include "recursivefor.h"
 #include "threadpool.h"
 
 #include <cstring>
@@ -47,17 +48,24 @@ class DynamicFor {
    */
   void Run(IterType start, IterType end,
            std::function<void(IterType, size_t)> function) {
-    const size_t n_threads = ThreadPool::GetInstance().NThreads();
-    if (end == start + 1 || n_threads == 1) {
-      for (IterType iter = start; iter != end; ++iter) function(iter, 0);
+    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
+        recursive_for) {
+      // There's a recursive for alive, meaning this call is a nested loop.
+      // Dispatch this Run to RecursiveFor:
+      recursive_for->Run(start, end, function);
     } else {
-      current_ = start;
-      end_ = end;
-      loop_function_1_parameter_ = {};
-      loop_function_2_parameters_ = std::move(function);
-      ThreadPool::GetInstance().ExecuteInParallel(
-          [&](size_t thread_index) { Loop(thread_index); });
-      CheckForException();
+      const size_t n_threads = ThreadPool::GetInstance().NThreads();
+      if (end == start + 1 || n_threads == 1) {
+        for (IterType iter = start; iter != end; ++iter) function(iter, 0);
+      } else {
+        current_ = start;
+        end_ = end;
+        loop_function_1_parameter_ = {};
+        loop_function_2_parameters_ = std::move(function);
+        ThreadPool::GetInstance().ExecuteInParallel(
+            [&](size_t thread_index) { Loop(thread_index); });
+        CheckForException();
+      }
     }
   }
 
@@ -74,17 +82,24 @@ class DynamicFor {
    */
   void Run(IterType start, IterType end,
            std::function<void(IterType)> function) {
-    const size_t n_threads = ThreadPool::GetInstance().NThreads();
-    if (end == start + 1 || n_threads == 1) {
-      for (IterType iter = start; iter != end; ++iter) function(iter);
+    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
+        recursive_for) {
+      // There's a recursive for alive, meaning this call is a nested loop.
+      // Dispatch this Run to RecursiveFor:
+      recursive_for->Run(start, end, function);
     } else {
-      current_ = start;
-      end_ = end;
-      loop_function_1_parameter_ = std::move(function);
-      loop_function_2_parameters_ = {};
-      ThreadPool::GetInstance().ExecuteInParallel(
-          [&](size_t thread_index) { Loop(thread_index); });
-      CheckForException();
+      const size_t n_threads = ThreadPool::GetInstance().NThreads();
+      if (end == start + 1 || n_threads == 1) {
+        for (IterType iter = start; iter != end; ++iter) function(iter);
+      } else {
+        current_ = start;
+        end_ = end;
+        loop_function_1_parameter_ = std::move(function);
+        loop_function_2_parameters_ = {};
+        ThreadPool::GetInstance().ExecuteInParallel(
+            [&](size_t thread_index) { Loop(thread_index); });
+        CheckForException();
+      }
     }
   }
 
