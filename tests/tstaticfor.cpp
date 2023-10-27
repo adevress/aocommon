@@ -2,6 +2,7 @@
 #include <aocommon/staticfor.h>
 
 #include <atomic>
+#include <set>
 #include <mutex>
 
 #include <unistd.h>  // for sleep
@@ -132,6 +133,58 @@ BOOST_AUTO_TEST_CASE(inside_recursive_for) {
     BOOST_CHECK_LT(count.first.second, 10);  // inner
     BOOST_CHECK_EQUAL(count.second, 1);      // count
   }
+}
+
+BOOST_AUTO_TEST_CASE(constrained_run_without_id) {
+  ThreadPool::GetInstance().SetNThreads(4);
+  StaticFor<size_t> loop;
+  std::mutex mutex;
+  std::vector<size_t> counts(10, 0);
+  std::set<std::thread::id> thread_ids;
+  const size_t kMaxThreads = 3;
+  loop.ConstrainedRun(0, 10, kMaxThreads, [&](size_t a, size_t b) {
+    for (size_t iter = a; iter != b; ++iter) {
+      std::scoped_lock<std::mutex> lock(mutex);
+      counts[iter]++;
+    }
+    std::scoped_lock<std::mutex> lock(mutex);
+    thread_ids.emplace(std::this_thread::get_id());
+  });
+
+  std::vector<size_t> ref(10, 1);
+  BOOST_CHECK_EQUAL(thread_ids.size(), kMaxThreads);
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
+                                ref.end());
+}
+
+BOOST_AUTO_TEST_CASE(constrained_run_with_id) {
+  ThreadPool::GetInstance().SetNThreads(4);
+  StaticFor<size_t> loop;
+  std::mutex mutex;
+  std::vector<size_t> counts(10, 0);
+  std::set<std::thread::id> thread_ids;
+  std::set<size_t> thread_indices;
+  const size_t kMaxThreads = 3;
+  loop.ConstrainedRun(0, 10, kMaxThreads,
+                      [&](size_t a, size_t b, size_t thread_index) {
+                        for (size_t iter = a; iter != b; ++iter) {
+                          std::scoped_lock<std::mutex> lock(mutex);
+                          counts[iter]++;
+                        }
+                        std::scoped_lock<std::mutex> lock(mutex);
+                        thread_ids.emplace(std::this_thread::get_id());
+                        thread_indices.emplace(thread_index);
+                      });
+
+  BOOST_CHECK_EQUAL(thread_ids.size(), kMaxThreads);
+  BOOST_CHECK_EQUAL(thread_indices.size(), kMaxThreads);
+  const std::set<size_t> expected_indices{0, 1, 2};
+  BOOST_CHECK_EQUAL_COLLECTIONS(thread_indices.begin(), thread_indices.end(),
+                                expected_indices.begin(),
+                                expected_indices.end());
+  std::vector<size_t> expected_counts(10, 1);
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(),
+                                expected_counts.begin(), expected_counts.end());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

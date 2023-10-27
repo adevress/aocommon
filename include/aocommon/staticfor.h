@@ -1,9 +1,9 @@
 #ifndef AOCOMMON_STATIC_FOR_H_
 #define AOCOMMON_STATIC_FOR_H_
 
-#include "recursivefor.h"
 #include "threadpool.h"
 
+#include <atomic>
 #include <cassert>
 #include <condition_variable>
 #include <cstring>
@@ -87,29 +87,44 @@ class StaticFor {
     loop_function_with_id_ = nullptr;
   }
 
+  /**
+   * Like @ref Run(), but with limited number of threads. This
+   * may be useful when each thread takes memory and the total
+   * memory needs to be constrained. In combination with
+   * a nested for (using the @ref RecursiveFor class), it may
+   * be possible to reduce the memory without affecting performance.
+   */
+  void ConstrainedRun(Iter start, Iter end, size_t max_threads,
+                      std::function<void(Iter, Iter)> function) {
+    loop_function_without_id_ = std::move(function);
+    run(start, end, max_threads);
+    loop_function_without_id_ = nullptr;
+  }
+
+  /**
+   * Same as the other ConstrainedRun() overload, but for
+   * an iterating function that includes a thread index. Unlike
+   * the corresponding Run() call, this function makes sure that the
+   * @c thread_index passed to the iteration function is always
+   * lower than @p max_threads. This comes at a slight overhead of
+   * one extra std::function indirection.
+   */
+  void ConstrainedRun(Iter start, Iter end, size_t max_threads,
+                      std::function<void(Iter, Iter, size_t)> function) {
+    std::atomic<size_t> thread_counter = 0;
+    loop_function_without_id_ = [&](Iter start, Iter end) {
+      const size_t thread_index = thread_counter.fetch_add(1);
+      function(start, end, thread_index);
+    };
+    run(start, end, max_threads);
+    loop_function_without_id_ = nullptr;
+  }
+
  private:
   StaticFor(const StaticFor&) = delete;
 
-  void run(Iter start, Iter end) {
-    assert(start <= end);
-    const size_t n_threads = ThreadPool::GetInstance().NThreads();
-    if (end == start + 1 || n_threads <= 1) {
-      callFunction(start, end, 0);
-    } else {
-      iter_start_ = start;
-      iter_end_ = end;
-      current_chunk_ = 0;
-      n_chunks_ = std::min(n_threads, end - start);
-      if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
-          recursive_for) {
-        recursive_for->Run(0, n_threads,
-                           [&](size_t thread_index) { loop(thread_index); });
-      } else {
-        ThreadPool::GetInstance().ExecuteInParallel(
-            [&](size_t thread_index) { loop(thread_index); });
-      }
-    }
-  }
+  void run(Iter start, Iter end,
+           size_t max_chunks = std::numeric_limits<size_t>::max());
 
   void callFunction(Iter start, Iter end, size_t threadId) const {
     if (loop_function_without_id_)
@@ -136,6 +151,34 @@ class StaticFor {
   std::function<void(Iter, Iter)> loop_function_without_id_;
   std::function<void(Iter, Iter, size_t)> loop_function_with_id_;
 };
+
+}  // namespace aocommon
+
+#include "recursivefor.h"
+
+namespace aocommon {
+
+template <typename Iter>
+inline void StaticFor<Iter>::run(Iter start, Iter end, size_t max_chunks) {
+  assert(start <= end);
+  const size_t n_threads = ThreadPool::GetInstance().NThreads();
+  if (end == start + 1 || n_threads <= 1) {
+    callFunction(start, end, 0);
+  } else {
+    iter_start_ = start;
+    iter_end_ = end;
+    current_chunk_ = 0;
+    n_chunks_ = std::min({n_threads, end - start, max_chunks});
+    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
+        recursive_for) {
+      recursive_for->Run(0, n_threads,
+                         [&](size_t thread_index) { loop(thread_index); });
+    } else {
+      ThreadPool::GetInstance().ExecuteInParallel(
+          [&](size_t thread_index) { loop(thread_index); });
+    }
+  }
+}
 
 }  // namespace aocommon
 

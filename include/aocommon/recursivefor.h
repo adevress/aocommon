@@ -101,6 +101,20 @@ class RecursiveFor {
     }
   }
 
+  /**
+   * Performs a constrained statically scheduled loop for a function without
+   * thread id. It calls @ref StaticFor::ConstrainedRun();
+   */
+  void ConstrainedRun(size_t start, size_t end, size_t max_threads,
+                      std::function<void(size_t, size_t)> function);
+
+  /**
+   * Performs a constrained statically scheduled loop for a function with
+   * thread id. It calls @ref StaticFor::ConstrainedRun();
+   */
+  void ConstrainedRun(size_t start, size_t end, size_t max_threads,
+                      std::function<void(size_t, size_t, size_t)> function);
+
  private:
   struct Task {
     Task(const std::function<void(size_t, size_t)>& with, size_t start,
@@ -221,6 +235,26 @@ class RecursiveFor {
   std::condition_variable finished_task_condition_;
   inline static RecursiveFor* instance_ = nullptr;
 };
+
+}  // namespace aocommon
+
+#include "staticfor.h"
+
+namespace aocommon {
+
+inline void RecursiveFor::ConstrainedRun(
+    size_t start, size_t end, size_t max_threads,
+    std::function<void(size_t, size_t)> function) {
+  StaticFor<size_t> loop;
+  loop.ConstrainedRun(start, end, max_threads, std::move(function));
+}
+
+inline void RecursiveFor::ConstrainedRun(
+    size_t start, size_t end, size_t max_threads,
+    std::function<void(size_t, size_t, size_t)> function) {
+  StaticFor<size_t> loop;
+  loop.ConstrainedRun(start, end, max_threads, std::move(function));
+}
 
 }  // namespace aocommon
 
