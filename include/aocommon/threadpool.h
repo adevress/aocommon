@@ -61,6 +61,7 @@ class ThreadPool {
    * @param execute_function Function with the thread_id as a parameter.
    */
   void ExecuteInParallel(std::function<void(size_t)> execute_function) {
+    assert(execute_function_ == nullptr);
     if (threads_.empty()) {
       execute_function(0);
     } else {
@@ -73,6 +74,7 @@ class ThreadPool {
 
       lock.lock();
       BarrierWait(lock);
+      execute_function_ = nullptr;
     }
   }
 
@@ -85,6 +87,7 @@ class ThreadPool {
    * be followed by a call to @ref FinishParallelExecution().
    */
   void StartParallelExecution(std::function<void(size_t)> execute_function) {
+    assert(execute_function_ == nullptr);
     if (!threads_.empty()) {
       std::lock_guard lock(mutex_);
       execute_function_ = execute_function;
@@ -102,6 +105,7 @@ class ThreadPool {
   void FinishParallelExecution() {
     std::unique_lock lock(mutex_);
     BarrierWait(lock);
+    execute_function_ = nullptr;
   }
 
  private:
