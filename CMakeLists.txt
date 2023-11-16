@@ -48,6 +48,7 @@ add_executable(
   tests/tangle.cpp
   tests/tbanddata.cpp
   tests/tbarrier.cpp
+  tests/tcounting_semaphore.cpp
   tests/tdynamicfor.cpp
   tests/tfits.cpp
   tests/tfluxdensity.cpp

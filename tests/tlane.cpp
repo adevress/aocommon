@@ -1,4 +1,3 @@
-#include <aocommon/binary_semaphore.h>
 #include <aocommon/lane.h>
 
 #include <cassert>
