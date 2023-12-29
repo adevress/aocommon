@@ -144,7 +144,6 @@ class StaticFor {
     }
   }
 
-  size_t current_chunk_;
   size_t n_chunks_;
   Iter iter_start_;
   Iter iter_end_;
@@ -167,7 +166,6 @@ inline void StaticFor<Iter>::run(Iter start, Iter end, size_t max_chunks) {
   } else {
     iter_start_ = start;
     iter_end_ = end;
-    current_chunk_ = 0;
     n_chunks_ = std::min({n_threads, end - start, max_chunks});
     if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
         recursive_for) {
