@@ -6,8 +6,24 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(CMAKE_CXX_FLAGS
-    "${CMAKE_CXX_FLAGS} -Wall -Werror=zero-as-null-pointer-constant -ggdb")
+add_compile_options(
+  -Wall
+  -Wnon-virtual-dtor
+  -Wzero-as-null-pointer-constant
+  -Wduplicated-branches
+  -Wundef
+  -Wvla
+  -Wpointer-arith
+  -Wextra
+  -Wno-unused-parameter
+  -ggdb)
+
+option(PORTABLE "Generate portable code" OFF)
+if(PORTABLE)
+  add_compile_definitions(PORTABLE_BUILD)
+else()
+  add_compile_options(-march=native)
+endif()
 
 # add target to generate API documentation with Doxygen
 find_package(Threads REQUIRED)
