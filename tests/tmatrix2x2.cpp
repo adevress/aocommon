@@ -398,7 +398,9 @@ BOOST_AUTO_TEST_CASE(evdecomposition) {
   MC2x2 r = jones;
   r *= r.HermTranspose();
   std::complex<double> e1, e2, vec1[2], vec2[2];
-  Matrix2x2::EigenValuesAndVectors(r.Data(), e1, e2, vec1, vec2);
+  std::complex<double> r_data[4];
+  r.AssignTo(r_data);
+  Matrix2x2::EigenValuesAndVectors(r_data, e1, e2, vec1, vec2);
   double v1norm = std::norm(vec1[0]) + std::norm(vec1[1]);
   vec1[0] /= sqrt(v1norm);
   vec1[1] /= sqrt(v1norm);
@@ -450,22 +452,28 @@ BOOST_AUTO_TEST_CASE(conjugate, *boost::unit_test::tolerance(1e8)) {
   BOOST_TEST(m_conj[3] == std::conj(d));
 }
 
-BOOST_AUTO_TEST_CASE(double_dot) {
-  const std::complex<double> a(1, 2);
-  const std::complex<double> b(3, 4);
-  const std::complex<double> c(5, 6);
-  const std::complex<double> d(7, 8);
-  const MC2x2 m(a, b, c, d);
+template <typename Num, typename Matrix>
+void TestDoubleDot() {
+  const std::complex<Num> a(1, 2);
+  const std::complex<Num> b(3, 4);
+  const std::complex<Num> c(5, 6);
+  const std::complex<Num> d(7, 8);
+  const Matrix m(a, b, c, d);
 
   // Double contraction with conjugate of itself should equal the matrix norm
-  const std::complex<double> result0 = m.DoubleDot(m.Conjugate());
-  BOOST_CHECK_CLOSE(result0.real(), aocommon::Norm(m), 1e-8);
+  const std::complex<Num> result0 = m.DoubleDot(m.Conjugate());
+  BOOST_CHECK_CLOSE(result0.real(), Norm(m), 1e-8);
   BOOST_CHECK_CLOSE(result0.imag(), 0.0, 1e-8);
 
-  const std::complex<double> result1 = m.DoubleDot(m);
-  const std::complex<double> result_ref = a * a + b * b + c * c + d * d;
+  const std::complex<Num> result1 = m.DoubleDot(m);
+  const std::complex<Num> result_ref = a * a + b * b + c * c + d * d;
   BOOST_CHECK_CLOSE(result1.real(), result_ref.real(), 1e-8);
   BOOST_CHECK_CLOSE(result1.imag(), result_ref.imag(), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(double_dot) {
+  TestDoubleDot<float, MC2x2F>();
+  TestDoubleDot<double, MC2x2>();
 }
 
 BOOST_AUTO_TEST_CASE(trace) {

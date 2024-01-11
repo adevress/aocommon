@@ -1,5 +1,6 @@
 #include <boost/test/unit_test.hpp>
 
+#include <aocommon/matrix2x2.h>
 #include <aocommon/matrix2x2diag.h>
 
 #include <iostream>

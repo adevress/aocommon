@@ -6,7 +6,9 @@
 #include <sstream>
 #include <stdexcept>
 
-#include <aocommon/matrix2x2.h>
+#include "matrix2x2.h"
+
+#include "scalar/vector4.h"
 
 namespace aocommon {
 
