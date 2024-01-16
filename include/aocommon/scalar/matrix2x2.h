@@ -518,51 +518,39 @@ class MC2x2Base {
     std::copy_n(list.begin(), 4, &_values[0]);
   }
 
-  /**
-   * Copy assignment operator
-   */
   MC2x2Base<ValType>& operator=(const MC2x2Base<ValType>& source) {
     Matrix2x2::Assign(_values, source._values);
     return *this;
   }
 
-  /**
-   * Addition operator
-   */
   MC2x2Base<ValType> operator+(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> result(*this);
     Matrix2x2::Add(result._values, rhs._values);
     return result;
   }
 
-  /**
-   * Addition assignment operator
-   */
   MC2x2Base<ValType>& operator+=(const MC2x2Base<ValType>& rhs) {
     Matrix2x2::Add(_values, rhs._values);
     return *this;
   }
 
-  /**
-   * Subtraction assignment operator
-   */
   MC2x2Base<ValType>& operator-=(const MC2x2Base<ValType>& rhs) {
     Matrix2x2::Subtract(_values, rhs._values);
     return *this;
   }
 
-  /**
-   * Matrix multiplication assignment operator
-   */
+  MC2x2Base<ValType> operator-(const MC2x2Base<ValType>& rhs) const {
+    MC2x2Base<ValType> result = *this;
+    Matrix2x2::Subtract(result._values, rhs._values);
+    return result;
+  }
+
   MC2x2Base<ValType>& operator*=(const MC2x2Base<ValType>& rhs) {
     MC2x2Base<ValType> lhs(*this);
     Matrix2x2::ATimesB(_values, lhs._values, rhs._values);
     return *this;
   }
 
-  /**
-   * Matrix multiplication operator
-   */
   MC2x2Base<ValType> operator*(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
     Matrix2x2::ATimesB(dest._values, _values, rhs._values);

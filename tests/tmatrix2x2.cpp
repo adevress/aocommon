@@ -9,47 +9,48 @@ using aocommon::Matrix2x2;
 using aocommon::MC2x2;
 using aocommon::MC2x2F;
 
+namespace {
+template <typename MType>
+void CheckClose(const MType& a, const MType& b, double tolerance = 1e-6) {
+  // Writing this out makes it easier to debug compared to using a for loop.
+  BOOST_CHECK_CLOSE(b[0].real(), b[0].real(), tolerance);
+  BOOST_CHECK_CLOSE(b[0].imag(), b[0].imag(), tolerance);
+  BOOST_CHECK_CLOSE(b[1].real(), b[1].real(), tolerance);
+  BOOST_CHECK_CLOSE(b[1].imag(), b[1].imag(), tolerance);
+  BOOST_CHECK_CLOSE(b[2].real(), b[2].real(), tolerance);
+  BOOST_CHECK_CLOSE(b[2].imag(), b[2].imag(), tolerance);
+  BOOST_CHECK_CLOSE(b[3].real(), b[3].real(), tolerance);
+  BOOST_CHECK_CLOSE(b[3].imag(), b[3].imag(), tolerance);
+}
+}  // namespace
+
 BOOST_AUTO_TEST_SUITE(matrix2x2)
 
 BOOST_AUTO_TEST_CASE(from_diagonal) {
   const aocommon::MC2x2Diag a({1.0, 2.0}, {3.0, 4.0});
   MC2x2 b(a);
-  BOOST_CHECK_CLOSE(b[0].real(), 1, 1e-6);
-  BOOST_CHECK_CLOSE(b[0].imag(), 2, 1e-6);
-  BOOST_CHECK_CLOSE(b[1].real(), 0, 1e-6);
-  BOOST_CHECK_CLOSE(b[1].imag(), 0, 1e-6);
-  BOOST_CHECK_CLOSE(b[2].real(), 0, 1e-6);
-  BOOST_CHECK_CLOSE(b[2].imag(), 0, 1e-6);
-  BOOST_CHECK_CLOSE(b[3].real(), 3, 1e-6);
-  BOOST_CHECK_CLOSE(b[3].imag(), 4, 1e-6);
+  CheckClose(b, MC2x2{{1.0, 2.0}, {0.0}, {0.0}, {3.0, 4.0}});
+}
+
+BOOST_AUTO_TEST_CASE(subtraction) {
+  const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const MC2x2 b({5.0, 7.0}, {9.0, 11.0}, {13.0, 15.0}, {17.0, 19.0});
+  CheckClose(a - b,
+             MC2x2{{-4.0, -5.0}, {-6.0, -7.0}, {-8.0, -9.0}, {-10.0, -11.0}});
 }
 
 BOOST_AUTO_TEST_CASE(complex_times_real) {
   MC2x2 a({1.0, 2.0}, {0, 0}, {0, 0}, {3.0, 4.0});
   // Flattened real 2x2 array
-  double r[4] = {10, 20, 30, 40};
+  const double r[4] = {10, 20, 30, 40};
 
   // Multiply
   MC2x2 b = a * r;
-  BOOST_CHECK_CLOSE(b[0].real(), 10, 1e-6);
-  BOOST_CHECK_CLOSE(b[0].imag(), 20, 1e-6);
-  BOOST_CHECK_CLOSE(b[1].real(), 20, 1e-6);
-  BOOST_CHECK_CLOSE(b[1].imag(), 40, 1e-6);
-  BOOST_CHECK_CLOSE(b[2].real(), 90, 1e-6);
-  BOOST_CHECK_CLOSE(b[2].imag(), 120, 1e-6);
-  BOOST_CHECK_CLOSE(b[3].real(), 120, 1e-6);
-  BOOST_CHECK_CLOSE(b[3].imag(), 160, 1e-6);
+  CheckClose(b, MC2x2{{10, 20}, {20, 40}, {90, 120}, {120, 160}});
 
   // Multiply-assign
   a *= r;
-  BOOST_CHECK_CLOSE(a[0].real(), 10, 1e-6);
-  BOOST_CHECK_CLOSE(a[0].imag(), 20, 1e-6);
-  BOOST_CHECK_CLOSE(a[1].real(), 20, 1e-6);
-  BOOST_CHECK_CLOSE(a[1].imag(), 40, 1e-6);
-  BOOST_CHECK_CLOSE(a[2].real(), 90, 1e-6);
-  BOOST_CHECK_CLOSE(a[2].imag(), 120, 1e-6);
-  BOOST_CHECK_CLOSE(a[3].real(), 120, 1e-6);
-  BOOST_CHECK_CLOSE(a[3].imag(), 160, 1e-6);
+  CheckClose(a, MC2x2{{10, 20}, {20, 40}, {90, 120}, {120, 160}});
 }
 
 BOOST_AUTO_TEST_CASE(complex_division_with_real) {
@@ -57,14 +58,7 @@ BOOST_AUTO_TEST_CASE(complex_division_with_real) {
 
   // Divide and assign
   a /= 4.0f;
-  BOOST_CHECK_CLOSE(a[0].real(), 1, 1e-6);
-  BOOST_CHECK_CLOSE(a[0].imag(), 0.5, 1e-6);
-  BOOST_CHECK_CLOSE(a[1].real(), 0, 1e-6);
-  BOOST_CHECK_CLOSE(a[1].imag(), 10, 1e-6);
-  BOOST_CHECK_CLOSE(a[2].real(), 3, 1e-6);
-  BOOST_CHECK_CLOSE(a[2].imag(), 4, 1e-6);
-  BOOST_CHECK_CLOSE(a[3].real(), 2, 1e-6);
-  BOOST_CHECK_CLOSE(a[3].imag(), 1, 1e-6);
+  CheckClose(a, MC2x2F{{1, 0.5}, {0, 10}, {3, 4}, {2, 1}});
 }
 
 BOOST_AUTO_TEST_CASE(assign_to) {
@@ -426,14 +420,10 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
   const std::complex<double> d(7, 8);
   const MC2x2 m(a, b, c, d);
   MC2x2 result = m.HermTranspose();
-  BOOST_CHECK_CLOSE(result[0].real(), a.real(), 1e-6);
-  BOOST_CHECK_CLOSE(result[0].imag(), -a.imag(), 1e-6);
-  BOOST_CHECK_CLOSE(result[1].real(), c.real(), 1e-6);
-  BOOST_CHECK_CLOSE(result[1].imag(), -c.imag(), 1e-6);
-  BOOST_CHECK_CLOSE(result[2].real(), b.real(), 1e-6);
-  BOOST_CHECK_CLOSE(result[2].imag(), -b.imag(), 1e-6);
-  BOOST_CHECK_CLOSE(result[3].real(), d.real(), 1e-6);
-  BOOST_CHECK_CLOSE(result[3].imag(), -d.imag(), 1e-6);
+  CheckClose(result, MC2x2{{a.real(), -a.imag()},
+                           {c.real(), -c.imag()},
+                           {b.real(), -b.imag()},
+                           {d.real(), -d.imag()}});
   result -= HermTranspose(m);
   for (size_t i = 0; i != 4; ++i) BOOST_CHECK_LT(std::norm(result[i]), 1e-6);
 }
