@@ -76,6 +76,7 @@ add_executable(
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
   tests/tmultibanddata.cpp
+  tests/toptionalnumber.cpp
   tests/tpolarization.cpp
   tests/tpyuniqueptr.cpp
   tests/tqueue.cpp
