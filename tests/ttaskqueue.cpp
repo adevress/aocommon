@@ -1,5 +1,6 @@
 #include <aocommon/taskqueue.h>
 
+#include <atomic>
 #include <thread>
 #include <vector>
 
@@ -50,8 +51,9 @@ BOOST_DATA_TEST_CASE(multiple_threads_pop,
   for (size_t i = 0; i < kValues.size(); ++i) {
     pop_threads.emplace_back([&] {
       int popped;
-      BOOST_TEST(queue.Pop(popped));
+      const bool result = queue.Pop(popped);
       std::lock_guard<std::mutex> lock(mutex);
+      BOOST_TEST_REQUIRE(result);
       popped_in_thread = popped;
       notify.notify_one();
     });
@@ -77,10 +79,12 @@ BOOST_AUTO_TEST_CASE(multiple_threads_done) {
   constexpr int kDummyValue = 142;
   TaskQueue<int> queue;
 
+  std::mutex mutex;
   std::vector<std::thread> threads;
   for (size_t i = 0; i < kNThreads; ++i) {
     threads.emplace_back([&] {
       int dummy = kDummyValue;
+      std::lock_guard<std::mutex> lock(mutex);
       BOOST_TEST(!queue.Pop(dummy));
       BOOST_TEST(dummy == kDummyValue);
     });
@@ -90,6 +94,44 @@ BOOST_AUTO_TEST_CASE(multiple_threads_done) {
 
   // Joining the threads also tests that all threads are done.
   for (std::thread& thread : threads) thread.join();
+}
+
+BOOST_AUTO_TEST_CASE(wait_for_idle) {
+  // Test that WaitForIdle really waits until kNThreads call Pop().
+  const size_t kNThreads = 42;
+
+  TaskQueue<int> queue;
+
+  std::atomic<bool> waiting = false;
+  std::atomic<bool> done_waiting = false;
+  std::thread wait_thread([&] {
+    waiting = true;
+    queue.WaitForIdle(kNThreads);
+    done_waiting = true;
+  });
+  // Wait until wait_thread starts waiting.
+  while (!waiting) std::this_thread::yield();
+
+  std::vector<std::thread> pop_threads;
+  for (size_t i = 0; i < kNThreads; ++i) {
+    BOOST_TEST(waiting);
+    BOOST_TEST(!done_waiting);
+    std::atomic<bool> popping = false;
+    pop_threads.emplace_back([&] {
+      popping = true;
+      int dummy;
+      queue.Pop(dummy);
+    });
+    // Wait until the thread starts popping.
+    while (!popping) std::this_thread::yield();
+  }
+
+  // Wait until wait_thread stops waiting.
+  while (!done_waiting) std::this_thread::yield();
+
+  wait_thread.join();
+  queue.Finish();
+  for (std::thread& pop_thread : pop_threads) pop_thread.join();
 }
 
 BOOST_AUTO_TEST_SUITE_END()

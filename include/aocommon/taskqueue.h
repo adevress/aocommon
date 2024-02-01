@@ -67,7 +67,7 @@ class TaskQueue {
    */
   void WaitForIdle(size_t n_threads) {
     std::unique_lock<std::mutex> lock(mutex_);
-    while (!tasks_.empty() && wait_count_ < n_threads) {
+    while (!tasks_.empty() || wait_count_ < n_threads) {
       wait_notifier_.wait(lock);
     }
   }
