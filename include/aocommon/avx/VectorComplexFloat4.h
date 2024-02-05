@@ -93,7 +93,7 @@ class VectorComplexFloat4 {
     return lhs -= rhs;
   }
 
-  /// Multiplies the elements of 2 vectors on parallel.
+  /// Multiplies the elements of 2 vectors in parallel.
   ///
   /// r[0] = lhs[0] * rhs[0]
   /// r[1] = lhs[1] * rhs[1]
@@ -130,8 +130,8 @@ class VectorComplexFloat4 {
     // It's also possible to do an fmul add sub
     // Which does (Lv1 fmul Lv2) add/sub Rv3
 
-    // The algorithm "uses" 512 bit vectors. Since the AVX-512 instruction set
-    // isn't widely available the code uses 2 256 bit vectors.
+    // The algorithm could use 512 bit vectors. Since the AVX-512 instruction
+    // set isn't widely available the code uses 2 256 bit vectors.
 
     // lhs    | L0 Re | L0 Im | L1 Re | L1 Im | L2 Re | L2 Im | L3 Re | L3 Im |
     // rhs    | R0 Re | R0 Im | R1 Re | R1 Im | R2 Re | R2 Im | R3 Re | R3 Im |

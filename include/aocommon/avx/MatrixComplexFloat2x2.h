@@ -325,6 +325,12 @@ class MatrixComplexFloat2x2 {
     return HermTranspose() * rhs;
   }
 
+  /// Element-wise product
+  AVX_TARGET friend MatrixComplexFloat2x2 ElementProduct(
+      MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) {
+    return MatrixComplexFloat2x2(lhs.data_ * rhs.data_);
+  }
+
  private:
   VectorComplexFloat4 data_;
 };

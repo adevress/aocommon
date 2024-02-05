@@ -490,4 +490,33 @@ BOOST_AUTO_TEST_CASE(norm) {
   BOOST_CHECK_CLOSE(Norm(m * std::complex<double>(0.0, 0.0)), 0.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(element_wise_product_double) {
+  const MC2x2 a({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
+  const MC2x2 b({10.0, 20.0}, {30.0, 40.0}, {50.0, 60.0}, {70.0, 80.0});
+  const MC2x2 result = ElementProduct(a, b);
+  BOOST_CHECK_CLOSE(result[0].real(), -20.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[0].imag(), 10.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[1].real(), -60.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[1].imag(), 170.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[2].real(), -100.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[2].imag(), 490.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[3].real(), -140.0, 1e-9);
+  BOOST_CHECK_CLOSE(result[3].imag(), 970.0, 1e-9);
+}
+
+BOOST_AUTO_TEST_CASE(element_wise_product_float) {
+  const MC2x2F a({0.0f, 1.0f}, {2.0f, 3.0f}, {4.0f, 5.0f}, {6.0f, 7.0f});
+  const MC2x2F b({10.0f, 20.0f}, {30.0f, 40.0f}, {50.0f, 60.0f},
+                 {70.0f, 80.0f});
+  const MC2x2F result = ElementProduct(a, b);
+  BOOST_CHECK_CLOSE(result[0].real(), -20.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[0].imag(), 10.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[1].real(), -60.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[1].imag(), 170.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[2].real(), -100.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[2].imag(), 490.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[3].real(), -140.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result[3].imag(), 970.0f, 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

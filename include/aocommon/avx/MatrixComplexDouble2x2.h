@@ -406,6 +406,13 @@ class MatrixComplexDouble2x2 {
     return HermTranspose() * rhs;
   }
 
+  /// Element-wise product
+  AVX_TARGET friend MatrixComplexDouble2x2 ElementProduct(
+      MatrixComplexDouble2x2 lhs, MatrixComplexDouble2x2 rhs) {
+    return MatrixComplexDouble2x2(
+        std::array{lhs.data_[0] * rhs.data_[0], lhs.data_[1] * rhs.data_[1]});
+  }
+
  private:
   std::array<VectorComplexDouble2, 2> data_;
 

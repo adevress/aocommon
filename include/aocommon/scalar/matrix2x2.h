@@ -911,6 +911,16 @@ ValType Norm(const MC2x2Base<ValType>& matrix) {
          std::norm(matrix[3]);
 }
 
+/**
+ * Element-wise product of two 2x2 matrices.
+ */
+template <typename ValType>
+MC2x2Base<ValType> ElementProduct(const MC2x2Base<ValType>& lhs,
+                                  const MC2x2Base<ValType>& rhs) {
+  return MC2x2Base<ValType>(lhs[0] * rhs[0], lhs[1] * rhs[1], lhs[2] * rhs[2],
+                            lhs[3] * rhs[3]);
+}
+
 }  // namespace aocommon::scalar
 
 #include "../matrix2x2diag.h"
