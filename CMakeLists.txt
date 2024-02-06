@@ -90,7 +90,8 @@ add_executable(
   tests/tthrowruntimeerror.cpp
   tests/ttransform_if.cpp
   tests/tutensor.cpp
-  tests/tuvector.cpp)
+  tests/tuvector.cpp
+  tests/avx/tMatrixComplexFloat2x2.cpp)
 target_link_libraries(
   runtests
   ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY}
