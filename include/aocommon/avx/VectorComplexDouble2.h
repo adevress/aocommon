@@ -26,9 +26,10 @@ class VectorComplexDouble2 {
  public:
   AVX_TARGET VectorComplexDouble2() noexcept = default;
 
-  AVX_TARGET VectorComplexDouble2(const VectorComplexDouble2&) = default;
-  AVX_TARGET VectorComplexDouble2& operator=(const VectorComplexDouble2&) =
+  AVX_TARGET VectorComplexDouble2(const VectorComplexDouble2&) noexcept =
       default;
+  AVX_TARGET VectorComplexDouble2& operator=(
+      const VectorComplexDouble2&) noexcept = default;
 
   AVX_TARGET /* implicit */ VectorComplexDouble2(VectorDouble4 data) noexcept
       : data_{data} {}
