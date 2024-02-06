@@ -16,6 +16,8 @@ namespace aocommon::avx {
 
 /**
  * Implements a Diagonal 2x2 Matrix with complex float values.
+ * The matrix is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is based on @ref aocommon::MC2x2FDiag but uses AVX-128
  * instructions.
@@ -54,7 +56,9 @@ class DiagonalMatrixComplexFloat2x2 {
     return Conjugate();
   }
 
-  AVX_TARGET static DiagonalMatrixComplexFloat2x2 Zero() noexcept { return {}; }
+  AVX_TARGET static DiagonalMatrixComplexFloat2x2 Zero() noexcept {
+    return DiagonalMatrixComplexFloat2x2{VectorComplexFloat2::Zero()};
+  }
 
   AVX_TARGET DiagonalMatrixComplexFloat2x2
   operator+=(DiagonalMatrixComplexFloat2x2 value) noexcept {

@@ -16,6 +16,8 @@ namespace aocommon::avx {
 
 /**
  * Implements a Diagonal 2x2 Matrix with complex double values.
+ * The matrix is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is based on @ref aocommon::MC2x2Diag but uses AVX-256
  * instructions.
@@ -44,7 +46,7 @@ class DiagonalMatrixComplexDouble2x2 {
 
   /**
    * Construct from initializer list, values are internally converted
-   * to complex type. Assumes that list has size four.
+   * to complex type. Assumes that list has size two.
    */
   template <typename ValType>
   AVX_TARGET DiagonalMatrixComplexDouble2x2(std::initializer_list<ValType> data)
@@ -115,7 +117,7 @@ class DiagonalMatrixComplexDouble2x2 {
   }
 
   AVX_TARGET static DiagonalMatrixComplexDouble2x2 Zero() noexcept {
-    return DiagonalMatrixComplexDouble2x2(0.0, 0.0);
+    return DiagonalMatrixComplexDouble2x2(VectorComplexDouble2::Zero());
   }
 
   AVX_TARGET static DiagonalMatrixComplexDouble2x2 Unity() {

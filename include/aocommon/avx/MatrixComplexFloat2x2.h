@@ -20,6 +20,8 @@ class MatrixComplexDouble2x2;
 
 /**
  * Implements a 2x2 Matrix with complex float values.
+ * The matrix is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is based on @ref aocommon::MC2x2F but uses AVX-256 instructions.
  */
@@ -72,11 +74,11 @@ class MatrixComplexFloat2x2 {
   /// @returns the Frobenius norm of the matrix.
   AVX_TARGET float Norm() const noexcept {
     // This uses the same basic idea as MatrixComplexDouble2x2::Norm except
-    // that the underlaying data is stored in one __m256d value.
+    // that the underlying data is stored in one __m256d value.
 
     // Note this function seems slower than expected.
     // MatrixComplexDouble2x2::Norm is faster than this function. It is
-    // still faster than the scalare version. It would be nice to improve
+    // still faster than the scalar version. It would be nice to improve
     // this in the future.
     //
     //
@@ -127,6 +129,10 @@ class MatrixComplexFloat2x2 {
 
   AVX_TARGET void AssignTo(std::complex<double>* destination) const noexcept {
     data_.AssignTo(destination);
+  }
+
+  AVX_TARGET static MatrixComplexFloat2x2 Zero() noexcept {
+    return MatrixComplexFloat2x2{VectorComplexFloat4::Zero()};
   }
 
   AVX_TARGET static MatrixComplexFloat2x2 Unity() noexcept {

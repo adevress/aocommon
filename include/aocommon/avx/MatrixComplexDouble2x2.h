@@ -23,6 +23,8 @@ namespace aocommon::avx {
 
 /**
  * Implements a 2x2 Matrix with complex double values.
+ * The matrix is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is based on @ref aocommon::MC2x2 but uses AVX-256 instructions.
  */
@@ -123,8 +125,8 @@ class MatrixComplexDouble2x2 {
     // also known as the 'field norm' or 'absolute square'. Norm is defined as
     // a.re * a.re + a.im * a.im
     //
-    // Note if we want to do this accoring to the rules above some shuffing
-    // needs to be done. Instead we can consider the underlaying data an array
+    // Note if we want to do this according to the rules above some shuffling
+    // needs to be done. Instead we can consider the underlying data an array
     // of 8 doubles. Then Norm becomes
     //
     // -- 7
@@ -158,7 +160,7 @@ class MatrixComplexDouble2x2 {
     //
     // however this is slow, it's more efficient to permutate the data and use
     // vector adding. The instruction set has a hadd operation, but this is
-    // slow too. Instead use register permutations and additons. The entries
+    // slow too. Instead use register permutations and additions. The entries
     // marked with - in the table mean we don't care about the contents. The
     // result will be stored in hi[0]:
     //
@@ -197,7 +199,10 @@ class MatrixComplexDouble2x2 {
     data_[1].AssignTo(destination);
   }
 
-  AVX_TARGET static MatrixComplexDouble2x2 Zero() noexcept { return {}; }
+  AVX_TARGET static MatrixComplexDouble2x2 Zero() noexcept {
+    return MatrixComplexDouble2x2{
+        std::array{VectorComplexDouble2::Zero(), VectorComplexDouble2::Zero()}};
+  }
 
   AVX_TARGET static MatrixComplexDouble2x2 Unity() noexcept {
     return MatrixComplexDouble2x2{

@@ -14,13 +14,15 @@ namespace aocommon::avx {
 
 /**
  * Implements a Vector with 8 float values.
+ * The vector is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is an implementation detail of
  * @ref aocommon::Avx256::VectorComplexFloat4, but can be used by itself.
  */
 class VectorFloat8 {
  public:
-  AVX_TARGET explicit VectorFloat8() noexcept : data_{_mm256_setzero_ps()} {}
+  AVX_TARGET explicit VectorFloat8() noexcept = default;
 
   AVX_TARGET /* implicit */ VectorFloat8(__m256 data) noexcept : data_{data} {}
 
@@ -59,6 +61,10 @@ class VectorFloat8 {
                      _mm256_cvtps_pd(_mm256_castps256_ps128(data_)));
     _mm256_storeu_pd(destination + 4,
                      _mm256_cvtps_pd(_mm256_extractf128_ps(data_, 1)));
+  }
+
+  AVX_TARGET static VectorFloat8 Zero() noexcept {
+    return VectorFloat8{_mm256_setzero_ps()};
   }
 
   AVX_TARGET VectorFloat8& operator+=(VectorFloat8 value) noexcept {

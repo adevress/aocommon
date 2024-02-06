@@ -14,13 +14,15 @@ namespace aocommon::avx {
 
 /**
  * Implements a Vector with 4 double values.
+ * The vector is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is an implementation detail of
  * @ref aocommon::Avx256::VectorComplexDouble2, but can be used by itself.
  */
 class VectorDouble4 {
  public:
-  AVX_TARGET explicit VectorDouble4() noexcept : data_{_mm256_setzero_pd()} {}
+  AVX_TARGET explicit VectorDouble4() noexcept = default;
 
   AVX_TARGET /* implicit */ VectorDouble4(__m256d data) noexcept
       : data_{data} {}
@@ -51,6 +53,10 @@ class VectorDouble4 {
   /** Assign data stored by 4 element vector to destination buffer. */
   AVX_TARGET void AssignTo(double* destination) const noexcept {
     _mm256_storeu_pd(destination, data_);
+  }
+
+  AVX_TARGET static VectorDouble4 Zero() noexcept {
+    return VectorDouble4{_mm256_setzero_pd()};
   }
 
   AVX_TARGET VectorDouble4& operator+=(VectorDouble4 value) noexcept {

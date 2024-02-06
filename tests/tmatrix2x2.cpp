@@ -364,6 +364,18 @@ BOOST_AUTO_TEST_CASE(eigen_value_order2_complex) {
   BOOST_CHECK_LT(std::abs(lhs2 - rhs2), 1e-5);
 }
 
+BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
+  const MC2x2 m = MC2x2::Zero();
+  BOOST_CHECK_EQUAL(m[0].real(), 0.0);
+  BOOST_CHECK_EQUAL(m[0].imag(), 0.0);
+  BOOST_CHECK_EQUAL(m[1].real(), 0.0);
+  BOOST_CHECK_EQUAL(m[1].imag(), 0.0);
+  BOOST_CHECK_EQUAL(m[2].real(), 0.0);
+  BOOST_CHECK_EQUAL(m[2].imag(), 0.0);
+  BOOST_CHECK_EQUAL(m[3].real(), 0.0);
+  BOOST_CHECK_EQUAL(m[3].imag(), 0.0);
+}
+
 BOOST_AUTO_TEST_CASE(construct_initializer_list) {
   MC2x2 a = {1.0, 2.0, 3.0, 4.0};
   BOOST_CHECK_EQUAL(a[0].real(), 1.0);

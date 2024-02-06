@@ -32,9 +32,9 @@ static_assert(std::is_nothrow_move_constructible_v<AvxMC2x2F>);
 static_assert(std::is_nothrow_copy_assignable_v<AvxMC2x2F>);
 static_assert(std::is_nothrow_move_assignable_v<AvxMC2x2F>);
 
-BOOST_AUTO_TEST_CASE(constructor_default) {
+BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
   static_assert(std::is_nothrow_default_constructible_v<AvxMC2x2F>);
-  const AvxMC2x2F result;
+  const AvxMC2x2F result = AvxMC2x2F::Zero();
 
   BOOST_TEST(result[0] == (std::complex<float>{0.0, 0.0}));
   BOOST_TEST(result[1] == (std::complex<float>{0.0, 0.0}));

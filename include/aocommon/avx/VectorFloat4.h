@@ -14,6 +14,8 @@ namespace aocommon::avx {
 
 /**
  * Implements a Vector with 4 float values.
+ * The vector is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is an implementation detail of
  * @ref aocommon::Avx256::VectorComplexFloat2, but can be used by itself.
@@ -23,7 +25,7 @@ namespace aocommon::avx {
  */
 class VectorFloat4 {
  public:
-  AVX_TARGET explicit VectorFloat4() noexcept : data_{_mm_setzero_ps()} {}
+  AVX_TARGET explicit VectorFloat4() noexcept = default;
 
   AVX_TARGET /* implicit */ VectorFloat4(__m128 data) noexcept : data_{data} {}
 
@@ -42,6 +44,10 @@ class VectorFloat4 {
   }
 
   AVX_TARGET __m128 Value() const noexcept { return data_; }
+
+  AVX_TARGET static VectorFloat4 Zero() noexcept {
+    return VectorFloat4{_mm_setzero_ps()};
+  }
 
   AVX_TARGET VectorFloat4& operator+=(VectorFloat4 value) noexcept {
     data_ += value.data_;

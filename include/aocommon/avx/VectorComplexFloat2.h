@@ -15,6 +15,8 @@ namespace aocommon::avx {
 
 /**
  * Implements a Vector with 2 complex float values.
+ * The vector is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is an implementation detail of
  * @ref aocommon::Avx256::MatrixComplexFloat2x2, but can be used by itself.
@@ -49,6 +51,10 @@ class VectorComplexFloat2 {
     // Xor-ing a float with -0.0 will change the sign of the value.
     __m128 mask = _mm_setr_ps(0.0, -0.0, 0.0, -0.0);
     return data_ ^ mask;
+  }
+
+  AVX_TARGET static VectorComplexFloat2 Zero() noexcept {
+    return VectorComplexFloat2{VectorFloat4::Zero()};
   }
 
   AVX_TARGET VectorComplexFloat2& operator+=(
@@ -112,11 +118,11 @@ class VectorComplexFloat2 {
     // with 1 256 bit vector didn't improve much. The main issue is:
     //   128 bit: mul + fmaddsub
     //   256 bit: mul + addsub
-    // The performace of fmaddsub and addsub seem to be the same according to
-    // Intel. The additional register manimulation actually makes it more
+    // The performance of fmaddsub and addsub seem to be the same according to
+    // Intel. The additional register manipulation actually makes it more
     // expense.
     //
-    // Not there can be an improvement by doing two diagonal matrixes in
+    // Not there can be an improvement by doing two diagonal matrices in
     // parallel. However that requires more code changes.
 
     __m128 Rv1 =

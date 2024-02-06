@@ -16,13 +16,15 @@ namespace aocommon::avx {
 
 /**
  * Implements a Vector with 4 complex float values.
+ * The vector is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is an implementation detail of
  * @ref aocommon::Avx256::MatrixComplexFloat2x2, but can be used by itself.
  */
 class VectorComplexFloat4 {
  public:
-  AVX_TARGET VectorComplexFloat4() noexcept : data_{_mm256_setzero_ps()} {}
+  AVX_TARGET VectorComplexFloat4() noexcept = default;
 
   AVX_TARGET /* implicit */ VectorComplexFloat4(VectorFloat8 data) noexcept
       : data_{data} {}
@@ -69,6 +71,10 @@ class VectorComplexFloat4 {
 
   AVX_TARGET void AssignTo(std::complex<double>* destination) const noexcept {
     data_.AssignTo(reinterpret_cast<double*>(destination));
+  }
+
+  AVX_TARGET static VectorComplexFloat4 Zero() noexcept {
+    return VectorComplexFloat4{VectorFloat8::Zero()};
   }
 
   AVX_TARGET VectorComplexFloat4& operator+=(

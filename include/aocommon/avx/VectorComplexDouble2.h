@@ -16,6 +16,8 @@ namespace aocommon::avx {
 
 /**
  * Implements a Vector with 2 complex double values.
+ * The vector is not initialized by default for performance considerations,
+ * a call to Zero() can be used to do that when needed.
  *
  * This class is an implementation detail of
  * @ref aocommon::Avx256::MatrixComplexDouble2x2, but can be used by itself.
@@ -74,6 +76,10 @@ class VectorComplexDouble2 {
     std::complex<double> values[4];
     data_.AssignTo(reinterpret_cast<double*>(values));
     std::copy_n(values, 4, destination);
+  }
+
+  AVX_TARGET static VectorComplexDouble2 Zero() noexcept {
+    return VectorComplexDouble2{VectorDouble4::Zero()};
   }
 
   AVX_TARGET VectorComplexDouble2& operator+=(
