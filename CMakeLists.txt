@@ -92,6 +92,7 @@ add_executable(
   tests/tutensor.cpp
   tests/tuvector.cpp
   tests/avx/tDiagonalMatrixComplexDouble2x2.cpp
+  tests/avx/tDiagonalMatrixComplexFloat2x2.cpp
   tests/avx/tMatrixComplexDouble2x2.cpp
   tests/avx/tMatrixComplexFloat2x2.cpp)
 target_link_libraries(
