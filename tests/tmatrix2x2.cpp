@@ -531,4 +531,34 @@ BOOST_AUTO_TEST_CASE(element_wise_product_float) {
   BOOST_CHECK_CLOSE(result[3].imag(), 970.0f, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(dubious_float_cast) {
+  const MC2x2F const_matrix({0.0f, 1.0f}, {2.0f, 3.0f}, {4.0f, 5.0f},
+                            {6.0f, 7.0f});
+  MC2x2F writable_matrix(const_matrix);
+  for (int i = 0; i < 4; ++i) {
+    BOOST_CHECK_EQUAL(aocommon::DubiousComplexPointerCast(const_matrix)[i],
+                      std::complex<float>(i * 2, i * 2 + 1));
+
+    aocommon::DubiousComplexPointerCast(writable_matrix)[i] =
+        std::complex<float>(8.0f, 9.0f);
+    BOOST_CHECK_EQUAL(aocommon::DubiousComplexPointerCast(writable_matrix)[i],
+                      std::complex<float>(8.0f, 9.0f));
+  }
+}
+
+BOOST_AUTO_TEST_CASE(dubious_double_cast) {
+  const MC2x2 const_matrix({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
+  MC2x2 writable_matrix(const_matrix);
+  for (int i = 0; i < 4; ++i) {
+    BOOST_CHECK_EQUAL(aocommon::DubiousDComplexPointerCast(const_matrix)[i],
+                      std::complex<double>(i * 2, i * 2 + 1));
+
+    MC2x2 writable_matrix({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
+    aocommon::DubiousDComplexPointerCast(writable_matrix)[i] =
+        std::complex<double>(8.0, 9.0);
+    BOOST_CHECK_EQUAL(aocommon::DubiousDComplexPointerCast(writable_matrix)[i],
+                      std::complex<double>(8.0, 9.0));
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
