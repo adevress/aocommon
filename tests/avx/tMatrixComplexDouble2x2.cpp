@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aocommon/avx/AvxMacros.h"
+
+#ifdef USE_AVX_MATRIX
+
 #include "aocommon/avx/MatrixComplexDouble2x2.h"
 #include "aocommon/scalar/matrix2x2.h"
 
 #include <type_traits>
 
 #include <boost/test/unit_test.hpp>
-
-#ifdef USE_AVX_MATRIX
 
 using AvxMC2x2 = aocommon::avx::MatrixComplexDouble2x2;
 using ScalarMC2x2 = aocommon::scalar::MC2x2Base<double>;

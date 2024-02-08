@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aocommon/avx/AvxMacros.h"
+
+#ifdef USE_AVX_MATRIX
+
 #include "aocommon/avx/DiagonalMatrixComplexFloat2x2.h"
 
 #include <type_traits>
 
 #include <boost/test/unit_test.hpp>
-
-#ifdef USE_AVX_MATRIX
 
 using AvxDiagMC2x2F = aocommon::avx::DiagonalMatrixComplexFloat2x2;
 
