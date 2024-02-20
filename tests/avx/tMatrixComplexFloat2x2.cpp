@@ -7,7 +7,6 @@
 
 #include "aocommon/avx/MatrixComplexFloat2x2.h"
 #include "aocommon/avx/MatrixComplexDouble2x2.h"
-
 #include "aocommon/scalar/matrix2x2.h"
 
 #include <type_traits>

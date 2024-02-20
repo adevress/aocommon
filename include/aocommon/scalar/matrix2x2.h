@@ -6,6 +6,7 @@
 #include <cmath>
 #include <complex>
 #include <limits>
+#include <ostream>
 #include <sstream>
 
 #include "eigenvalues.h"
@@ -475,7 +476,7 @@ class MC2x2Base {
   }
 
   /**
-   * Construct MC2x2Base object from four input values. Internally, values are
+   * Construct MC2x2Base object from four real values. Internally, values are
    * converted to complex type.
    */
   MC2x2Base(ValType m00, ValType m01, ValType m10, ValType m11) {
@@ -555,6 +556,11 @@ class MC2x2Base {
     MC2x2Base<ValType> dest;
     Matrix2x2::ATimesB(dest._values, _values, rhs._values);
     return dest;
+  }
+
+  bool operator==(const MC2x2Base<ValType>& rhs) const {
+    return _values[0] == rhs._values[0] && _values[1] == rhs._values[1] &&
+           _values[2] == rhs._values[2] && _values[3] == rhs._values[3];
   }
 
   /**
@@ -882,6 +888,17 @@ class MC2x2Base {
  private:
   std::complex<ValType> _values[4];
 };
+
+/**
+ * Left shift operator to write the matrix to ostream
+ */
+template <typename ValType>
+std::ostream& operator<<(std::ostream& output,
+                         const MC2x2Base<ValType>& value) {
+  output << "[{" << value[0] << ", " << value[1] << "}, {" << value[2] << ", "
+         << value[3] << "}]";
+  return output;
+}
 
 /**
  * Calculate the Hermite transpose of a 2x2 matrix.

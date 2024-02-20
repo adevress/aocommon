@@ -5,6 +5,7 @@
 #include <cmath>
 #include <complex>
 #include <limits>
+#include <ostream>
 #include <sstream>
 
 #include "matrix2x2.h"
@@ -70,6 +71,10 @@ class MC2x2DiagBase {
     _values[0] = source._values[0];
     _values[1] = source._values[1];
     return *this;
+  }
+
+  bool operator==(const MC2x2DiagBase<ValType>& rhs) const {
+    return _values[0] == rhs._values[0] && _values[1] == rhs._values[1];
   }
 
   MC2x2DiagBase<ValType> operator*(const MC2x2DiagBase<ValType>& source) const {
@@ -229,6 +234,17 @@ scalar::MC2x2Base<ValType> operator*(const scalar::MC2x2Base<ValType>& lhs,
                                      const MC2x2DiagBase<ValType>& rhs) {
   return scalar::MC2x2Base<ValType>(lhs[0] * rhs[0], lhs[1] * rhs[1],
                                     lhs[2] * rhs[0], lhs[3] * rhs[1]);
+}
+
+/**
+ * Left shift operator to write the matrix to ostream
+ */
+template <typename ValType>
+std::ostream& operator<<(std::ostream& output,
+                         const MC2x2DiagBase<ValType>& value) {
+  output << "[{" << value[0] << ", " << std::complex<float>{0.0} << "}, {"
+         << std::complex<float>{0.0} << ", " << value[1] << "}]";
+  return output;
 }
 
 /**
