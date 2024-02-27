@@ -287,14 +287,46 @@ class MatrixComplexDouble2x2 {
     return std::array<VectorComplexDouble2, 2>{hr, lr};
   }
 
+  /**
+   * Matrix multiplication, alias for the overloaded * operator and thus equally
+   * computationally efficient.
+   */
   AVX_TARGET MatrixComplexDouble2x2
   Multiply(MatrixComplexDouble2x2 rhs) const noexcept {
     return *this * rhs;
   }
 
+  /**
+   * Matrix multiplication of internal matrix with Hermitian transpose of input
+   * matrix, i.e. returns A * B^H. Note that this is preferred over combining
+   * operator* with HermTranspose() for computational efficiency in the non-AVX
+   * case.
+   */
   AVX_TARGET MatrixComplexDouble2x2
   MultiplyHerm(MatrixComplexDouble2x2 rhs) const noexcept {
     return *this * rhs.HermTranspose();
+  }
+
+  /**
+   * Matrix multiplication Hermitian transpose of internal matrix with input
+   * matrix, i.e. returns A^H * B. Note that this is preferred over combining
+   * operator* with HermTranspose() for computational efficiency in the non-AVX
+   * case.
+   */
+  AVX_TARGET MatrixComplexDouble2x2
+  HermThenMultiply(MatrixComplexDouble2x2 rhs) const noexcept {
+    return HermTranspose() * rhs;
+  }
+
+  /**
+   * Matrix multiplication of Hermitian transposes of both the internal matrix
+   * and the input matrix, i.e. returns A^H * B^H. Note that this is preferred
+   * over combining operator* with HermTranspose() for computational efficiency
+   * in the non-AVX case.
+   */
+  AVX_TARGET MatrixComplexDouble2x2
+  HermThenMultiplyHerm(MatrixComplexDouble2x2 rhs) const noexcept {
+    return HermTranspose() * rhs.HermTranspose();
   }
 
   AVX_TARGET DiagonalMatrixComplexDouble2x2 Diagonal() const noexcept {
@@ -404,11 +436,6 @@ class MatrixComplexDouble2x2 {
   AVX_TARGET std::complex<double> DoubleDot(MatrixComplexDouble2x2 rhs) const {
     return (*this)[0] * rhs[0] + (*this)[1] * rhs[1] + (*this)[2] * rhs[2] +
            (*this)[3] * rhs[3];
-  }
-
-  AVX_TARGET MatrixComplexDouble2x2
-  HermThenMultiply(MatrixComplexDouble2x2 rhs) const noexcept {
-    return HermTranspose() * rhs;
   }
 
   /// Element-wise product

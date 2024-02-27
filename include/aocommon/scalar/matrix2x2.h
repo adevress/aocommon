@@ -117,8 +117,8 @@ class Matrix2x2 {
   }
 
   /**
-   * Matrix multiplication of matrix a with the Hermitian transpose of matrix B,
-   * , i.e. A * B^H
+   * Matrix multiplication of matrix A with the Hermitian transpose of matrix B,
+   * i.e. result = A * B^H
    *
    * TODO: seems unnecessary to use three templated types
    */
@@ -132,8 +132,8 @@ class Matrix2x2 {
   }
 
   /**
-   * Add assign matrix multiplication of matrix a with the
-   * Hermitian transpose of matrix B, i.e. A * B^H
+   * Add assign matrix multiplication of matrix A with the
+   * Hermitian transpose of matrix B, i.e. result += A * B^H
    *
    * TODO: seems unnecessary to use three templated types
    */
@@ -683,7 +683,8 @@ class MC2x2Base {
   }
 
   /**
-   * Matrix multiplication, alias for the overloaded * operator
+   * Matrix multiplication, alias for the overloaded * operator and thus equally
+   * computationally efficient.
    */
   MC2x2Base<ValType> Multiply(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
@@ -693,7 +694,8 @@ class MC2x2Base {
 
   /**
    * Matrix multiplication of internal matrix with Hermitian transpose of input
-   * matrix, i.e. A * B^H
+   * matrix, i.e. returns A * B^H. Note that this is preferred over combining
+   * operator* with HermTranspose() for computational efficiency.
    */
   MC2x2Base<ValType> MultiplyHerm(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base dest;
@@ -703,7 +705,8 @@ class MC2x2Base {
 
   /**
    * Matrix multiplication Hermitian transpose of internal matrix with input
-   * matrix, i.e. A^H * B
+   * matrix, i.e. returns A^H * B. Note that this is preferred over combining
+   * operator* with HermTranspose() for computational efficiency.
    */
   MC2x2Base<ValType> HermThenMultiply(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;
@@ -712,7 +715,9 @@ class MC2x2Base {
   }
 
   /**
-   * Matrix multiplication of Hermitian transposes, i.e. A^H * B^H
+   * Matrix multiplication of Hermitian transposes of both the internal matrix
+   * and the input matrix, i.e. returns A^H * B^H. Note that this is preferred
+   * over combining operator* with HermTranspose() for computational efficiency.
    */
   MC2x2Base<ValType> HermThenMultiplyHerm(const MC2x2Base<ValType>& rhs) const {
     MC2x2Base<ValType> dest;

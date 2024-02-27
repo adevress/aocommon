@@ -316,19 +316,46 @@ class MatrixComplexFloat2x2 {
            (*this)[3] * rhs[3];
   }
 
+  /**
+   * Matrix multiplication, alias for the overloaded * operator and thus equally
+   * computationally efficient.
+   */
   AVX_TARGET MatrixComplexFloat2x2
   Multiply(MatrixComplexFloat2x2 rhs) const noexcept {
     return *this * rhs;
   }
 
+  /**
+   * Matrix multiplication of internal matrix with Hermitian transpose of input
+   * matrix, i.e. returns A * B^H. Note that this is preferred over combining
+   * operator* with HermTranspose() for computational efficiency in the non-AVX
+   * case.
+   */
   AVX_TARGET MatrixComplexFloat2x2
   MultiplyHerm(MatrixComplexFloat2x2 rhs) const noexcept {
     return *this * rhs.HermTranspose();
   }
 
+  /**
+   * Matrix multiplication Hermitian transpose of internal matrix with input
+   * matrix, i.e. returns A^H * B. Note that this is preferred over combining
+   * operator* with HermTranspose() for computational efficiency in the non-AVX
+   * case.
+   */
   AVX_TARGET MatrixComplexFloat2x2
   HermThenMultiply(MatrixComplexFloat2x2 rhs) const noexcept {
     return HermTranspose() * rhs;
+  }
+
+  /**
+   * Matrix multiplication of Hermitian transposes of both the internal matrix
+   * and the input matrix, i.e. returns A^H * B^H. Note that this is preferred
+   * over combining operator* with HermTranspose() for computational efficiency
+   * in the non-AVX case.
+   */
+  AVX_TARGET MatrixComplexFloat2x2
+  HermThenMultiplyHerm(MatrixComplexFloat2x2 rhs) const noexcept {
+    return HermTranspose() * rhs.HermTranspose();
   }
 
   /// Element-wise product
