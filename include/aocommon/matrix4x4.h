@@ -1,6 +1,7 @@
 #ifndef AOCOMMON_MATRIX_4X4_H_
 #define AOCOMMON_MATRIX_4X4_H_
 
+#include <cassert>
 #include <complex>
 #include <string>
 #include <sstream>
@@ -14,12 +15,10 @@ namespace aocommon {
 
 class Matrix4x4 {
  public:
-  Matrix4x4() {}
+  constexpr Matrix4x4() {}
 
-  Matrix4x4(std::initializer_list<std::complex<double>> list) {
-    if (list.size() != 16)
-      throw std::runtime_error(
-          "Matrix4x4 needs to be initialized with 16 items");
+  constexpr Matrix4x4(std::initializer_list<std::complex<double>> list) {
+    assert(list.size() == 16);
     size_t index = 0;
     for (const std::complex<double>& el : list) {
       _data[index] = el;
@@ -27,7 +26,7 @@ class Matrix4x4 {
     }
   }
 
-  static Matrix4x4 Zero() { return Matrix4x4(); }
+  static constexpr Matrix4x4 Zero() { return Matrix4x4(); }
 
   static Matrix4x4 Unit() {
     Matrix4x4 unit;
@@ -134,11 +133,13 @@ class Matrix4x4 {
     return true;
   }
 
-  std::complex<double>& operator[](size_t i) { return _data[i]; }
+  constexpr std::complex<double>& operator[](size_t i) { return _data[i]; }
 
-  const std::complex<double>& operator[](size_t i) const { return _data[i]; }
+  constexpr const std::complex<double>& operator[](size_t i) const {
+    return _data[i];
+  }
 
-  double Norm() const {
+  constexpr double Norm() const {
     double n = 0.0;
     for (size_t i = 0; i != 16; ++i) {
       n += std::norm(_data[i]);

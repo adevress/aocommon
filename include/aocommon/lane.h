@@ -379,7 +379,25 @@ class Lane {
   }
 
   /**
-   * Change the capacity of the Lane. This will erase all data in the Lane.
+   * True when write_end() was called. Even when end, the lane may still
+   * contain items.
+   */
+  bool is_end() const {
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _status == status_end;
+  }
+
+  /**
+   * True when write_end() and the lane does not contain items.
+   */
+  bool is_end_and_empty() const {
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _status == status_end && _capacity == _free_write_space;
+  }
+
+  /**
+   * Change the capacity of the Lane. This will erase all data in the Lane,
+   * and clear the state.
    */
   void resize(size_t new_capacity) {
     Tp* new_buffer = new Tp[new_capacity];

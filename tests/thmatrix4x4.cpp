@@ -35,17 +35,17 @@ static void CheckMatrix(const Matrix& result, const Matrix& groundtruth) {
 }
 
 BOOST_AUTO_TEST_CASE(zero) {
-  HMC4x4 zero = HMC4x4::Zero();
-  HMC4x4 ref{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-             0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+  constexpr HMC4x4 zero = HMC4x4::Zero();
+  constexpr HMC4x4 ref{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                       0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
   CheckMatrix(zero, ref);
   CheckMatrix(zero.ToMatrix(), MC4x4::Zero());
 }
 
 BOOST_AUTO_TEST_CASE(unit) {
-  HMC4x4 unit = HMC4x4::Unit();
-  HMC4x4 ref{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
-             0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+  constexpr HMC4x4 unit = HMC4x4::Unit();
+  constexpr HMC4x4 ref{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+                       0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
   CheckMatrix(unit, ref);
   CheckMatrix(unit.ToMatrix(), MC4x4::Unit());
 }
@@ -101,9 +101,6 @@ BOOST_AUTO_TEST_CASE(from_data) {
   HMC4x4 m = HMC4x4::FromData({1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
                                0.0, 0.0, 0.0, 0.0, 0.0, 1.0});
   CheckMatrix(m, HMC4x4::Unit());
-
-  auto invalid_size = {1.0, 0.0};
-  BOOST_CHECK_THROW(HMC4x4::FromData(invalid_size), std::runtime_error);
 }
 
 BOOST_AUTO_TEST_CASE(indexing1) {

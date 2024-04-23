@@ -51,6 +51,8 @@ BOOST_AUTO_TEST_CASE(construct_default) {
   BOOST_CHECK_EQUAL(l.capacity(), 0);
   BOOST_CHECK_EQUAL(l.size(), 0);
   BOOST_CHECK(l.empty());
+  BOOST_CHECK(!l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
 }
 
 BOOST_AUTO_TEST_CASE(construct_with_capacity) {
@@ -58,6 +60,8 @@ BOOST_AUTO_TEST_CASE(construct_with_capacity) {
   BOOST_CHECK_EQUAL(l.capacity(), 7);
   BOOST_CHECK_EQUAL(l.size(), 0);
   BOOST_CHECK(l.empty());
+  BOOST_CHECK(!l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
 }
 
 BOOST_AUTO_TEST_CASE(read_write) {
@@ -227,11 +231,15 @@ BOOST_AUTO_TEST_CASE(clear) {
   l.write_end();
   l.clear();
   BOOST_CHECK_EQUAL(l.capacity(), 3);
+  BOOST_CHECK(!l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
   BOOST_CHECK(l.empty());
   BOOST_CHECK_EQUAL(l.size(), 0);
   const int values_b[n] = {5, 6};
   l.write(values_b, n);
   l.write_end();
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
   for (size_t i = 0; i != n; ++i) {
     int result;
     BOOST_REQUIRE(l.read(result));
@@ -240,20 +248,28 @@ BOOST_AUTO_TEST_CASE(clear) {
   int result;
   BOOST_CHECK(!l.read(result));
   BOOST_CHECK(l.empty());
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(l.is_end_and_empty());
 }
 
 BOOST_AUTO_TEST_CASE(resize) {
   Lane<int> l(1);
   l.write(17);
   l.write_end();
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
   l.resize(3);
   BOOST_CHECK_EQUAL(l.capacity(), 3);
   BOOST_CHECK(l.empty());
   BOOST_CHECK_EQUAL(l.size(), 0);
+  BOOST_CHECK(!l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
   constexpr size_t n = 2;
   const int values[n] = {3, 4};
   l.write(values, n);
   l.write_end();
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
   for (size_t i = 0; i != n; ++i) {
     int result;
     BOOST_REQUIRE(l.read(result));
@@ -262,6 +278,8 @@ BOOST_AUTO_TEST_CASE(resize) {
   int result;
   BOOST_CHECK(!l.read(result));
   BOOST_CHECK(l.empty());
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(l.is_end_and_empty());
 }
 
 BOOST_AUTO_TEST_CASE(wait_for_empty) {
@@ -309,11 +327,15 @@ BOOST_AUTO_TEST_CASE(write_end) {
   sync.Acquire();
   // write_end() should abort any pending writes...
   l.write_end();
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(!l.is_end_and_empty());
   t.join();
   int result = 2;
   BOOST_CHECK(l.read(result));
   BOOST_CHECK_EQUAL(result, 1);
   BOOST_CHECK(l.empty());
+  BOOST_CHECK(l.is_end());
+  BOOST_CHECK(l.is_end_and_empty());
 }
 
 BOOST_AUTO_TEST_SUITE_END()
