@@ -6,8 +6,10 @@
 #include <sstream>
 #include <stdexcept>
 
-#include <aocommon/matrix2x2.h>
-#include <aocommon/matrix4x4.h>
+#include "aocommon/io/serialostream.h"
+#include "aocommon/io/serialistream.h"
+#include "aocommon/matrix2x2.h"
+#include "aocommon/matrix4x4.h"
 
 namespace aocommon {
 
@@ -333,6 +335,14 @@ class HMatrix4x4 {
                        _data[13] * _data[13] + _data[14] * _data[14] +
                        _data[15] * _data[15];
     return square;
+  }
+
+  void Serialize(aocommon::SerialOStream& stream) const {
+    for (double d : _data) stream.Double(d);
+  }
+
+  void Unserialize(aocommon::SerialIStream& stream) {
+    for (double& d : _data) stream.Double(d);
   }
 
  private:

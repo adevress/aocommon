@@ -275,4 +275,19 @@ BOOST_AUTO_TEST_CASE(square) {
   BOOST_CHECK_CLOSE(square[15].imag(), r33.imag(), 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(serialize) {
+  aocommon::SerialOStream o_stream;
+  const HMC4x4 m1 = HMC4x4::Zero();
+  const HMC4x4 m2 = GetExampleMatrix();
+  m1.Serialize(o_stream);
+  m2.Serialize(o_stream);
+  aocommon::SerialIStream i_stream(std::move(o_stream));
+  HMC4x4 m1result;
+  HMC4x4 m2result;
+  m1result.Unserialize(i_stream);
+  CheckMatrix(m1result, m1);
+  m2result.Unserialize(i_stream);
+  CheckMatrix(m2result, m2);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
