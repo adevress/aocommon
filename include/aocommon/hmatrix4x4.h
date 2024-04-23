@@ -289,13 +289,74 @@ class HMatrix4x4 {
    */
   constexpr static std::array<size_t, 4> kDiagonalIndices{0, 3, 8, 15};
 
- private:
-  std::complex<double> ToComplex(size_t singleIndex) const {
-    return std::complex<double>(_data[singleIndex], _data[singleIndex + 1]);
+  /**
+   * Returns A times A. Because the matrix is Hermitian, this is the
+   * same as doing A^H times A. The result of this is also Hermitian,
+   * proof: (AB)^H = B^H A^H, and given A and B are Hermitian,
+   * (AB)^H = BA. Replacing B by A: (AA)^H = AA, and thus AA must be
+   * Hermitian as well.
+   */
+  HMatrix4x4 Square() const {
+    HMatrix4x4 square;
+    square._data[0] = _data[0] * _data[0] + _data[1] * _data[1] +
+                      _data[2] * _data[2] + _data[4] * _data[4] +
+                      _data[5] * _data[5] + _data[9] * _data[9] +
+                      _data[10] * _data[10];
+    square.SetComplex(1, _data[0] * ToComplex(1) + ToComplex(1) * _data[3] +
+                             ToComplex(4) * ToConjugate(6) +
+                             ToComplex(9) * ToConjugate(11));
+    square._data[3] = _data[1] * _data[1] + _data[2] * _data[2] +
+                      _data[3] * _data[3] + _data[6] * _data[6] +
+                      _data[7] * _data[7] + _data[11] * _data[11] +
+                      _data[12] * _data[12];
+    square.SetComplex(4, _data[0] * ToComplex(4) + ToComplex(1) * ToComplex(6) +
+                             ToComplex(4) * _data[8] +
+                             ToComplex(9) * ToConjugate(13));
+    square.SetComplex(6, ToConjugate(1) * ToComplex(4) +
+                             _data[3] * ToComplex(6) + ToComplex(6) * _data[8] +
+                             ToComplex(11) * ToConjugate(13));
+    square._data[8] = _data[4] * _data[4] + _data[5] * _data[5] +
+                      _data[6] * _data[6] + _data[7] * _data[7] +
+                      _data[8] * _data[8] + _data[13] * _data[13] +
+                      _data[14] * _data[14];
+    square.SetComplex(
+        9, _data[0] * ToComplex(9) + ToComplex(1) * ToComplex(11) +
+               ToComplex(4) * ToComplex(13) + ToComplex(9) * _data[15]);
+    square.SetComplex(
+        11, ToConjugate(1) * ToComplex(9) + _data[3] * ToComplex(11) +
+                ToComplex(6) * ToComplex(13) + ToComplex(11) * _data[15]);
+    square.SetComplex(
+        13, ToConjugate(4) * ToComplex(9) + ToConjugate(6) * ToComplex(11) +
+                _data[8] * ToComplex(13) + ToComplex(13) * _data[15]);
+    square._data[15] = _data[9] * _data[9] + _data[10] * _data[10] +
+                       _data[11] * _data[11] + _data[12] * _data[12] +
+                       _data[13] * _data[13] + _data[14] * _data[14] +
+                       _data[15] * _data[15];
+    return square;
   }
-  void SetComplex(size_t singleIndex, std::complex<double> val) {
-    _data[singleIndex] = val.real();
-    _data[singleIndex + 1] = val.imag();
+
+ private:
+  /**
+   * Combines a real value and its next into a complex value.
+   * @param single_index should be one of 1, 4, 6, 9, 11 or 13.
+   * @see @ref Data() for info about the indices.
+   */
+  std::complex<double> ToComplex(size_t single_index) const {
+    return std::complex<double>(_data[single_index], _data[single_index + 1]);
+  }
+  /**
+   * Like @ref ToComplex(), but returns its conjugate.
+   */
+  std::complex<double> ToConjugate(size_t single_index) const {
+    return std::complex<double>(_data[single_index], -_data[single_index + 1]);
+  }
+  /**
+   * Set two consecutive real values to the specific complex value.
+   * Counterpart of @ref ToComplex().
+   */
+  void SetComplex(size_t single_index, std::complex<double> new_value) {
+    _data[single_index] = new_value.real();
+    _data[single_index + 1] = new_value.imag();
   }
 
   // See documentation for Data method on the internal data storage

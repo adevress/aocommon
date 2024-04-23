@@ -13,6 +13,17 @@ using aocommon::Vector4;
   BOOST_CHECK_MESSAGE(std::fabs(VAL - REF) < 1e-6, \
                       MSG << " is " << VAL << ", should be " << REF);
 
+namespace {
+HMC4x4 GetExampleMatrix() {
+  const std::complex<double> j(0, 1);
+  return HMC4x4{
+      1.0,  2.0 + 3.0 * j,   4.0 - 5.0 * j,   6.0 + 7.0 * j,   2.0 - 3.0 * j,
+      8.0,  9.0 + 10.0 * j,  11.0 - 12.0 * j, 4.0 + 5.0 * j,   9.0 - 10.0 * j,
+      13.0, 14.0 + 15.0 * j, 6.0 - 7.0 * j,   11.0 + 12.0 * j, 14.0 - 15.0 * j,
+      16.0};
+}
+}  // namespace
+
 BOOST_AUTO_TEST_SUITE(hmatrix4x4)
 
 template <typename Matrix>
@@ -202,13 +213,66 @@ BOOST_AUTO_TEST_CASE(kronecker_product_d) {
 BOOST_AUTO_TEST_CASE(norm) {
   BOOST_CHECK_CLOSE((HMC4x4::Unit() * 2.0).Norm(), (MC4x4::Unit() * 2.0).Norm(),
                     1e-6);
-  std::complex<double> j(0, 1);
-  HMC4x4 m{
-      1.0,  2.0 + 3.0 * j,   4.0 - 5.0 * j,   6.0 + 7.0 * j,   2.0 - 3.0 * j,
-      8.0,  9.0 + 10.0 * j,  11.0 - 12.0 * j, 4.0 + 5.0 * j,   9.0 - 10.0 * j,
-      13.0, 14.0 + 15.0 * j, 6.0 - 7.0 * j,   11.0 + 12.0 * j, 11.0 + 12.0 * j,
-      16.0};
+  const HMC4x4 m = GetExampleMatrix();
   BOOST_CHECK_CLOSE(m.Norm(), m.ToMatrix().Norm(), 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(square) {
+  CheckMatrix(HMC4x4::Unit().Square(), HMC4x4::Unit());
+  CheckMatrix((HMC4x4::Unit() * 2.0).Square(), HMC4x4::Unit() * 4.0);
+  const HMC4x4 m = GetExampleMatrix();
+  const MC4x4 square = m.Square().ToMatrix();
+  const std::complex<double> m00 = m[0];
+  const std::complex<double> m01 = m[1];
+  const std::complex<double> m02 = m[2];
+  const std::complex<double> m03 = m[3];
+  const std::complex<double> m10 = m[4];
+  const std::complex<double> m11 = m[5];
+  const std::complex<double> m12 = m[6];
+  const std::complex<double> m13 = m[7];
+  const std::complex<double> m20 = m[8];
+  const std::complex<double> m21 = m[9];
+  const std::complex<double> m22 = m[10];
+  const std::complex<double> m23 = m[11];
+  const std::complex<double> m30 = m[12];
+  const std::complex<double> m31 = m[13];
+  const std::complex<double> m32 = m[14];
+  const std::complex<double> m33 = m[15];
+  // This is written out quite verbosely because when using functions to make
+  // things shorter, it is much harder to trace errors.
+  std::complex r00 = (m00 * m00) + (m01 * m10) + (m02 * m20) + (m03 * m30);
+  BOOST_CHECK_CLOSE(square[0].real(), r00.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[0].imag(), r00.imag(), 1e-6);
+  std::complex r01 = (m00 * m01) + (m01 * m11) + (m02 * m21) + (m03 * m31);
+  BOOST_CHECK_CLOSE(square[1].real(), r01.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[1].imag(), r01.imag(), 1e-6);
+  std::complex r02 = (m00 * m02) + (m01 * m12) + (m02 * m22) + (m03 * m32);
+  BOOST_CHECK_CLOSE(square[2].real(), r02.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[2].imag(), r02.imag(), 1e-6);
+  std::complex r03 = (m00 * m03) + (m01 * m13) + (m02 * m23) + (m03 * m33);
+  BOOST_CHECK_CLOSE(square[3].real(), r03.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[3].imag(), r03.imag(), 1e-6);
+
+  std::complex r11 = (m10 * m01) + (m11 * m11) + (m12 * m21) + (m13 * m31);
+  BOOST_CHECK_CLOSE(square[5].real(), r11.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[5].imag(), r11.imag(), 1e-6);
+  std::complex r12 = (m10 * m02) + (m11 * m12) + (m12 * m22) + (m13 * m32);
+  BOOST_CHECK_CLOSE(square[6].real(), r12.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[6].imag(), r12.imag(), 1e-6);
+  std::complex r13 = (m10 * m03) + (m11 * m13) + (m12 * m23) + (m13 * m33);
+  BOOST_CHECK_CLOSE(square[7].real(), r13.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[7].imag(), r13.imag(), 1e-6);
+
+  std::complex r22 = (m20 * m02) + (m21 * m12) + (m22 * m22) + (m23 * m32);
+  BOOST_CHECK_CLOSE(square[10].real(), r22.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[10].imag(), r22.imag(), 1e-6);
+  std::complex r23 = (m20 * m03) + (m21 * m13) + (m22 * m23) + (m23 * m33);
+  BOOST_CHECK_CLOSE(square[11].real(), r23.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[11].imag(), r23.imag(), 1e-6);
+
+  std::complex r33 = (m30 * m03) + (m31 * m13) + (m32 * m23) + (m33 * m33);
+  BOOST_CHECK_CLOSE(square[15].real(), r33.real(), 1e-6);
+  BOOST_CHECK_CLOSE(square[15].imag(), r33.imag(), 1e-6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
