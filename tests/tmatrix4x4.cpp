@@ -31,6 +31,22 @@ BOOST_AUTO_TEST_CASE(unit) {
   CheckMatrix(unit, ref);
 }
 
+BOOST_AUTO_TEST_CASE(multiplication) {
+  const MC4x4 unit;
+  CheckMatrix(unit * unit, unit);
+
+  const MC4x4 a{1.0, 2.0,  3.0,  4.0,  5.0,  6.0,  7.0,  8.0,
+                9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0};
+  const MC4x4 b = a * 3.0;
+  const MC4x4 result{270, 300,  330,  360,  606,  684,  762,  840,
+                     942, 1068, 1194, 1320, 1278, 1452, 1626, 1800};
+  CheckMatrix(a * b, result);
+
+  const MC4x4 result2{810,  900,  990,  1080, 1818, 2052, 2286, 2520,
+                      2826, 3204, 3582, 3960, 3834, 4356, 4878, 5400};
+  CheckMatrix(b.Square(), result2);
+}
+
 BOOST_AUTO_TEST_CASE(inversion) {
   MC4x4 m1(MC4x4::Unit());
   BOOST_CHECK(m1.Invert());

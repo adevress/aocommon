@@ -66,6 +66,41 @@ class Matrix4x4 {
     return v;
   }
 
+  Matrix4x4 operator*(const Matrix4x4& rhs) const {
+    return {_data[0] * rhs[0] + _data[1] * rhs[4] + _data[2] * rhs[8] +
+                _data[3] * rhs[12],
+            _data[0] * rhs[1] + _data[1] * rhs[5] + _data[2] * rhs[9] +
+                _data[3] * rhs[13],
+            _data[0] * rhs[2] + _data[1] * rhs[6] + _data[2] * rhs[10] +
+                _data[3] * rhs[14],
+            _data[0] * rhs[3] + _data[1] * rhs[7] + _data[2] * rhs[11] +
+                _data[3] * rhs[15],
+            _data[4] * rhs[0] + _data[5] * rhs[4] + _data[6] * rhs[8] +
+                _data[7] * rhs[12],
+            _data[4] * rhs[1] + _data[5] * rhs[5] + _data[6] * rhs[9] +
+                _data[7] * rhs[13],
+            _data[4] * rhs[2] + _data[5] * rhs[6] + _data[6] * rhs[10] +
+                _data[7] * rhs[14],
+            _data[4] * rhs[3] + _data[5] * rhs[7] + _data[6] * rhs[11] +
+                _data[7] * rhs[15],
+            _data[8] * rhs[0] + _data[9] * rhs[4] + _data[10] * rhs[8] +
+                _data[11] * rhs[12],
+            _data[8] * rhs[1] + _data[9] * rhs[5] + _data[10] * rhs[9] +
+                _data[11] * rhs[13],
+            _data[8] * rhs[2] + _data[9] * rhs[6] + _data[10] * rhs[10] +
+                _data[11] * rhs[14],
+            _data[8] * rhs[3] + _data[9] * rhs[7] + _data[10] * rhs[11] +
+                _data[11] * rhs[15],
+            _data[12] * rhs[0] + _data[13] * rhs[4] + _data[14] * rhs[8] +
+                _data[15] * rhs[12],
+            _data[12] * rhs[1] + _data[13] * rhs[5] + _data[14] * rhs[9] +
+                _data[15] * rhs[13],
+            _data[12] * rhs[2] + _data[13] * rhs[6] + _data[14] * rhs[10] +
+                _data[15] * rhs[14],
+            _data[12] * rhs[3] + _data[13] * rhs[7] + _data[14] * rhs[11] +
+                _data[15] * rhs[15]};
+  }
+
   bool Invert() {
     std::complex<double> inv[16];
     const std::complex<double>* m = _data;
@@ -147,6 +182,9 @@ class Matrix4x4 {
     return n;
   }
 
+  /// @returns A^2.
+  Matrix4x4 Square() const { return (*this) * (*this); }
+
   std::string String() const {
     std::ostringstream str;
     for (size_t y = 0; y != 4; ++y) {
@@ -174,7 +212,6 @@ class Matrix4x4 {
   std::complex<double> _data[16];
 };
 
-// typedef Matrix4x4<std::complex<double>> MC4x4;
 typedef Matrix4x4 MC4x4;
 
 }  // namespace aocommon
