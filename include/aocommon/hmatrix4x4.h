@@ -9,9 +9,10 @@
 #include "aocommon/io/serialostream.h"
 #include "aocommon/io/serialistream.h"
 #include "aocommon/matrix2x2.h"
-#include "aocommon/matrix4x4.h"
 
 namespace aocommon {
+
+class Matrix4x4;
 
 /**
  * Class implements a Hermitian 4x4 matrix. Internally, the data is
@@ -39,22 +40,13 @@ class HMatrix4x4 {
    * Construct a new HMatrix4x4 object from the lower triangular entries in a
    * Matrix4x4 object. No error is thrown if the input is not Hermitian.
    */
-  constexpr explicit HMatrix4x4(const aocommon::Matrix4x4& src)
-      :  // row 0
-        _data{src[0].real(),
-              // row 1
-              src[4].real(), src[4].imag(), src[5].real(),
-              // row 2
-              src[8].real(), src[8].imag(), src[9].real(), src[9].imag(),
-              src[10].real(),
-              // row 3
-              src[12].real(), src[12].imag(), src[13].real(), src[13].imag(),
-              src[14].real(), src[14].imag(), src[15].real()} {}
+  constexpr explicit HMatrix4x4(const aocommon::Matrix4x4& src);
 
   /**
    * Construct a new HMatrix4x4 object from an initializer list of
    * std::complex<double> having length 16. No error is thrown if
-   * the input matrix is not Hermitian.
+   * the input matrix is not Hermitian. Initialization is done from
+   * the diagonal + lower triangle of the given matrix.
    *
    * @param list Initializer list of std::complex<double>, should have length 16
    */
@@ -114,6 +106,12 @@ class HMatrix4x4 {
    */
   constexpr std::array<double, 4> DiagonalValues() const {
     return {_data[0], _data[3], _data[8], _data[15]};
+  }
+
+  constexpr HMatrix4x4 operator+(const HMatrix4x4& rhs) const {
+    HMatrix4x4 result;
+    for (size_t i = 0; i != 16; ++i) result._data[i] = _data[i] + rhs._data[i];
+    return result;
   }
 
   /**
@@ -176,15 +174,7 @@ class HMatrix4x4 {
   /**
    * Invert matrix. Returns false if Hermitian not invertible.
    */
-  bool Invert() {
-    aocommon::Matrix4x4 inv = ToMatrix();
-    if (!inv.Invert())
-      return false;
-    else {
-      *this = HMatrix4x4(inv);
-      return true;
-    }
-  }
+  bool Invert();
 
   /**
    * Indexing operator
@@ -204,14 +194,7 @@ class HMatrix4x4 {
   /**
    * Convert Hermitian to regular (complex-valued) 4x4 matrix
    */
-  constexpr aocommon::Matrix4x4 ToMatrix() const {
-    aocommon::Matrix4x4 m;
-    for (size_t i = 0; i != 16; ++i) {
-      m[i] = (*this)[i];
-    }
-    return m;
-  }
-
+  constexpr aocommon::Matrix4x4 ToMatrix() const;
   /**
    * "Entrywise" square of the L2 norm of the Hermitian
    */
@@ -375,6 +358,45 @@ class HMatrix4x4 {
 };
 
 typedef HMatrix4x4 HMC4x4;
+}  // namespace aocommon
+
+// Functions below require Matrix4x4 to be available. They're separated from the
+// class because of a circular dependency.
+
+#include "aocommon/matrix4x4.h"
+
+namespace aocommon {
+
+inline constexpr HMatrix4x4::HMatrix4x4(const aocommon::Matrix4x4& src)
+    :  // row 0
+      _data{src[0].real(),
+            // row 1
+            src[4].real(), src[4].imag(), src[5].real(),
+            // row 2
+            src[8].real(), src[8].imag(), src[9].real(), src[9].imag(),
+            src[10].real(),
+            // row 3
+            src[12].real(), src[12].imag(), src[13].real(), src[13].imag(),
+            src[14].real(), src[14].imag(), src[15].real()} {}
+
+inline bool HMatrix4x4::Invert() {
+  aocommon::Matrix4x4 inv = ToMatrix();
+  if (!inv.Invert())
+    return false;
+  else {
+    *this = HMatrix4x4(inv);
+    return true;
+  }
+}
+
+inline constexpr aocommon::Matrix4x4 HMatrix4x4::ToMatrix() const {
+  aocommon::Matrix4x4 m;
+  for (size_t i = 0; i != 16; ++i) {
+    m[i] = (*this)[i];
+  }
+  return m;
+}
+
 }  // namespace aocommon
 
 #endif

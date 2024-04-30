@@ -81,6 +81,25 @@ BOOST_AUTO_TEST_CASE(diagonal_values) {
                                 ref.end());
 }
 
+BOOST_AUTO_TEST_CASE(addition) {
+  const HMC4x4 unit = HMC4x4::Unit();
+  CheckMatrix(unit + HMC4x4::Zero(), unit);
+  CheckMatrix(unit + unit, unit * 2);
+  HMC4x4 a = GetExampleMatrix();
+  MC4x4 b;
+  MC4x4 reference;
+  for (size_t col = 0; col != 4; ++col) {
+    for (size_t row = col; row != 4; ++row) {
+      if (col == row)
+        b[col + row * 4] = std::complex<double>(col + row, 0.0);
+      else
+        b[col + row * 4] = std::complex<double>(col + row, col);
+      reference[col + row * 4] = b[col + row * 4] + a[col + row * 4];
+    }
+  }
+  CheckMatrix(a + HMC4x4(b), HMC4x4(reference));
+}
+
 BOOST_AUTO_TEST_CASE(inversion) {
   HMC4x4 m1(HMC4x4::Unit());
   BOOST_CHECK(m1.Invert());
