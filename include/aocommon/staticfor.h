@@ -3,6 +3,7 @@
 
 #include "threadpool.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cassert>
 #include <condition_variable>
