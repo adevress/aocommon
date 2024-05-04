@@ -75,7 +75,7 @@ class HMatrix4x4 {
   static constexpr HMatrix4x4 FromData(std::initializer_list<double> list) {
     assert(list.size() == 16);
     HMatrix4x4 m;
-    double* ptr = m._data;
+    double* ptr = m._data.data();
     for (double e : list) {
       *ptr = e;
       ++ptr;
@@ -98,6 +98,17 @@ class HMatrix4x4 {
     unit._data[8] = 1.0;
     unit._data[15] = 1.0;
     return unit;
+  }
+
+  constexpr bool operator==(const HMatrix4x4& rhs) const {
+    // operator== of std::array is constexpr only since C++20
+    for (size_t i = 0; i != 16; ++i)
+      if (_data[i] != rhs._data[i]) return false;
+    return true;
+  }
+
+  constexpr bool operator!=(const HMatrix4x4& rhs) const {
+    return !(*this == rhs);
   }
 
   /**
@@ -354,7 +365,7 @@ class HMatrix4x4 {
   }
 
   // See documentation for Data method on the internal data storage
-  double _data[16];
+  std::array<double, 16> _data;
 };
 
 typedef HMatrix4x4 HMC4x4;

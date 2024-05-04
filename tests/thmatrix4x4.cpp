@@ -50,6 +50,32 @@ BOOST_AUTO_TEST_CASE(unit) {
   CheckMatrix(unit.ToMatrix(), MC4x4::Unit());
 }
 
+BOOST_AUTO_TEST_CASE(equals) {
+  static_assert(HMC4x4::Unit() == HMC4x4::Unit());
+  static_assert(!(HMC4x4::Zero() == HMC4x4::Unit()));
+  static_assert(HMC4x4::Zero() == HMC4x4::Zero());
+  static_assert(!(HMC4x4::Unit() == HMC4x4::Zero()));
+  for (size_t i = 0; i != 16; ++i) {
+    HMC4x4 m;
+    m.Data(i) = 1e-8;
+    BOOST_CHECK(m == m);
+    BOOST_CHECK(!(m == HMC4x4::Zero()));
+  }
+}
+
+BOOST_AUTO_TEST_CASE(unequal) {
+  static_assert(!(HMC4x4::Unit() != HMC4x4::Unit()));
+  static_assert(HMC4x4::Zero() != HMC4x4::Unit());
+  static_assert(!(HMC4x4::Zero() != HMC4x4::Zero()));
+  static_assert(HMC4x4::Unit() != HMC4x4::Zero());
+  for (size_t i = 0; i != 16; ++i) {
+    HMC4x4 m;
+    m.Data(i) = 1e-8;
+    BOOST_CHECK(!(m != m));
+    BOOST_CHECK(m != HMC4x4::Zero());
+  }
+}
+
 BOOST_AUTO_TEST_CASE(buffer) {
   HMC4x4 ref = HMC4x4::Unit();
   std::array<double, 16> buffer;
