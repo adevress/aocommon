@@ -71,46 +71,6 @@ class MatrixComplexFloat2x2 {
     return static_cast<__m256>(data_);
   }
 
-  /// @returns the Frobenius norm of the matrix.
-  AVX_TARGET float Norm() const noexcept {
-    // This uses the same basic idea as MatrixComplexDouble2x2::Norm except
-    // that the underlying data is stored in one __m256d value.
-
-    // Note this function seems slower than expected.
-    // MatrixComplexDouble2x2::Norm is faster than this function. It is
-    // still faster than the scalar version. It would be nice to improve
-    // this in the future.
-    //
-    //
-    __m256 tmp = static_cast<__m256>(data_);
-    tmp *= tmp;
-
-    // For the addition we deviate from the double version.
-    // | a     | b     | c     | d     |
-    // | e     | f     | g     | h     |
-    // ---------------------------------+
-    // | a + e | b + f | c + g | d + h |
-
-    __m128 ret = _mm256_castps256_ps128(tmp);
-    ret += _mm256_extractf128_ps(tmp, 1);
-
-    // | a + e         | b + f         |
-    // | c + g         | d + h         |
-    // ---------------------------------+
-    // | a + e + c + g | b + f + d + h |
-
-    // ret = _mm_hadd_ps(ret, ret);
-
-    ret += _mm_movehl_ps(ret, ret);
-
-    // | a + e + c + g                 |
-    // | b + f + d + h                 |
-    // ---------------------------------+
-    // | a + e + c + g + b + f + d + h |
-
-    return ret[0] + ret[1];
-  }
-
   /** Returns the sum of the diagonal elements. */
   AVX_TARGET std::complex<float> Trace() const noexcept {
     // Trace = M[0] + M[3]
@@ -366,21 +326,13 @@ class MatrixComplexFloat2x2 {
 
  private:
   VectorComplexFloat4 data_;
+  AVX_TARGET friend float Norm(MatrixComplexFloat2x2 matrix) noexcept;
 };
 
 /// MC2x2Base compatibility wrapper.
 AVX_TARGET inline MatrixComplexFloat2x2 HermTranspose(
     MatrixComplexFloat2x2 matrix) noexcept {
   return matrix.HermTranspose();
-}
-
-/**
- * MC2x2Base compatibility wrapper.
- *
- * @returns the Frobenius norm of the matrix.
- */
-AVX_TARGET inline float Norm(MatrixComplexFloat2x2 matrix) noexcept {
-  return matrix.Norm();
 }
 
 /** Returns the sum of the diagonal elements. */
@@ -392,6 +344,46 @@ AVX_TARGET inline std::complex<float> Trace(
 AVX_TARGET inline DiagonalMatrixComplexFloat2x2 Diagonal(
     MatrixComplexFloat2x2 matrix) noexcept {
   return matrix.Diagonal();
+}
+
+/// @returns the Frobenius norm of the matrix.
+AVX_TARGET inline float Norm(MatrixComplexFloat2x2 matrix) noexcept {
+  // This uses the same basic idea as MatrixComplexDouble2x2::Norm except
+  // that the underlying data is stored in one __m256d value.
+
+  // Note this function seems slower than expected.
+  // MatrixComplexDouble2x2::Norm is faster than this function. It is
+  // still faster than the scalar version. It would be nice to improve
+  // this in the future.
+  //
+  //
+  __m256 tmp = static_cast<__m256>(matrix.data_);
+  tmp *= tmp;
+
+  // For the addition we deviate from the double version.
+  // | a     | b     | c     | d     |
+  // | e     | f     | g     | h     |
+  // ---------------------------------+
+  // | a + e | b + f | c + g | d + h |
+
+  __m128 ret = _mm256_castps256_ps128(tmp);
+  ret += _mm256_extractf128_ps(tmp, 1);
+
+  // | a + e         | b + f         |
+  // | c + g         | d + h         |
+  // ---------------------------------+
+  // | a + e + c + g | b + f + d + h |
+
+  // ret = _mm_hadd_ps(ret, ret);
+
+  ret += _mm_movehl_ps(ret, ret);
+
+  // | a + e + c + g                 |
+  // | b + f + d + h                 |
+  // ---------------------------------+
+  // | a + e + c + g + b + f + d + h |
+
+  return ret[0] + ret[1];
 }
 
 }  // namespace aocommon::avx

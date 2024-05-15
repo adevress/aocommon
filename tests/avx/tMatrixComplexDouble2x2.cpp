@@ -170,7 +170,7 @@ BOOST_AUTO_TEST_CASE(invert) {
 
 BOOST_AUTO_TEST_CASE(norm) {
   static_assert(noexcept(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Norm()));
+      Norm(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
   const std::vector<ScalarMC2x2> inputs{
       ScalarMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       ScalarMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -185,7 +185,7 @@ BOOST_AUTO_TEST_CASE(norm) {
   for (const ScalarMC2x2& input : inputs) {
     const double expected = Norm(input);
 
-    const double result = ToAvx(input).Norm();
+    const double result = Norm(ToAvx(input));
 
     BOOST_CHECK_EQUAL(result, expected);
   }
@@ -570,7 +570,7 @@ BOOST_AUTO_TEST_CASE(non_member_norm) {
       AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}};
 
   for (const AvxMC2x2& input : inputs)
-    BOOST_CHECK_EQUAL(input.Norm(), 2022428.0);
+    BOOST_CHECK_EQUAL(Norm(input), 2022428.0);
 }
 
 BOOST_AUTO_TEST_CASE(non_member_trace) {

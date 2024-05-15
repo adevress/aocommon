@@ -224,7 +224,7 @@ BOOST_AUTO_TEST_CASE(hermitian_transpose) {
 
 BOOST_AUTO_TEST_CASE(norm) {
   static_assert(noexcept(
-      AvxMC2x2F{static_cast<const std::complex<float>*>(nullptr)}.Norm()));
+      Norm(AvxMC2x2F{static_cast<const std::complex<float>*>(nullptr)})));
   const std::vector<AvxMC2x2F> inputs{
       AvxMC2x2F{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       AvxMC2x2F{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -237,7 +237,7 @@ BOOST_AUTO_TEST_CASE(norm) {
       AvxMC2x2F{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}};
 
   for (const AvxMC2x2F& input : inputs)
-    BOOST_CHECK_EQUAL(input.Norm(), 2022428.0f);
+    BOOST_CHECK_EQUAL(Norm(input), 2022428.0f);
 }
 
 BOOST_AUTO_TEST_CASE(trace) {
@@ -569,9 +569,6 @@ BOOST_AUTO_TEST_CASE(non_member_norm) {
       AvxMC2x2F{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {1000, 1001}},
       AvxMC2x2F{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, 1001}},
       AvxMC2x2F{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}};
-
-  for (const AvxMC2x2F& input : inputs)
-    BOOST_CHECK_EQUAL(input.Norm(), Norm(input));
 }
 
 BOOST_AUTO_TEST_CASE(non_member_trace) {

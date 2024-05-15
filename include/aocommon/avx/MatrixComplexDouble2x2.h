@@ -116,70 +116,6 @@ class MatrixComplexDouble2x2 {
     return true;
   }
 
-  /// @returns the Frobenius norm of the matrix.
-  AVX_TARGET double Norm() const noexcept {
-    // Norm Matrix Complex 2x2
-    // Norm(a) + Norm(b) + Norm(c) + Norm(d)
-    //
-    // Norm is using C++'s definition of std::complex<T>::norm(). This norm is
-    // also known as the 'field norm' or 'absolute square'. Norm is defined as
-    // a.re * a.re + a.im * a.im
-    //
-    // Note if we want to do this according to the rules above some shuffling
-    // needs to be done. Instead we can consider the underlying data an array
-    // of 8 doubles. Then Norm becomes
-    //
-    // -- 7
-    // \.
-    //  .  a[n] * a[n]
-    // /
-    // -- n = 0
-    //
-    // and no shuffling in needed instead use the following algorithm
-    //
-    // hi = data_[0]
-    // lo = data_[1]
-    //
-    // hi = hi * hi
-    // lo = lo * lo
-    //
-    // tmp = hi + lo
-    // ret = std::accumulate(&tmp[0], &tmp[4], 0.0); // not possible in C++
-    //
-    // instead of calculating tmp as described it can be done by
-    // hi = lo * lo + hi
-
-    __m256d hi = static_cast<__m256d>(data_[0]);
-    __m256d lo = static_cast<__m256d>(data_[1]);
-
-    hi *= hi;
-    hi = _mm256_fmadd_pd(lo, lo, hi);
-
-    // Summing the 4 elements in hi can be simply done by
-    // return hi[0] + hi[1] + hi[2] + hi[3]
-    //
-    // however this is slow, it's more efficient to permutate the data and use
-    // vector adding. The instruction set has a hadd operation, but this is
-    // slow too. Instead use register permutations and additions. The entries
-    // marked with - in the table mean we don't care about the contents. The
-    // result will be stored in hi[0]:
-    //
-    // hi | a             | b     | c | d |
-    // lo | c             | d     | - | - |
-    //    --------------------------------- +
-    // hi | a + c         | b + d | - | - |
-    // lo | b + d         | -     | - | - |
-    //    --------------------------------- +
-    // hi | a + c + b + d | -     | - | - |
-
-    lo = _mm256_permute4x64_pd(hi, 0b11'10);
-    hi += lo;
-
-    __m128d ret = _mm256_castpd256_pd128(hi);
-    ret += _mm_permute_pd(ret, 0b01);
-    return ret[0];
-  }
-
   /** Returns the sum of the diagonal elements. */
   AVX_TARGET std::complex<double> Trace() const noexcept {
     // Trace = M[0] + M[3]
@@ -449,15 +385,12 @@ class MatrixComplexDouble2x2 {
   std::array<VectorComplexDouble2, 2> data_;
 
   friend class MatrixComplexFloat2x2;
+  AVX_TARGET friend double Norm(MatrixComplexDouble2x2 matrix) noexcept;
 };
 
 AVX_TARGET inline MatrixComplexDouble2x2 HermTranspose(
     MatrixComplexDouble2x2 matrix) noexcept {
   return matrix.HermTranspose();
-}
-
-AVX_TARGET inline double Norm(MatrixComplexDouble2x2 matrix) noexcept {
-  return matrix.Norm();
 }
 
 /** Returns the sum of the diagonal elements. */
@@ -478,6 +411,69 @@ AVX_TARGET inline MatrixComplexFloat2x2::MatrixComplexFloat2x2(
   __m128 hi = _mm256_cvtpd_ps(static_cast<__m256d>(matrix.data_[1]));
 
   *this = VectorComplexFloat4{_mm256_insertf128_ps(lo, hi, 1)};
+}
+
+AVX_TARGET inline double Norm(MatrixComplexDouble2x2 matrix) noexcept {
+  // Norm Matrix Complex 2x2
+  // Norm(a) + Norm(b) + Norm(c) + Norm(d)
+  //
+  // Norm is using C++'s definition of std::complex<T>::norm(). This norm is
+  // also known as the 'field norm' or 'absolute square'. Norm is defined as
+  // a.re * a.re + a.im * a.im
+  //
+  // Note if we want to do this according to the rules above some shuffling
+  // needs to be done. Instead we can consider the underlying data an array
+  // of 8 doubles. Then Norm becomes
+  //
+  // -- 7
+  // \.
+  //  .  a[n] * a[n]
+  // /
+  // -- n = 0
+  //
+  // and no shuffling in needed instead use the following algorithm
+  //
+  // hi = data_[0]
+  // lo = data_[1]
+  //
+  // hi = hi * hi
+  // lo = lo * lo
+  //
+  // tmp = hi + lo
+  // ret = std::accumulate(&tmp[0], &tmp[4], 0.0); // not possible in C++
+  //
+  // instead of calculating tmp as described it can be done by
+  // hi = lo * lo + hi
+
+  __m256d hi = static_cast<__m256d>(matrix.data_[0]);
+  __m256d lo = static_cast<__m256d>(matrix.data_[1]);
+
+  hi *= hi;
+  hi = _mm256_fmadd_pd(lo, lo, hi);
+
+  // Summing the 4 elements in hi can be simply done by
+  // return hi[0] + hi[1] + hi[2] + hi[3]
+  //
+  // however this is slow, it's more efficient to permutate the data and use
+  // vector adding. The instruction set has a hadd operation, but this is
+  // slow too. Instead use register permutations and additions. The entries
+  // marked with - in the table mean we don't care about the contents. The
+  // result will be stored in hi[0]:
+  //
+  // hi | a             | b     | c | d |
+  // lo | c             | d     | - | - |
+  //    --------------------------------- +
+  // hi | a + c         | b + d | - | - |
+  // lo | b + d         | -     | - | - |
+  //    --------------------------------- +
+  // hi | a + c + b + d | -     | - | - |
+
+  lo = _mm256_permute4x64_pd(hi, 0b11'10);
+  hi += lo;
+
+  __m128d ret = _mm256_castpd256_pd128(hi);
+  ret += _mm_permute_pd(ret, 0b01);
+  return ret[0];
 }
 
 }  // namespace aocommon::avx
