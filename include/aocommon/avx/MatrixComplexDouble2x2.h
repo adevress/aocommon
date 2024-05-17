@@ -89,6 +89,13 @@ class MatrixComplexDouble2x2 {
                                   (*this)[3]};
   }
 
+  /** @returns A^H * A. */
+  AVX_TARGET MatrixComplexDouble2x2 HermitianSquare() const noexcept {
+    // An explicit AVX version could be more efficient, but the use of this
+    // method is rare so we have used a simpler implementation so far.
+    return HermTranspose() * (*this);
+  }
+
   AVX_TARGET bool Invert() noexcept {
     VectorComplexDouble2 v =
         data_[0] * VectorComplexDouble2{(*this)[3], (*this)[2]};

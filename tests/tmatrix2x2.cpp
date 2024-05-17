@@ -81,6 +81,11 @@ BOOST_AUTO_TEST_CASE(assign_to) {
   BOOST_CHECK_CLOSE(r2[3].imag(), 4, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(hermitian_square) {
+  MC2x2 a({1.0, 2.0}, {10.0, 11.0}, {20, 21}, {30.0, 31.0});
+  BOOST_CHECK(a.HermitianSquare() == a.HermTranspose() * a);
+}
+
 BOOST_AUTO_TEST_CASE(eigenvalue1) {
   double unit[4] = {1.0, 0.0, 0.0, 1.0};
   double e1, e2;

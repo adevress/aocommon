@@ -271,6 +271,13 @@ class MatrixComplexFloat2x2 {
     return *this;
   }
 
+  /** @returns A^H * A. */
+  AVX_TARGET MatrixComplexFloat2x2 HermitianSquare() const noexcept {
+    // An explicit AVX version could be more efficient, but the use of this
+    // method is rare so we have used a simpler implementation so far.
+    return HermTranspose() * (*this);
+  }
+
   AVX_TARGET std::complex<float> DoubleDot(MatrixComplexFloat2x2 rhs) const {
     return (*this)[0] * rhs[0] + (*this)[1] * rhs[1] + (*this)[2] * rhs[2] +
            (*this)[3] * rhs[3];

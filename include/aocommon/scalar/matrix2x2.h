@@ -767,6 +767,17 @@ class MC2x2Base {
   }
 
   /**
+   * @returns A^H * A.
+   */
+  MC2x2Base<ValType> HermitianSquare() const {
+    const std::complex<ValType> m01 =
+        std::conj(_values[0]) * _values[1] + std::conj(_values[2]) * _values[3];
+    return MC2x2Base(std::norm(_values[0]) + std::norm(_values[2]), m01,
+                     std::conj(m01),
+                     std::norm(_values[1]) + std::norm(_values[3]));
+  }
+
+  /**
    * Invert 2x2 matrix, returns false if matrix is not invertible
    */
   bool Invert() { return Matrix2x2::Invert(_values); }
