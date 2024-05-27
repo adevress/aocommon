@@ -183,7 +183,7 @@ class Matrix4x4 {
     return _data[i];
   }
 
-  constexpr double Norm() const {
+  double Norm() const {
     double n = 0.0;
     for (size_t i = 0; i != 16; ++i) {
       n += std::norm(_data[i]);
