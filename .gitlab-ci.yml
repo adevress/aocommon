@@ -32,4 +32,5 @@ aocommon:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
+        path: build/coverage.xml
+  coverage: '/^TOTAL.*\s+(\d+\%)$/'

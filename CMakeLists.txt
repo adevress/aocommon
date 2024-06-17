@@ -111,9 +111,9 @@ add_custom_command(
 add_custom_target(
   coverage
   COMMAND gcovr --gcov-ignore-parse-errors -r .. -e '.*/tests/.*' -e
-          '.*/CompilerIdCXX/.*'
+          '.*/CompilerIdCXX/.*' -e '_deps/.*'
   COMMAND gcovr --gcov-ignore-parse-errors -r .. -e '.*/tests/.*' -e
-          '.*/CompilerIdCXX/.*' --xml > coverage.xml
+          '.*/CompilerIdCXX/.*' -e '_deps/.*' --xml > coverage.xml
   DEPENDS execute_runtests)
 
 # CMAKE_CXX_FLAGS does not contain all flags.
