@@ -18,12 +18,10 @@ add_compile_options(
   -Wno-unused-parameter
   -ggdb)
 
-option(PORTABLE "Generate portable code" OFF)
-if(PORTABLE)
-  add_compile_definitions(PORTABLE_BUILD)
-else()
-  add_compile_options(-march=native)
-endif()
+# Use may optionally set `TARGET_CPU` if `PORTABLE=OFF`
+option(PORTABLE "Build portable binaries (with slightly decreased performance)"
+       OFF)
+include(CMake/SetTargetCPU.cmake)
 
 # add target to generate API documentation with Doxygen
 find_package(Threads REQUIRED)
