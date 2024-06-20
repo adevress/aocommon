@@ -74,9 +74,9 @@ class VectorComplexDouble2 {
   }
 
   AVX_TARGET void AssignTo(std::complex<float>* destination) const noexcept {
-    std::complex<double> values[4];
+    std::complex<double> values[2];
     data_.AssignTo(reinterpret_cast<double*>(values));
-    std::copy_n(values, 4, destination);
+    std::copy_n(values, 2, destination);
   }
 
   AVX_TARGET static VectorComplexDouble2 Zero() noexcept {
