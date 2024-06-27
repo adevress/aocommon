@@ -7,6 +7,7 @@
 
 using aocommon::MC2x2;
 using aocommon::MC2x2Diag;
+using aocommon::MC2x2FDiag;
 
 BOOST_AUTO_TEST_SUITE(matrix2x2diag)
 
@@ -80,6 +81,17 @@ BOOST_AUTO_TEST_CASE(add) {
   BOOST_CHECK_CLOSE(lhs[1].imag(), 32.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(subtract_float) {
+  MC2x2FDiag lhs({3.0, 4.0}, {5.0, 6.0});
+  const MC2x2FDiag rhs({7.0, -8.0}, {-9.0, 10.0});
+  lhs -= rhs;
+  lhs -= MC2x2FDiag::Zero();
+  BOOST_CHECK_CLOSE(lhs[0].real(), -4.0, 1e-6);
+  BOOST_CHECK_CLOSE(lhs[0].imag(), 12.0, 1e-6);
+  BOOST_CHECK_CLOSE(lhs[1].real(), 14.0, 1e-6);
+  BOOST_CHECK_CLOSE(lhs[1].imag(), -4.0, 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(multiply) {
   const std::complex<double> a(1.0, 2.0);
   const std::complex<double> b(3.0, 4.0);
@@ -93,6 +105,16 @@ BOOST_AUTO_TEST_CASE(multiply) {
   BOOST_CHECK_CLOSE(result[0].imag(), 2.0 * (a * c).imag(), 1e-6);
   BOOST_CHECK_CLOSE(result[1].real(), 3.0 * (b * d).real(), 1e-6);
   BOOST_CHECK_CLOSE(result[1].imag(), 3.0 * (b * d).imag(), 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(multiply_float) {
+  const MC2x2FDiag a({1.0, -2.0}, {-3.0, 4.0});
+  const MC2x2FDiag b({-5.0, 6.0}, {7.0, 8.0});
+  const MC2x2FDiag result = a * b;
+  BOOST_CHECK_CLOSE(result[0].real(), 7.0, 1e-6);
+  BOOST_CHECK_CLOSE(result[0].imag(), 16.0, 1e-6);
+  BOOST_CHECK_CLOSE(result[1].real(), -53.0, 1e-6);
+  BOOST_CHECK_CLOSE(result[1].imag(), 4.0, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(scalar_operations) {
@@ -195,6 +217,27 @@ BOOST_AUTO_TEST_CASE(nondiag_diag_multiply) {
   BOOST_CHECK_CLOSE(result[2].imag(), (b * e).imag(), 1e-6);
   BOOST_CHECK_CLOSE(result[3].real(), (b * f).real(), 1e-6);
   BOOST_CHECK_CLOSE(result[3].imag(), (b * f).imag(), 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(scalar_multiply) {
+  const MC2x2FDiag dm({1.0, 2.0}, {3.0, 4.0});
+  const MC2x2FDiag result = dm * std::complex<float>(5.0, 6.0);
+  BOOST_CHECK_CLOSE(result[0].real(), -7.0, 1e-6);
+  BOOST_CHECK_CLOSE(result[0].imag(), 16.0, 1e-6);
+  BOOST_CHECK_CLOSE(result[1].real(), -9.0, 1e-6);
+  BOOST_CHECK_CLOSE(result[1].imag(), 38.0, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(trace) {
+  const MC2x2FDiag dm({1.0, 2.0}, {3.0, 4.0});
+  BOOST_CHECK_CLOSE(Trace(dm).real(), 4.0, 1e-6);
+  BOOST_CHECK_CLOSE(Trace(dm).imag(), 6.0, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(norm) {
+  const MC2x2FDiag dm({1.0, 2.0}, {3.0, 4.0});
+  BOOST_CHECK_CLOSE(Trace(dm).real(), 4.0, 1e-6);
+  BOOST_CHECK_CLOSE(Trace(dm).imag(), 6.0, 1e-6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

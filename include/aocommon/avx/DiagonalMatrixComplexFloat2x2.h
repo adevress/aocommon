@@ -47,6 +47,18 @@ class DiagonalMatrixComplexFloat2x2 {
     return static_cast<__m128>(data_);
   }
 
+  template <typename T>
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator*(
+      DiagonalMatrixComplexFloat2x2 lhs, T rhs) noexcept {
+    return lhs.data_ * rhs;
+  }
+
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator*(
+      DiagonalMatrixComplexFloat2x2 lhs,
+      DiagonalMatrixComplexFloat2x2 rhs) noexcept {
+    return lhs.data_ * rhs.data_;
+  }
+
   AVX_TARGET DiagonalMatrixComplexFloat2x2 Conjugate() const noexcept {
     return data_.Conjugate();
   }
@@ -65,6 +77,11 @@ class DiagonalMatrixComplexFloat2x2 {
     return data_ += value.data_;
   }
 
+  AVX_TARGET DiagonalMatrixComplexFloat2x2
+  operator-=(DiagonalMatrixComplexFloat2x2 value) noexcept {
+    return data_ -= value.data_;
+  }
+
   AVX_TARGET friend bool operator==(
       DiagonalMatrixComplexFloat2x2 lhs,
       DiagonalMatrixComplexFloat2x2 rhs) noexcept {
@@ -81,6 +98,29 @@ class DiagonalMatrixComplexFloat2x2 {
  private:
   VectorComplexFloat2 data_;
 };
+
+AVX_TARGET inline DiagonalMatrixComplexFloat2x2 HermTranspose(
+    DiagonalMatrixComplexFloat2x2 matrix) noexcept {
+  return matrix.HermTranspose();
+}
+
+/// @returns the sum of the diagonal elements.
+AVX_TARGET inline std::complex<float> Trace(
+    DiagonalMatrixComplexFloat2x2 matrix) noexcept {
+  return matrix[0] + matrix[1];
+}
+
+/// @returns the Frobenius norm of the matrix.
+AVX_TARGET inline float Norm(DiagonalMatrixComplexFloat2x2 matrix) noexcept {
+  return std::norm(matrix[0]) + std::norm(matrix[1]);
+}
+
+/// Returns the original diagonal matrix. Can be useful for templated code so
+/// that it can be used for both the diagonal and full matrix variants.
+AVX_TARGET inline DiagonalMatrixComplexFloat2x2 Diagonal(
+    DiagonalMatrixComplexFloat2x2 matrix) noexcept {
+  return matrix;
+}
 
 }  // namespace aocommon::avx
 

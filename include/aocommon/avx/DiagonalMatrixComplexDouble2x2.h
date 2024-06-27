@@ -139,7 +139,7 @@ class DiagonalMatrixComplexDouble2x2 {
   template <typename T>
   AVX_TARGET friend DiagonalMatrixComplexDouble2x2 operator*(
       DiagonalMatrixComplexDouble2x2 lhs, T rhs) noexcept {
-    return VectorComplexDouble2(lhs.data_[0] * rhs, lhs.data_[1] * rhs);
+    return lhs.data_ * rhs;
   }
 
   template <typename T>
@@ -157,6 +157,29 @@ class DiagonalMatrixComplexDouble2x2 {
  private:
   VectorComplexDouble2 data_;
 };
+
+AVX_TARGET inline DiagonalMatrixComplexDouble2x2 HermTranspose(
+    DiagonalMatrixComplexDouble2x2 matrix) noexcept {
+  return matrix.HermTranspose();
+}
+
+/// @returns the sum of the diagonal elements.
+AVX_TARGET inline std::complex<double> Trace(
+    DiagonalMatrixComplexDouble2x2 matrix) noexcept {
+  return matrix[0] + matrix[1];
+}
+
+/// @returns the Frobenius norm of the matrix.
+AVX_TARGET inline double Norm(DiagonalMatrixComplexDouble2x2 matrix) noexcept {
+  return std::norm(matrix[0]) + std::norm(matrix[1]);
+}
+
+/// Returns the original diagonal matrix. Can be useful for templated code so
+/// that it can be used for both the diagonal and full matrix variants.
+AVX_TARGET inline DiagonalMatrixComplexDouble2x2 Diagonal(
+    DiagonalMatrixComplexDouble2x2 matrix) noexcept {
+  return matrix;
+}
 
 }  // namespace aocommon::avx
 

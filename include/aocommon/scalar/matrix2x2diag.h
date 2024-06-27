@@ -148,6 +148,12 @@ class MC2x2DiagBase {
     return *this;
   }
 
+  MC2x2DiagBase<ValType>& operator-=(const MC2x2DiagBase<ValType>& source) {
+    _values[0] -= source._values[0];
+    _values[1] -= source._values[1];
+    return *this;
+  }
+
   const std::complex<ValType>& operator[](size_t index) const {
     return _values[index];
   }
@@ -253,6 +259,31 @@ std::ostream& operator<<(std::ostream& output,
 template <typename ValType>
 MC2x2DiagBase<ValType> Diagonal(const scalar::MC2x2Base<ValType>& matrix) {
   return MC2x2DiagBase<ValType>(matrix[0], matrix[3]);
+}
+
+template <typename ValType>
+inline MC2x2DiagBase<ValType> HermTranspose(
+    MC2x2DiagBase<ValType> matrix) noexcept {
+  return matrix.HermTranspose();
+}
+
+/// @returns the sum of the diagonal elements.
+template <typename ValType>
+inline std::complex<float> Trace(MC2x2DiagBase<ValType> matrix) noexcept {
+  return matrix[0] + matrix[1];
+}
+
+/// @returns the Frobenius norm of the matrix.
+template <typename ValType>
+inline float Norm(MC2x2DiagBase<ValType> matrix) noexcept {
+  return std::norm(matrix[0]) + std::norm(matrix[1]);
+}
+
+/// Returns the original diagonal matrix. Can be useful for templated code so
+/// that it can be used for both the diagonal and full matrix variants.
+template <typename ValType>
+inline MC2x2DiagBase<ValType> Diagonal(MC2x2DiagBase<ValType> matrix) noexcept {
+  return matrix;
 }
 
 }  // namespace aocommon::scalar
