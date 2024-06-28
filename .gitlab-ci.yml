@@ -13,7 +13,7 @@ before_script:
     pkg-config
     python3-pip
     clang-format-14
- - pip3 install gcovr black cmake-format
+ - pip3 install gcovr black cmake-format isort
 
 format:
   script:

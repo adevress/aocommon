@@ -78,6 +78,9 @@ PYTHON_FILES=$(git ls-files $PYTHON_FILES_EXCLUDEDIRS)
 # Use line length 79, which complies with PEP-8.
 BLACK="black -l 79"
 
+# Sort imports according to PEP-8
+ISORT="isort --profile black"
+
 if [[ "${CLANG_FORMAT_BINARY}" == "" ]] ; then
     CLANG_FORMAT_BINARY="clang-format"
 fi
@@ -87,7 +90,8 @@ if [ -n "$DRYRUN" ]; then
   if !(${CLANG_FORMAT_BINARY} -style=file --output-replacements-xml $CXX_FILES |
        grep -q "<replacement ") &&
        cmake-format --check $CMAKE_FILES &&
-       $BLACK --check $PYTHON_FILES; then
+       $BLACK --check $PYTHON_FILES &&
+       $ISORT --check $PYTHON_FILES; then
     # Print in bold-face green
     echo -e "\e[1m\e[32mGreat job, all files are properly formatted!\e[0m"
   else
@@ -100,6 +104,7 @@ else
   ${CLANG_FORMAT_BINARY} -i -style=file $CXX_FILES
   cmake-format -i $CMAKE_FILES
   $BLACK -q $PYTHON_FILES
+  $ISORT -q $PYTHON_FILES
   # Print in bold-face
   echo -e "\e[1mSuccessfully formatted all files.\e[0m"
 fi
