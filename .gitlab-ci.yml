@@ -23,8 +23,8 @@ aocommon:
   script:
     - mkdir build
     - cd build
-    - cmake -DCMAKE_CXX_FLAGS="-coverage" -DCMAKE_EXE_LINKER_FLAGS="-coverage" ../
-    - make
+    - cmake -DCMAKE_CXX_FLAGS="-coverage -fprofile-update=atomic" -DCMAKE_EXE_LINKER_FLAGS="-coverage" ../
+    - make -j`nproc` runtests
     # gcovr to create badge
     # This also writes the xml file to enable line coverage highlighting in MRs
     - make coverage
