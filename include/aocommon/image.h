@@ -414,7 +414,7 @@ class ImageBase {
       std::fill_n(ptr, start_x, 0.0);
       std::copy_n(&input[(y - start_y) * in_width], in_width,
                   &output[y * out_width + start_x]);
-      std::fill_n(ptr + end_x, out_width, 0.0);
+      std::fill_n(ptr + end_x, out_width - end_x, 0.0);
     }
     for (size_t y = end_y; y != out_height; ++y) {
       value_type* ptr = &output[y * out_width];

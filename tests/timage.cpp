@@ -385,6 +385,17 @@ BOOST_AUTO_TEST_CASE(trim_and_untrim) {
       std::accumulate(trimmed_image.begin(), trimmed_image.end(), 0.0f));
 }
 
+BOOST_AUTO_TEST_CASE(untrim_equal_size) {
+  const size_t kWidth = 64;
+  const size_t kHeight = 64;
+  const Image image = CreateTestImage(kWidth, kHeight);
+  const Image trimmed = image.Untrim(kWidth, kHeight);
+  BOOST_REQUIRE_EQUAL(trimmed.Width(), kWidth);
+  BOOST_REQUIRE_EQUAL(trimmed.Height(), kHeight);
+  BOOST_CHECK_EQUAL_COLLECTIONS(image.begin(), image.end(), trimmed.begin(),
+                                trimmed.end());
+}
+
 BOOST_AUTO_TEST_CASE(resize_equal_size) {
   const size_t kWidth = 3;
   const size_t kHeight = 5;
