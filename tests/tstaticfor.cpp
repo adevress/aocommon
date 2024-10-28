@@ -187,4 +187,25 @@ BOOST_AUTO_TEST_CASE(constrained_run_with_id) {
                                 expected_counts.begin(), expected_counts.end());
 }
 
+BOOST_AUTO_TEST_CASE(conditional_nested_run) {
+  // Test the special case in which no RecursiveFor exists and a static for
+  // is nested nevertheless, but constrained to one thread max. This allows
+  // nested parallelization and the making of a RecursiveFor to be done
+  // conditional, which for certain cases is useful to use as many threads as
+  // possible.
+  size_t iteration_count = 0;
+  std::mutex mutex;
+  BOOST_CHECK(aocommon::RecursiveFor::GetInstance() == nullptr);
+  aocommon::RunStaticFor<size_t>(0, 1000, [&](size_t start, size_t end) {
+    for (size_t outer_index = start; outer_index != end; ++outer_index) {
+      aocommon::RunConstrainedStaticFor<size_t>(
+          0, 10, 1, [&](size_t nested_start, size_t nested_end) {
+            std::lock_guard lock(mutex);
+            iteration_count += nested_end - nested_start;
+          });
+    }
+  });
+  BOOST_CHECK_EQUAL(iteration_count, 10000);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

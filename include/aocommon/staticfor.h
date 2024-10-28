@@ -90,10 +90,20 @@ class StaticFor {
 
   /**
    * Like @ref Run(), but with limited number of threads. This
-   * may be useful when each thread takes memory and the total
-   * memory needs to be constrained. In combination with
+   * may be useful when: i) each thread takes memory and the total
+   * memory needs to be constrained -- in combination with
    * a nested for (using the @ref RecursiveFor class), it may
-   * be possible to reduce the memory without affecting performance.
+   * be possible to reduce the memory without affecting performance;
+   * ii) if the run is part of a nested run, and synchronization
+   * of all threads causes too much overhead.
+   *
+   * If @p max_threads is set to 1, the provided @p function is
+   * directly called without any thread synchronization. This also
+   * implies that a nested run does not require a RecursiveFor to
+   * exist. This allows conditional nested parallelization without
+   * having to duplicate the function for the case that doing a
+   * nested run is not efficient (e.g. because the outer loop
+   * dimension is large enough to occupy all threads).
    */
   void ConstrainedRun(Iter start, Iter end, size_t max_threads,
                       std::function<void(Iter, Iter)> function) {
@@ -145,6 +155,7 @@ class StaticFor {
     }
   }
 
+  /// The number of chunks (parts) that the full range is divided into.
   size_t n_chunks_;
   Iter iter_start_;
   Iter iter_end_;
@@ -162,21 +173,48 @@ template <typename Iter>
 inline void StaticFor<Iter>::run(Iter start, Iter end, size_t max_chunks) {
   assert(start <= end);
   const size_t n_threads = ThreadPool::GetInstance().NThreads();
-  if (end == start + 1 || n_threads <= 1) {
+  n_chunks_ = std::min({n_threads, end - start, max_chunks});
+  if (n_chunks_ <= 1) {
     callFunction(start, end, 0);
   } else {
     iter_start_ = start;
     iter_end_ = end;
-    n_chunks_ = std::min({n_threads, end - start, max_chunks});
     if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
         recursive_for) {
-      recursive_for->Run(0, n_threads,
+      recursive_for->Run(0, n_chunks_,
                          [&](size_t thread_index) { loop(thread_index); });
     } else {
       ThreadPool::GetInstance().ExecuteInParallel(
           [&](size_t thread_index) { loop(thread_index); });
     }
   }
+}
+
+template <typename Iter>
+inline void RunStaticFor(Iter start, Iter end,
+                         std::function<void(Iter, Iter)> function) {
+  StaticFor<Iter>().Run(start, end, std::move(function));
+}
+
+template <typename Iter>
+inline void RunStaticFor(Iter start, Iter end,
+                         std::function<void(Iter, Iter, size_t)> function) {
+  StaticFor<Iter>().Run(start, end, std::move(function));
+}
+
+template <typename Iter>
+inline void RunConstrainedStaticFor(Iter start, Iter end, size_t max_threads,
+                                    std::function<void(Iter, Iter)> function) {
+  StaticFor<Iter>().ConstrainedRun(start, end, max_threads,
+                                   std::move(function));
+}
+
+template <typename Iter>
+inline void RunConstrainedStaticFor(
+    Iter start, Iter end, size_t max_threads,
+    std::function<void(Iter, Iter, size_t)> function) {
+  StaticFor<Iter>().ConstrainedRun(start, end, max_threads,
+                                   std::move(function));
 }
 
 }  // namespace aocommon

@@ -144,13 +144,13 @@ void test() {
   BOOST_CHECK(vec.at(0) == 3);
   BOOST_CHECK(vec.at(1) == 7);
   try {
-    vec.at(2);
+    [[maybe_unused]] int value = vec.at(2);
     BOOST_CHECK(false);
   } catch (...) {
     BOOST_CHECK(true);
   }
   try {
-    vec.at(-1);
+    [[maybe_unused]] int value = vec.at(-1);
     BOOST_CHECK(false);
   } catch (...) {
     BOOST_CHECK(true);
