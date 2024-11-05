@@ -399,6 +399,11 @@ AVX_TARGET inline float Norm(MatrixComplexFloat2x2 matrix) noexcept {
   return ret[0] + ret[1];
 }
 
+AVX_TARGET inline float SumOfAbsolute(MatrixComplexFloat2x2 matrix) {
+  return std::abs(matrix.Get(0)) + std::abs(matrix.Get(1)) +
+         std::abs(matrix.Get(2)) + std::abs(matrix.Get(3));
+}
+
 }  // namespace aocommon::avx
 
 #endif  // AOCOMMON_AVX256_MATRIX_COMPLEX_FLOAT_2X2_H

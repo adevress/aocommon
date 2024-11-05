@@ -489,6 +489,11 @@ AVX_TARGET inline double Norm(MatrixComplexDouble2x2 matrix) noexcept {
   return ret[0];
 }
 
+AVX_TARGET inline double SumOfAbsolute(MatrixComplexDouble2x2 matrix) {
+  return std::abs(matrix.Get(0)) + std::abs(matrix.Get(1)) +
+         std::abs(matrix.Get(2)) + std::abs(matrix.Get(3));
+}
+
 }  // namespace aocommon::avx
 
 #endif  // AOCOMMON_AVX256_MATRIX_COMPLEX_DOUBLE_2X2_H

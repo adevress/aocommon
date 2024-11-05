@@ -508,6 +508,18 @@ BOOST_AUTO_TEST_CASE(norm) {
   BOOST_CHECK_CLOSE(Norm(m * std::complex<double>(0.0, 0.0)), 0.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(sum_of_absolute) {
+  const std::complex<double> a(3, 4);
+  const std::complex<double> b(-7, 0);
+  const std::complex<double> c(0, -8);
+  const std::complex<double> d(6, 8);
+  const MC2x2 m(a, b, c, d);
+  double norm_result = 5 + 7 + 8 + 10;
+  BOOST_CHECK_CLOSE(SumOfAbsolute(m), norm_result, 1e-6);
+  BOOST_CHECK_CLOSE(SumOfAbsolute(m * std::complex<double>(0.0, 0.0)), 0.0,
+                    1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(element_wise_product_double) {
   const MC2x2 a({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
   const MC2x2 b({10.0, 20.0}, {30.0, 40.0}, {50.0, 60.0}, {70.0, 80.0});

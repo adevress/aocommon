@@ -946,6 +946,15 @@ ValType Norm(const MC2x2Base<ValType>& matrix) {
 }
 
 /**
+ * Calculate the L1 norm of a matrix: the sum of absolute values.
+ */
+template <typename ValType>
+ValType SumOfAbsolute(const MC2x2Base<ValType>& matrix) {
+  return std::abs(matrix.Get(0)) + std::abs(matrix.Get(1)) +
+         std::abs(matrix.Get(2)) + std::abs(matrix.Get(3));
+}
+
+/**
  * Element-wise product of two 2x2 matrices.
  */
 template <typename ValType>
