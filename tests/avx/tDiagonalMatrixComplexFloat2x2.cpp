@@ -25,8 +25,8 @@ static_assert(std::is_nothrow_move_assignable_v<AvxDiagMC2x2F>);
 BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
   static_assert(std::is_nothrow_default_constructible_v<AvxDiagMC2x2F>);
   static_assert(noexcept(AvxDiagMC2x2F::Zero()));
-  BOOST_TEST(AvxDiagMC2x2F::Zero()[0] == (std::complex<float>{0.0, 0.0}));
-  BOOST_TEST(AvxDiagMC2x2F::Zero()[1] == (std::complex<float>{0.0, 0.0}));
+  BOOST_TEST(AvxDiagMC2x2F::Zero().Get(0) == (std::complex<float>{0.0, 0.0}));
+  BOOST_TEST(AvxDiagMC2x2F::Zero().Get(1) == (std::complex<float>{0.0, 0.0}));
 }
 
 BOOST_AUTO_TEST_CASE(constructor_2_complex_float) {
@@ -37,8 +37,8 @@ BOOST_AUTO_TEST_CASE(constructor_2_complex_float) {
   const AvxDiagMC2x2F result{std::complex<float>{-1.0, 1.0},
                              std::complex<float>{3.75, -3.75}};
 
-  BOOST_TEST(result[0] == (std::complex<float>{-1.0, 1.0}));
-  BOOST_TEST(result[1] == (std::complex<float>{3.75, -3.75}));
+  BOOST_TEST(result.Get(0) == (std::complex<float>{-1.0, 1.0}));
+  BOOST_TEST(result.Get(1) == (std::complex<float>{3.75, -3.75}));
 }
 
 BOOST_AUTO_TEST_CASE(constructor_complex_float_pointer) {
@@ -48,8 +48,8 @@ BOOST_AUTO_TEST_CASE(constructor_complex_float_pointer) {
                                        std::complex<float>{3.75, -3.75}};
   const AvxDiagMC2x2F result{input};
 
-  BOOST_TEST((result[0] == std::complex<float>{-1.0, 1.0}));
-  BOOST_TEST((result[1] == std::complex<float>{3.75, -3.75}));
+  BOOST_TEST((result.Get(0) == std::complex<float>{-1.0, 1.0}));
+  BOOST_TEST((result.Get(1) == std::complex<float>{3.75, -3.75}));
 }
 
 BOOST_AUTO_TEST_CASE(conjugate) {
@@ -118,8 +118,8 @@ BOOST_AUTO_TEST_CASE(operator_plus_equal) {
   r += value;
   static_assert(noexcept(r += value));
 
-  BOOST_TEST(r[0] == (std::complex<float>{5.0, 10.0}));
-  BOOST_TEST(r[1] == (std::complex<float>{50.0, 55.0}));
+  BOOST_TEST(r.Get(0) == (std::complex<float>{5.0, 10.0}));
+  BOOST_TEST(r.Get(1) == (std::complex<float>{50.0, 55.0}));
 }
 
 BOOST_AUTO_TEST_CASE(equal) {

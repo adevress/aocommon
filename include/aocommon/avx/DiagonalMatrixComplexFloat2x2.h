@@ -38,9 +38,14 @@ class DiagonalMatrixComplexFloat2x2 {
       const std::complex<float> matrix[2]) noexcept
       : data_{VectorComplexFloat2{std::addressof(matrix[0])}} {}
 
-  AVX_TARGET std::complex<float> operator[](size_t index) const noexcept {
+  AVX_TARGET const std::complex<float> Get(size_t index) const noexcept {
     assert(index < 2 && "Index out of bounds.");
-    return data_[index];
+    return data_.Get(index);
+  }
+
+  AVX_TARGET void Set(size_t index, std::complex<float> value) noexcept {
+    assert(index < 2 && "Index out of bounds.");
+    data_.Set(index, value);
   }
 
   AVX_TARGET explicit operator __m128() const noexcept {
@@ -90,8 +95,8 @@ class DiagonalMatrixComplexFloat2x2 {
 
   AVX_TARGET friend std::ostream& operator<<(
       std::ostream& output, DiagonalMatrixComplexFloat2x2 value) {
-    output << "[{" << value[0] << ", " << std::complex<float>{} << "}, {"
-           << std::complex<float>{} << ", " << value[1] << "}]";
+    output << "[{" << value.Get(0) << ", " << std::complex<float>{} << "}, {"
+           << std::complex<float>{} << ", " << value.Get(1) << "}]";
     return output;
   }
 
@@ -107,12 +112,12 @@ AVX_TARGET inline DiagonalMatrixComplexFloat2x2 HermTranspose(
 /// @returns the sum of the diagonal elements.
 AVX_TARGET inline std::complex<float> Trace(
     DiagonalMatrixComplexFloat2x2 matrix) noexcept {
-  return matrix[0] + matrix[1];
+  return matrix.Get(0) + matrix.Get(1);
 }
 
 /// @returns the Frobenius norm of the matrix.
 AVX_TARGET inline float Norm(DiagonalMatrixComplexFloat2x2 matrix) noexcept {
-  return std::norm(matrix[0]) + std::norm(matrix[1]);
+  return std::norm(matrix.Get(0)) + std::norm(matrix.Get(1));
 }
 
 /// Returns the original diagonal matrix. Can be useful for templated code so

@@ -60,9 +60,14 @@ class DiagonalMatrixComplexDouble2x2 {
 
   AVX_TARGET VectorComplexDouble2 Data() const noexcept { return data_; }
 
-  AVX_TARGET std::complex<double> operator[](size_t index) const noexcept {
+  AVX_TARGET std::complex<double> Get(size_t index) const noexcept {
     assert(index < 2);
-    return data_[index];
+    return data_.Get(index);
+  }
+
+  AVX_TARGET void Set(size_t index, std::complex<double> value) noexcept {
+    assert(index < 2);
+    data_.Set(index, value);
   }
 
   AVX_TARGET DiagonalMatrixComplexDouble2x2 Conjugate() const noexcept {
@@ -86,7 +91,8 @@ class DiagonalMatrixComplexDouble2x2 {
   template <typename T>
   AVX_TARGET DiagonalMatrixComplexDouble2x2& operator*=(T value) noexcept {
     // TODO could use avx
-    *this = DiagonalMatrixComplexDouble2x2(data_[0] * value, data_[1] * value);
+    *this = DiagonalMatrixComplexDouble2x2(data_.Get(0) * value,
+                                           data_.Get(1) * value);
     return *this;
   }
 
@@ -99,7 +105,8 @@ class DiagonalMatrixComplexDouble2x2 {
   template <typename T>
   AVX_TARGET DiagonalMatrixComplexDouble2x2& operator/=(T value) noexcept {
     // TODO could use avx
-    *this = DiagonalMatrixComplexDouble2x2(data_[0] / value, data_[1] / value);
+    *this = DiagonalMatrixComplexDouble2x2(data_.Get(0) / value,
+                                           data_.Get(1) / value);
     return *this;
   }
 
@@ -111,8 +118,8 @@ class DiagonalMatrixComplexDouble2x2 {
 
   AVX_TARGET friend std::ostream& operator<<(
       std::ostream& output, DiagonalMatrixComplexDouble2x2 value) {
-    output << "[{" << value[0] << ", " << std::complex<double>{} << "}, {"
-           << std::complex<double>{} << ", " << value[1] << "}]";
+    output << "[{" << value.Get(0) << ", " << std::complex<double>{} << "}, {"
+           << std::complex<double>{} << ", " << value.Get(1) << "}]";
     return output;
   }
 
@@ -151,7 +158,7 @@ class DiagonalMatrixComplexDouble2x2 {
   template <typename T>
   AVX_TARGET friend DiagonalMatrixComplexDouble2x2 operator/(
       DiagonalMatrixComplexDouble2x2 lhs, T rhs) noexcept {
-    return VectorComplexDouble2(lhs.data_[0] / rhs, lhs.data_[1] / rhs);
+    return VectorComplexDouble2(lhs.data_.Get(0) / rhs, lhs.data_.Get(1) / rhs);
   }
 
  private:
@@ -166,12 +173,12 @@ AVX_TARGET inline DiagonalMatrixComplexDouble2x2 HermTranspose(
 /// @returns the sum of the diagonal elements.
 AVX_TARGET inline std::complex<double> Trace(
     DiagonalMatrixComplexDouble2x2 matrix) noexcept {
-  return matrix[0] + matrix[1];
+  return matrix.Get(0) + matrix.Get(1);
 }
 
 /// @returns the Frobenius norm of the matrix.
 AVX_TARGET inline double Norm(DiagonalMatrixComplexDouble2x2 matrix) noexcept {
-  return std::norm(matrix[0]) + std::norm(matrix[1]);
+  return std::norm(matrix.Get(0)) + std::norm(matrix.Get(1));
 }
 
 /// Returns the original diagonal matrix. Can be useful for templated code so

@@ -13,14 +13,14 @@ namespace {
 template <typename MType>
 void CheckClose(const MType& a, const MType& b, double tolerance = 1e-6) {
   // Writing this out makes it easier to debug compared to using a for loop.
-  BOOST_CHECK_CLOSE(b[0].real(), b[0].real(), tolerance);
-  BOOST_CHECK_CLOSE(b[0].imag(), b[0].imag(), tolerance);
-  BOOST_CHECK_CLOSE(b[1].real(), b[1].real(), tolerance);
-  BOOST_CHECK_CLOSE(b[1].imag(), b[1].imag(), tolerance);
-  BOOST_CHECK_CLOSE(b[2].real(), b[2].real(), tolerance);
-  BOOST_CHECK_CLOSE(b[2].imag(), b[2].imag(), tolerance);
-  BOOST_CHECK_CLOSE(b[3].real(), b[3].real(), tolerance);
-  BOOST_CHECK_CLOSE(b[3].imag(), b[3].imag(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(0).real(), b.Get(0).real(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(0).imag(), b.Get(0).imag(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(1).real(), b.Get(1).real(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(1).imag(), b.Get(1).imag(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(2).real(), b.Get(2).real(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(2).imag(), b.Get(2).imag(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(3).real(), b.Get(3).real(), tolerance);
+  BOOST_CHECK_CLOSE(b.Get(3).imag(), b.Get(3).imag(), tolerance);
 }
 }  // namespace
 
@@ -371,36 +371,36 @@ BOOST_AUTO_TEST_CASE(eigen_value_order2_complex) {
 
 BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
   const MC2x2 m = MC2x2::Zero();
-  BOOST_CHECK_EQUAL(m[0].real(), 0.0);
-  BOOST_CHECK_EQUAL(m[0].imag(), 0.0);
-  BOOST_CHECK_EQUAL(m[1].real(), 0.0);
-  BOOST_CHECK_EQUAL(m[1].imag(), 0.0);
-  BOOST_CHECK_EQUAL(m[2].real(), 0.0);
-  BOOST_CHECK_EQUAL(m[2].imag(), 0.0);
-  BOOST_CHECK_EQUAL(m[3].real(), 0.0);
-  BOOST_CHECK_EQUAL(m[3].imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(0).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(0).imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(1).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(1).imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(2).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(2).imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(3).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(3).imag(), 0.0);
 }
 
 BOOST_AUTO_TEST_CASE(construct_initializer_list) {
   MC2x2 a = {1.0, 2.0, 3.0, 4.0};
-  BOOST_CHECK_EQUAL(a[0].real(), 1.0);
-  BOOST_CHECK_EQUAL(a[0].imag(), 0.0);
-  BOOST_CHECK_EQUAL(a[1].real(), 2.0);
-  BOOST_CHECK_EQUAL(a[1].imag(), 0.0);
-  BOOST_CHECK_EQUAL(a[2].real(), 3.0);
-  BOOST_CHECK_EQUAL(a[2].imag(), 0.0);
-  BOOST_CHECK_EQUAL(a[3].real(), 4.0);
-  BOOST_CHECK_EQUAL(a[3].imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(0).real(), 1.0);
+  BOOST_CHECK_EQUAL(a.Get(0).imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(1).real(), 2.0);
+  BOOST_CHECK_EQUAL(a.Get(1).imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(2).real(), 3.0);
+  BOOST_CHECK_EQUAL(a.Get(2).imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(3).real(), 4.0);
+  BOOST_CHECK_EQUAL(a.Get(3).imag(), 0.0);
   MC2x2 b{std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0},
           std::complex<double>{5.0, 6.0}, std::complex<double>{7.0, 8.0}};
-  BOOST_CHECK_EQUAL(b[0].real(), 1.0);
-  BOOST_CHECK_EQUAL(b[0].imag(), 2.0);
-  BOOST_CHECK_EQUAL(b[1].real(), 3.0);
-  BOOST_CHECK_EQUAL(b[1].imag(), 4.0);
-  BOOST_CHECK_EQUAL(b[2].real(), 5.0);
-  BOOST_CHECK_EQUAL(b[2].imag(), 6.0);
-  BOOST_CHECK_EQUAL(b[3].real(), 7.0);
-  BOOST_CHECK_EQUAL(b[3].imag(), 8.0);
+  BOOST_CHECK_EQUAL(b.Get(0).real(), 1.0);
+  BOOST_CHECK_EQUAL(b.Get(0).imag(), 2.0);
+  BOOST_CHECK_EQUAL(b.Get(1).real(), 3.0);
+  BOOST_CHECK_EQUAL(b.Get(1).imag(), 4.0);
+  BOOST_CHECK_EQUAL(b.Get(2).real(), 5.0);
+  BOOST_CHECK_EQUAL(b.Get(2).imag(), 6.0);
+  BOOST_CHECK_EQUAL(b.Get(3).real(), 7.0);
+  BOOST_CHECK_EQUAL(b.Get(3).imag(), 8.0);
 }
 
 BOOST_AUTO_TEST_CASE(evdecomposition) {
@@ -422,12 +422,12 @@ BOOST_AUTO_TEST_CASE(evdecomposition) {
   MC2x2 u(vec1[0], vec2[0], vec1[1], vec2[1]), e(e1, 0, 0, e2);
   MC2x2 res = u.Multiply(e).MultiplyHerm(u);
   for (size_t i = 0; i != 4; ++i)
-    BOOST_CHECK_CLOSE(res[i].real(), r[i].real(), 1e-6);
+    BOOST_CHECK_CLOSE(res.Get(i).real(), r.Get(i).real(), 1e-6);
 
   MC2x2 decomposed = r.DecomposeHermitianEigenvalue();
   decomposed *= decomposed.HermTranspose();
   for (size_t i = 0; i != 4; ++i)
-    BOOST_CHECK_CLOSE(decomposed[i].real(), r[i].real(), 1e-6);
+    BOOST_CHECK_CLOSE(decomposed.Get(i).real(), r.Get(i).real(), 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(herm_transpose) {
@@ -442,7 +442,8 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
                            {b.real(), -b.imag()},
                            {d.real(), -d.imag()}});
   result -= HermTranspose(m);
-  for (size_t i = 0; i != 4; ++i) BOOST_CHECK_LT(std::norm(result[i]), 1e-6);
+  for (size_t i = 0; i != 4; ++i)
+    BOOST_CHECK_LT(std::norm(result.Get(i)), 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(conjugate, *boost::unit_test::tolerance(1e8)) {
@@ -453,10 +454,10 @@ BOOST_AUTO_TEST_CASE(conjugate, *boost::unit_test::tolerance(1e8)) {
 
   const MC2x2 m(a, b, c, d);
   const MC2x2 m_conj = m.Conjugate();
-  BOOST_TEST(m_conj[0] == std::conj(a));
-  BOOST_TEST(m_conj[1] == std::conj(b));
-  BOOST_TEST(m_conj[2] == std::conj(c));
-  BOOST_TEST(m_conj[3] == std::conj(d));
+  BOOST_TEST(m_conj.Get(0) == std::conj(a));
+  BOOST_TEST(m_conj.Get(1) == std::conj(b));
+  BOOST_TEST(m_conj.Get(2) == std::conj(c));
+  BOOST_TEST(m_conj.Get(3) == std::conj(d));
 }
 
 template <typename Num, typename Matrix>
@@ -511,14 +512,14 @@ BOOST_AUTO_TEST_CASE(element_wise_product_double) {
   const MC2x2 a({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
   const MC2x2 b({10.0, 20.0}, {30.0, 40.0}, {50.0, 60.0}, {70.0, 80.0});
   const MC2x2 result = ElementProduct(a, b);
-  BOOST_CHECK_CLOSE(result[0].real(), -20.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[0].imag(), 10.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[1].real(), -60.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[1].imag(), 170.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[2].real(), -100.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[2].imag(), 490.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[3].real(), -140.0, 1e-9);
-  BOOST_CHECK_CLOSE(result[3].imag(), 970.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(0).real(), -20.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(0).imag(), 10.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(1).real(), -60.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(1).imag(), 170.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(2).real(), -100.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(2).imag(), 490.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(3).real(), -140.0, 1e-9);
+  BOOST_CHECK_CLOSE(result.Get(3).imag(), 970.0, 1e-9);
 }
 
 BOOST_AUTO_TEST_CASE(element_wise_product_float) {
@@ -526,14 +527,36 @@ BOOST_AUTO_TEST_CASE(element_wise_product_float) {
   const MC2x2F b({10.0f, 20.0f}, {30.0f, 40.0f}, {50.0f, 60.0f},
                  {70.0f, 80.0f});
   const MC2x2F result = ElementProduct(a, b);
-  BOOST_CHECK_CLOSE(result[0].real(), -20.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[0].imag(), 10.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[1].real(), -60.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[1].imag(), 170.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[2].real(), -100.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[2].imag(), 490.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[3].real(), -140.0f, 1e-6);
-  BOOST_CHECK_CLOSE(result[3].imag(), 970.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(0).real(), -20.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(0).imag(), 10.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(1).real(), -60.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(1).imag(), 170.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(2).real(), -100.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(2).imag(), 490.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(3).real(), -140.0f, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(3).imag(), 970.0f, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(indexing_single) {
+  const MC2x2F a({0.0f, 1.0f}, {2.0f, 3.0f}, {4.0f, 5.0f}, {6.0f, 7.0f});
+  MC2x2F b = MC2x2F::Zero();
+  b.Set(0, a.Get(0));
+  b.Set(1, a.Get(1));
+  b.Set(2, a.Get(2));
+  BOOST_CHECK_NE(a, b);
+  b.Set(3, a.Get(3));
+  BOOST_CHECK_EQUAL(a, b);
+}
+
+BOOST_AUTO_TEST_CASE(indexing_double) {
+  const MC2x2 a({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
+  MC2x2 b = MC2x2::Zero();
+  b.Set(0, a.Get(0));
+  b.Set(1, a.Get(1));
+  b.Set(2, a.Get(2));
+  BOOST_CHECK_NE(a, b);
+  b.Set(3, a.Get(3));
+  BOOST_CHECK_EQUAL(a, b);
 }
 
 #ifndef USE_AVX_MATRIX

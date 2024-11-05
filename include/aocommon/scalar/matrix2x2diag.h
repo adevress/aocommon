@@ -154,10 +154,10 @@ class MC2x2DiagBase {
     return *this;
   }
 
-  const std::complex<ValType>& operator[](size_t index) const {
-    return _values[index];
+  std::complex<ValType> Get(size_t index) const { return _values[index]; }
+  void Set(size_t index, std::complex<ValType> value) {
+    _values[index] = value;
   }
-  std::complex<ValType>& operator[](size_t index) { return _values[index]; }
 
   /**
    * Return MC2x2Base matrix filled with zeros

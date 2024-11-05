@@ -24,8 +24,8 @@ static_assert(std::is_nothrow_move_assignable_v<AvxDiagMC2x2>);
 
 BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
   static_assert(std::is_nothrow_default_constructible_v<AvxDiagMC2x2>);
-  BOOST_TEST(AvxDiagMC2x2::Zero()[0] == (std::complex<double>{0.0, 0.0}));
-  BOOST_TEST(AvxDiagMC2x2::Zero()[1] == (std::complex<double>{0.0, 0.0}));
+  BOOST_TEST(AvxDiagMC2x2::Zero().Get(0) == (std::complex<double>{0.0, 0.0}));
+  BOOST_TEST(AvxDiagMC2x2::Zero().Get(1) == (std::complex<double>{0.0, 0.0}));
 }
 
 BOOST_AUTO_TEST_CASE(constructor_2_complex_double) {
@@ -36,8 +36,8 @@ BOOST_AUTO_TEST_CASE(constructor_2_complex_double) {
   const AvxDiagMC2x2 result{std::complex<double>{-1.0, 1.0},
                             std::complex<double>{3.75, -3.75}};
 
-  BOOST_TEST(result[0] == (std::complex<double>{-1.0, 1.0}));
-  BOOST_TEST(result[1] == (std::complex<double>{3.75, -3.75}));
+  BOOST_TEST(result.Get(0) == (std::complex<double>{-1.0, 1.0}));
+  BOOST_TEST(result.Get(1) == (std::complex<double>{3.75, -3.75}));
 }
 
 BOOST_AUTO_TEST_CASE(constructor_complex_double_pointer) {
@@ -47,8 +47,8 @@ BOOST_AUTO_TEST_CASE(constructor_complex_double_pointer) {
                                         std::complex<double>{3.75, -3.75}};
   const AvxDiagMC2x2 result(input);
 
-  BOOST_TEST((result[0] == std::complex<double>{-1.0, 1.0}));
-  BOOST_TEST((result[1] == std::complex<double>{3.75, -3.75}));
+  BOOST_TEST((result.Get(0) == std::complex<double>{-1.0, 1.0}));
+  BOOST_TEST((result.Get(1) == std::complex<double>{3.75, -3.75}));
 }
 
 BOOST_AUTO_TEST_CASE(data) {
@@ -58,8 +58,8 @@ BOOST_AUTO_TEST_CASE(data) {
                            std::complex<double>{3.75, -3.75}};
   const aocommon::avx::VectorComplexDouble2 result{input.Data()};
 
-  BOOST_TEST((result[0] == std::complex<double>{-1.0, 1.0}));
-  BOOST_TEST((result[1] == std::complex<double>{3.75, -3.75}));
+  BOOST_TEST((result.Get(0) == std::complex<double>{-1.0, 1.0}));
+  BOOST_TEST((result.Get(1) == std::complex<double>{3.75, -3.75}));
 }
 
 BOOST_AUTO_TEST_CASE(conjugate) {
@@ -128,8 +128,8 @@ BOOST_AUTO_TEST_CASE(operator_plus_equal) {
   r += value;
   static_assert(noexcept(r += value));
 
-  BOOST_TEST(r[0] == (std::complex<double>{5.0, 10.0}));
-  BOOST_TEST(r[1] == (std::complex<double>{50.0, 55.0}));
+  BOOST_TEST(r.Get(0) == (std::complex<double>{5.0, 10.0}));
+  BOOST_TEST(r.Get(1) == (std::complex<double>{50.0, 55.0}));
 }
 
 BOOST_AUTO_TEST_CASE(equal) {

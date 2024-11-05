@@ -50,9 +50,27 @@ class VectorComplexFloat4 {
       : data_{VectorFloat8{
             reinterpret_cast<const double*>(std::addressof(vector[0]))}} {}
 
-  AVX_TARGET std::complex<float> operator[](size_t index) const noexcept {
+  AVX_TARGET std::complex<float> Get(size_t index) const noexcept {
     assert(index < 4 && "Index out of bounds.");
     return {data_[2 * index], data_[2 * index + 1]};
+  }
+
+  AVX_TARGET void Set(size_t index, std::complex<float> value) noexcept {
+    assert(index < 4 && "Index out of bounds.");
+    switch (index) {
+      case 0:
+        *this = VectorComplexFloat4(value, Get(1), Get(2), Get(3));
+        break;
+      case 1:
+        *this = VectorComplexFloat4(Get(0), value, Get(2), Get(3));
+        break;
+      case 2:
+        *this = VectorComplexFloat4(Get(0), Get(1), value, Get(3));
+        break;
+      case 3:
+        *this = VectorComplexFloat4(Get(0), Get(1), Get(2), value);
+        break;
+    }
   }
 
   AVX_TARGET explicit operator __m256() const noexcept { return data_.Value(); }
@@ -169,8 +187,8 @@ class VectorComplexFloat4 {
 
   AVX_TARGET friend std::ostream& operator<<(std::ostream& output,
                                              VectorComplexFloat4 value) {
-    output << '[' << value[0] << ", " << value[1] << ", " << value[2] << ", "
-           << value[3] << ']';
+    output << '[' << value.Get(0) << ", " << value.Get(1) << ", "
+           << value.Get(2) << ", " << value.Get(3) << ']';
     return output;
   }
 

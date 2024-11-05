@@ -217,10 +217,10 @@ class Matrix4x4 {
     Matrix4x4 result;
     const size_t posa[4] = {0, 2, 8, 10};
     for (size_t i = 0; i != 4; ++i) {
-      result[posa[i]] = veca[i] * vecb[0];
-      result[posa[i] + 1] = veca[i] * vecb[1];
-      result[posa[i] + 4] = veca[i] * vecb[2];
-      result[posa[i] + 5] = veca[i] * vecb[3];
+      result[posa[i]] = veca.Get(i) * vecb.Get(0);
+      result[posa[i] + 1] = veca.Get(i) * vecb.Get(1);
+      result[posa[i] + 4] = veca.Get(i) * vecb.Get(2);
+      result[posa[i] + 5] = veca.Get(i) * vecb.Get(3);
     }
     return result;
   }

@@ -16,7 +16,7 @@ using AvxMC2x2 = aocommon::avx::MatrixComplexDouble2x2;
 using ScalarMC2x2 = aocommon::scalar::MC2x2Base<double>;
 
 AvxMC2x2 ToAvx(const ScalarMC2x2& input) {
-  return AvxMC2x2(input[0], input[1], input[2], input[3]);
+  return AvxMC2x2(input.Get(0), input.Get(1), input.Get(2), input.Get(3));
 }
 
 // operator[] is tested in other tests.
@@ -30,10 +30,10 @@ BOOST_AUTO_TEST_CASE(constructor_4_complex_doubles) {
 
   const AvxMC2x2 result{{-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
 
-  BOOST_TEST(result[0] == (std::complex<double>{-1.0, 1.0}));
-  BOOST_TEST(result[1] == (std::complex<double>{3.75, -3.75}));
-  BOOST_TEST(result[2] == (std::complex<double>{99.0, -99.0}));
-  BOOST_TEST(result[3] == (std::complex<double>{1.5, -1.5}));
+  BOOST_TEST(result.Get(0) == (std::complex<double>{-1.0, 1.0}));
+  BOOST_TEST(result.Get(1) == (std::complex<double>{3.75, -3.75}));
+  BOOST_TEST(result.Get(2) == (std::complex<double>{99.0, -99.0}));
+  BOOST_TEST(result.Get(3) == (std::complex<double>{1.5, -1.5}));
 }
 
 BOOST_AUTO_TEST_CASE(constructor_complex_float_pointer) {
@@ -43,10 +43,10 @@ BOOST_AUTO_TEST_CASE(constructor_complex_float_pointer) {
       {-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
   const AvxMC2x2 result{input};
 
-  BOOST_TEST(result[0] == (std::complex<double>{-1.0, 1.0}));
-  BOOST_TEST(result[1] == (std::complex<double>{3.75, -3.75}));
-  BOOST_TEST(result[2] == (std::complex<double>{99.0, -99.0}));
-  BOOST_TEST(result[3] == (std::complex<double>{1.5, -1.5}));
+  BOOST_TEST(result.Get(0) == (std::complex<double>{-1.0, 1.0}));
+  BOOST_TEST(result.Get(1) == (std::complex<double>{3.75, -3.75}));
+  BOOST_TEST(result.Get(2) == (std::complex<double>{99.0, -99.0}));
+  BOOST_TEST(result.Get(3) == (std::complex<double>{1.5, -1.5}));
 }
 
 BOOST_AUTO_TEST_CASE(constructor_complex_double_pointer) {
@@ -56,10 +56,10 @@ BOOST_AUTO_TEST_CASE(constructor_complex_double_pointer) {
       {-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
   const AvxMC2x2 result{input};
 
-  BOOST_TEST(result[0] == (std::complex<double>{-1.0, 1.0}));
-  BOOST_TEST(result[1] == (std::complex<double>{3.75, -3.75}));
-  BOOST_TEST(result[2] == (std::complex<double>{99.0, -99.0}));
-  BOOST_TEST(result[3] == (std::complex<double>{1.5, -1.5}));
+  BOOST_TEST(result.Get(0) == (std::complex<double>{-1.0, 1.0}));
+  BOOST_TEST(result.Get(1) == (std::complex<double>{3.75, -3.75}));
+  BOOST_TEST(result.Get(2) == (std::complex<double>{99.0, -99.0}));
+  BOOST_TEST(result.Get(3) == (std::complex<double>{1.5, -1.5}));
 }
 
 BOOST_AUTO_TEST_CASE(conjugate) {
@@ -158,14 +158,14 @@ BOOST_AUTO_TEST_CASE(invert) {
   AvxMC2x2 result = ToAvx(input);
   BOOST_REQUIRE(result.Invert());
 
-  BOOST_CHECK_CLOSE(result[0].real(), expected[0].real(), 1e-3);
-  BOOST_CHECK_CLOSE(result[0].imag(), expected[0].imag(), 1e-3);
-  BOOST_CHECK_CLOSE(result[1].real(), expected[1].real(), 1e-3);
-  BOOST_CHECK_CLOSE(result[1].imag(), expected[1].imag(), 1e-3);
-  BOOST_CHECK_CLOSE(result[2].real(), expected[2].real(), 1e-3);
-  BOOST_CHECK_CLOSE(result[2].imag(), expected[2].imag(), 1e-3);
-  BOOST_CHECK_CLOSE(result[3].real(), expected[3].real(), 1e-3);
-  BOOST_CHECK_CLOSE(result[3].imag(), expected[3].imag(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(0).real(), expected.Get(0).real(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(0).imag(), expected.Get(0).imag(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(1).real(), expected.Get(1).real(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(1).imag(), expected.Get(1).imag(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(2).real(), expected.Get(2).real(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(2).imag(), expected.Get(2).imag(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(3).real(), expected.Get(3).real(), 1e-3);
+  BOOST_CHECK_CLOSE(result.Get(3).imag(), expected.Get(3).imag(), 1e-3);
 }
 
 BOOST_AUTO_TEST_CASE(norm) {
@@ -247,14 +247,14 @@ BOOST_AUTO_TEST_CASE(NaN) {
 
   const AvxMC2x2 value = AvxMC2x2::NaN();
 
-  BOOST_TEST(std::isnan(value[0].real()));
-  BOOST_TEST(std::isnan(value[0].imag()));
-  BOOST_TEST(std::isnan(value[1].real()));
-  BOOST_TEST(std::isnan(value[1].imag()));
-  BOOST_TEST(std::isnan(value[2].real()));
-  BOOST_TEST(std::isnan(value[2].imag()));
-  BOOST_TEST(std::isnan(value[3].real()));
-  BOOST_TEST(std::isnan(value[3].imag()));
+  BOOST_TEST(std::isnan(value.Get(0).real()));
+  BOOST_TEST(std::isnan(value.Get(0).imag()));
+  BOOST_TEST(std::isnan(value.Get(1).real()));
+  BOOST_TEST(std::isnan(value.Get(1).imag()));
+  BOOST_TEST(std::isnan(value.Get(2).real()));
+  BOOST_TEST(std::isnan(value.Get(2).imag()));
+  BOOST_TEST(std::isnan(value.Get(3).real()));
+  BOOST_TEST(std::isnan(value.Get(3).imag()));
 }
 
 BOOST_AUTO_TEST_CASE(operator_plus_equal) {
@@ -265,10 +265,10 @@ BOOST_AUTO_TEST_CASE(operator_plus_equal) {
   r += value;
   static_assert(noexcept(r += value));
 
-  BOOST_TEST(r[0] == (std::complex<double>{5.0, 10.0}));
-  BOOST_TEST(r[1] == (std::complex<double>{50.0, 55.0}));
-  BOOST_TEST(r[2] == (std::complex<double>{500., 505.0}));
-  BOOST_TEST(r[3] == (std::complex<double>{5000., 5005.0}));
+  BOOST_TEST(r.Get(0) == (std::complex<double>{5.0, 10.0}));
+  BOOST_TEST(r.Get(1) == (std::complex<double>{50.0, 55.0}));
+  BOOST_TEST(r.Get(2) == (std::complex<double>{500., 505.0}));
+  BOOST_TEST(r.Get(3) == (std::complex<double>{5000., 5005.0}));
 }
 
 BOOST_AUTO_TEST_CASE(operator_minus_equal) {
@@ -279,10 +279,10 @@ BOOST_AUTO_TEST_CASE(operator_minus_equal) {
   r -= value;
   static_assert(noexcept(r -= value));
 
-  BOOST_TEST(r[0] == (std::complex<double>{-3, -6}));
-  BOOST_TEST(r[1] == (std::complex<double>{-30, -33}));
-  BOOST_TEST(r[2] == (std::complex<double>{-300, -303}));
-  BOOST_TEST(r[3] == (std::complex<double>{-3000, -3003}));
+  BOOST_TEST(r.Get(0) == (std::complex<double>{-3, -6}));
+  BOOST_TEST(r.Get(1) == (std::complex<double>{-30, -33}));
+  BOOST_TEST(r.Get(2) == (std::complex<double>{-300, -303}));
+  BOOST_TEST(r.Get(3) == (std::complex<double>{-3000, -3003}));
 }
 
 BOOST_AUTO_TEST_CASE(operator_plus) {
@@ -293,10 +293,10 @@ BOOST_AUTO_TEST_CASE(operator_plus) {
   const AvxMC2x2 r = lhs + rhs;
   static_assert(noexcept(lhs + rhs));
 
-  BOOST_TEST(r[0] == (std::complex<double>{5.0, 10.0}));
-  BOOST_TEST(r[1] == (std::complex<double>{50.0, 55.0}));
-  BOOST_TEST(r[2] == (std::complex<double>{500., 505.0}));
-  BOOST_TEST(r[3] == (std::complex<double>{5000., 5005.0}));
+  BOOST_TEST(r.Get(0) == (std::complex<double>{5.0, 10.0}));
+  BOOST_TEST(r.Get(1) == (std::complex<double>{50.0, 55.0}));
+  BOOST_TEST(r.Get(2) == (std::complex<double>{500., 505.0}));
+  BOOST_TEST(r.Get(3) == (std::complex<double>{5000., 5005.0}));
 }
 
 BOOST_AUTO_TEST_CASE(operator_minus) {
@@ -307,10 +307,10 @@ BOOST_AUTO_TEST_CASE(operator_minus) {
   const AvxMC2x2 r = lhs - rhs;
   static_assert(noexcept(lhs - rhs));
 
-  BOOST_TEST(r[0] == (std::complex<double>{-3, -6}));
-  BOOST_TEST(r[1] == (std::complex<double>{-30, -33}));
-  BOOST_TEST(r[2] == (std::complex<double>{-300, -303}));
-  BOOST_TEST(r[3] == (std::complex<double>{-3000, -3003}));
+  BOOST_TEST(r.Get(0) == (std::complex<double>{-3, -6}));
+  BOOST_TEST(r.Get(1) == (std::complex<double>{-30, -33}));
+  BOOST_TEST(r.Get(2) == (std::complex<double>{-300, -303}));
+  BOOST_TEST(r.Get(3) == (std::complex<double>{-3000, -3003}));
 }
 
 BOOST_AUTO_TEST_CASE(multiply) {
@@ -322,14 +322,14 @@ BOOST_AUTO_TEST_CASE(multiply) {
     static_assert(noexcept(lhs * rhs));
     const AvxMC2x2 r = lhs * rhs;
 
-    BOOST_CHECK_CLOSE(r[0].real(), -456, 1e-6);
-    BOOST_CHECK_CLOSE(r[0].imag(), 8456, 1e-6);
-    BOOST_CHECK_CLOSE(r[1].real(), -4092, 1e-6);
-    BOOST_CHECK_CLOSE(r[1].imag(), 84164, 1e-6);
-    BOOST_CHECK_CLOSE(r[2].real(), -4812, 1e-6);
-    BOOST_CHECK_CLOSE(r[2].imag(), 805604, 1e-6);
-    BOOST_CHECK_CLOSE(r[3].real(), -8448, 1e-6);
-    BOOST_CHECK_CLOSE(r[3].imag(), 8016440, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(0).real(), -456, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(0).imag(), 8456, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(1).real(), -4092, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(1).imag(), 84164, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(2).real(), -4812, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(2).imag(), 805604, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(3).real(), -8448, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(3).imag(), 8016440, 1e-6);
   }
 
   // Emulate Matrix * Diagonal Matrix
@@ -340,14 +340,14 @@ BOOST_AUTO_TEST_CASE(multiply) {
 
     const AvxMC2x2 r = lhs * rhs;
 
-    BOOST_CHECK_CLOSE(r[0].real(), -12, 1e-6);
-    BOOST_CHECK_CLOSE(r[0].imag(), 16, 1e-6);
-    BOOST_CHECK_CLOSE(r[1].real(), -4044, 1e-6);
-    BOOST_CHECK_CLOSE(r[1].imag(), 84040, 1e-6);
-    BOOST_CHECK_CLOSE(r[2].real(), -408, 1e-6);
-    BOOST_CHECK_CLOSE(r[2].imag(), 1204, 1e-6);
-    BOOST_CHECK_CLOSE(r[3].real(), -8004, 1e-6);
-    BOOST_CHECK_CLOSE(r[3].imag(), 8008000, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(0).real(), -12, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(0).imag(), 16, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(1).real(), -4044, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(1).imag(), 84040, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(2).real(), -408, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(2).imag(), 1204, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(3).real(), -8004, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(3).imag(), 8008000, 1e-6);
   }
 
   // Emulate Diagonal Matrix * Matrix
@@ -359,14 +359,14 @@ BOOST_AUTO_TEST_CASE(multiply) {
     static_assert(noexcept(lhs * rhs));
     const AvxMC2x2 r = lhs * rhs;
 
-    BOOST_CHECK_CLOSE(r[0].real(), -12, 1e-6);
-    BOOST_CHECK_CLOSE(r[0].imag(), 16, 1e-6);
-    BOOST_CHECK_CLOSE(r[1].real(), -48, 1e-6);
-    BOOST_CHECK_CLOSE(r[1].imag(), 124, 1e-6);
-    BOOST_CHECK_CLOSE(r[2].real(), -4404, 1e-6);
-    BOOST_CHECK_CLOSE(r[2].imag(), 804400, 1e-6);
-    BOOST_CHECK_CLOSE(r[3].real(), -8004, 1e-6);
-    BOOST_CHECK_CLOSE(r[3].imag(), 8008000, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(0).real(), -12, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(0).imag(), 16, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(1).real(), -48, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(1).imag(), 124, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(2).real(), -4404, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(2).imag(), 804400, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(3).real(), -8004, 1e-6);
+    BOOST_CHECK_CLOSE(r.Get(3).imag(), 8008000, 1e-6);
   }
 }
 
@@ -379,14 +379,14 @@ BOOST_AUTO_TEST_CASE(operator_multiply_equal) {
     static_assert(noexcept(value *= rhs));
     value *= rhs;
 
-    BOOST_CHECK_CLOSE(value[0].real(), -456, 1e-6);
-    BOOST_CHECK_CLOSE(value[0].imag(), 8456, 1e-6);
-    BOOST_CHECK_CLOSE(value[1].real(), -4092, 1e-6);
-    BOOST_CHECK_CLOSE(value[1].imag(), 84164, 1e-6);
-    BOOST_CHECK_CLOSE(value[2].real(), -4812, 1e-6);
-    BOOST_CHECK_CLOSE(value[2].imag(), 805604, 1e-6);
-    BOOST_CHECK_CLOSE(value[3].real(), -8448, 1e-6);
-    BOOST_CHECK_CLOSE(value[3].imag(), 8016440, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(0).real(), -456, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(0).imag(), 8456, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(1).real(), -4092, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(1).imag(), 84164, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(2).real(), -4812, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(2).imag(), 805604, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(3).real(), -8448, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(3).imag(), 8016440, 1e-6);
   }
 
   // Emulate Matrix * Diagonal Matrix
@@ -397,14 +397,14 @@ BOOST_AUTO_TEST_CASE(operator_multiply_equal) {
 
     value *= rhs;
 
-    BOOST_CHECK_CLOSE(value[0].real(), -12, 1e-6);
-    BOOST_CHECK_CLOSE(value[0].imag(), 16, 1e-6);
-    BOOST_CHECK_CLOSE(value[1].real(), -4044, 1e-6);
-    BOOST_CHECK_CLOSE(value[1].imag(), 84040, 1e-6);
-    BOOST_CHECK_CLOSE(value[2].real(), -408, 1e-6);
-    BOOST_CHECK_CLOSE(value[2].imag(), 1204, 1e-6);
-    BOOST_CHECK_CLOSE(value[3].real(), -8004, 1e-6);
-    BOOST_CHECK_CLOSE(value[3].imag(), 8008000, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(0).real(), -12, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(0).imag(), 16, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(1).real(), -4044, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(1).imag(), 84040, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(2).real(), -408, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(2).imag(), 1204, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(3).real(), -8004, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(3).imag(), 8008000, 1e-6);
   }
 
   // Emulate Diagonal Matrix * Matrix
@@ -415,14 +415,14 @@ BOOST_AUTO_TEST_CASE(operator_multiply_equal) {
 
     value *= rhs;
 
-    BOOST_CHECK_CLOSE(value[0].real(), -12, 1e-6);
-    BOOST_CHECK_CLOSE(value[0].imag(), 16, 1e-6);
-    BOOST_CHECK_CLOSE(value[1].real(), -48, 1e-6);
-    BOOST_CHECK_CLOSE(value[1].imag(), 124, 1e-6);
-    BOOST_CHECK_CLOSE(value[2].real(), -4404, 1e-6);
-    BOOST_CHECK_CLOSE(value[2].imag(), 804400, 1e-6);
-    BOOST_CHECK_CLOSE(value[3].real(), -8004, 1e-6);
-    BOOST_CHECK_CLOSE(value[3].imag(), 8008000, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(0).real(), -12, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(0).imag(), 16, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(1).real(), -48, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(1).imag(), 124, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(2).real(), -4404, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(2).imag(), 804400, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(3).real(), -8004, 1e-6);
+    BOOST_CHECK_CLOSE(value.Get(3).imag(), 8008000, 1e-6);
   }
 }
 
@@ -434,14 +434,14 @@ BOOST_AUTO_TEST_CASE(multiply_matrix_and_value) {
   static_assert(noexcept(lhs * rhs));
   const AvxMC2x2 r = lhs * rhs;
 
-  BOOST_CHECK_CLOSE(r[0].real(), -12, 1e-6);
-  BOOST_CHECK_CLOSE(r[0].imag(), 16, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].real(), -48, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].imag(), 124, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].real(), -408, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].imag(), 1204, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].real(), -4008, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].imag(), 12004, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).real(), -12, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).imag(), 16, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).real(), -48, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).imag(), 124, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).real(), -408, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).imag(), 1204, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).real(), -4008, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).imag(), 12004, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(multiply_value_and_matrix) {
@@ -452,14 +452,14 @@ BOOST_AUTO_TEST_CASE(multiply_value_and_matrix) {
   static_assert(noexcept(lhs * rhs));
   const AvxMC2x2 r = lhs * rhs;
 
-  BOOST_CHECK_CLOSE(r[0].real(), -12, 1e-6);
-  BOOST_CHECK_CLOSE(r[0].imag(), 16, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].real(), -48, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].imag(), 124, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].real(), -408, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].imag(), 1204, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].real(), -4008, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].imag(), 12004, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).real(), -12, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).imag(), 16, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).real(), -48, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).imag(), 124, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).real(), -408, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).imag(), 1204, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).real(), -4008, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).imag(), 12004, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(multiply_diagonal_matrix_and_matrix) {
@@ -471,14 +471,14 @@ BOOST_AUTO_TEST_CASE(multiply_diagonal_matrix_and_matrix) {
   static_assert(noexcept(lhs * rhs));
   const AvxMC2x2 r = lhs * rhs;
 
-  BOOST_CHECK_CLOSE(r[0].real(), -12, 1e-6);
-  BOOST_CHECK_CLOSE(r[0].imag(), 16, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].real(), -48, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].imag(), 124, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].real(), -4404, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].imag(), 804400, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].real(), -8004, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].imag(), 8008000, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).real(), -12, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).imag(), 16, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).real(), -48, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).imag(), 124, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).real(), -4404, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).imag(), 804400, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).real(), -8004, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).imag(), 8008000, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(multiply_matrix_and_diagonal_matrix) {
@@ -489,14 +489,14 @@ BOOST_AUTO_TEST_CASE(multiply_matrix_and_diagonal_matrix) {
   static_assert(noexcept(lhs * rhs));
   const AvxMC2x2 r = lhs * rhs;
 
-  BOOST_CHECK_CLOSE(r[0].real(), -12, 1e-6);
-  BOOST_CHECK_CLOSE(r[0].imag(), 16, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].real(), -4044, 1e-6);
-  BOOST_CHECK_CLOSE(r[1].imag(), 84040, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].real(), -408, 1e-6);
-  BOOST_CHECK_CLOSE(r[2].imag(), 1204, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].real(), -8004, 1e-6);
-  BOOST_CHECK_CLOSE(r[3].imag(), 8008000, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).real(), -12, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(0).imag(), 16, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).real(), -4044, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(1).imag(), 84040, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).real(), -408, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(2).imag(), 1204, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).real(), -8004, 1e-6);
+  BOOST_CHECK_CLOSE(r.Get(3).imag(), 8008000, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(equal) {

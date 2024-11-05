@@ -53,9 +53,14 @@ class MatrixComplexFloat2x2 {
   AVX_TARGET explicit MatrixComplexFloat2x2(
       const MatrixComplexDouble2x2& matrix) noexcept;
 
-  AVX_TARGET std::complex<float> operator[](size_t index) const noexcept {
+  AVX_TARGET const std::complex<float> Get(size_t index) const noexcept {
     assert(index < 4 && "Index out of bounds.");
-    return data_[index];
+    return data_.Get(index);
+  }
+
+  AVX_TARGET void Set(size_t index, std::complex<float> value) noexcept {
+    assert(index < 4 && "Index out of bounds.");
+    data_.Set(index, value);
   }
 
   AVX_TARGET MatrixComplexFloat2x2 Conjugate() const noexcept {
@@ -64,7 +69,8 @@ class MatrixComplexFloat2x2 {
 
   AVX_TARGET MatrixComplexFloat2x2 Transpose() const noexcept {
     // Note the compiler uses intrinsics without assistance.
-    return MatrixComplexFloat2x2{data_[0], data_[2], data_[1], data_[3]};
+    return MatrixComplexFloat2x2{data_.Get(0), data_.Get(2), data_.Get(1),
+                                 data_.Get(3)};
   }
 
   AVX_TARGET explicit operator __m256() const noexcept {
@@ -152,12 +158,12 @@ class MatrixComplexFloat2x2 {
     //       | s1            | s2            |
     //
 
-    VectorComplexFloat4 c1{lhs[0], lhs[0], lhs[2], lhs[2]};
-    VectorComplexFloat4 c2{rhs[0], rhs[1], rhs[0], rhs[1]};
+    VectorComplexFloat4 c1{lhs.Get(0), lhs.Get(0), lhs.Get(2), lhs.Get(2)};
+    VectorComplexFloat4 c2{rhs.Get(0), rhs.Get(1), rhs.Get(0), rhs.Get(1)};
     VectorComplexFloat4 s1 = c1 * c2;
 
-    VectorComplexFloat4 c3{lhs[1], lhs[1], lhs[3], lhs[3]};
-    VectorComplexFloat4 c4{rhs[2], rhs[3], rhs[2], rhs[3]};
+    VectorComplexFloat4 c3{lhs.Get(1), lhs.Get(1), lhs.Get(3), lhs.Get(3)};
+    VectorComplexFloat4 c4{rhs.Get(2), rhs.Get(3), rhs.Get(2), rhs.Get(3)};
     VectorComplexFloat4 s2 = c3 * c4;
 
     return s1 + s2;
@@ -174,19 +180,19 @@ class MatrixComplexFloat2x2 {
   }
 
   AVX_TARGET DiagonalMatrixComplexFloat2x2 Diagonal() const noexcept {
-    return VectorComplexFloat2{data_[0], data_[3]};
+    return VectorComplexFloat2{data_.Get(0), data_.Get(3)};
   }
 
   AVX_TARGET bool Invert() noexcept {
     // Note it would be possible to optimize further.
-    VectorComplexFloat2 a{data_[0], data_[1]};
-    VectorComplexFloat2 b{data_[3], data_[2]};
+    VectorComplexFloat2 a{data_.Get(0), data_.Get(1)};
+    VectorComplexFloat2 b{data_.Get(3), data_.Get(2)};
     VectorComplexFloat2 c = a * b;
 
-    std::complex<float> d = c[0] - c[1];
+    std::complex<float> d = c.Get(0) - c.Get(1);
     if (d == std::complex<float>{}) return false;
 
-    float n = std::norm(d);
+    const float n = std::norm(d);
     d.imag(-d.imag());
     __m256 reciprocal = _mm256_setr_ps(d.real(), d.imag(), d.real(), d.imag(),
                                        d.real(), d.imag(), d.real(), d.imag());
@@ -254,8 +260,8 @@ class MatrixComplexFloat2x2 {
 
   AVX_TARGET friend std::ostream& operator<<(std::ostream& output,
                                              MatrixComplexFloat2x2 value) {
-    output << "[{" << value[0] << ", " << value[1] << "}, {" << value[2] << ", "
-           << value[3] << "}]";
+    output << "[{" << value.Get(0) << ", " << value.Get(1) << "}, {"
+           << value.Get(2) << ", " << value.Get(3) << "}]";
     return output;
   }
 
@@ -266,8 +272,8 @@ class MatrixComplexFloat2x2 {
   template <typename Scalar>
   AVX_TARGET MatrixComplexFloat2x2& operator/=(Scalar scalar) {
     // TODO could be explicitly vectorized
-    data_ = VectorComplexFloat4(data_[0] / scalar, data_[1] / scalar,
-                                data_[2] / scalar, data_[3] / scalar);
+    data_ = VectorComplexFloat4(data_.Get(0) / scalar, data_.Get(1) / scalar,
+                                data_.Get(2) / scalar, data_.Get(3) / scalar);
     return *this;
   }
 
@@ -279,8 +285,8 @@ class MatrixComplexFloat2x2 {
   }
 
   AVX_TARGET std::complex<float> DoubleDot(MatrixComplexFloat2x2 rhs) const {
-    return (*this)[0] * rhs[0] + (*this)[1] * rhs[1] + (*this)[2] * rhs[2] +
-           (*this)[3] * rhs[3];
+    return (*this).Get(0) * rhs.Get(0) + (*this).Get(1) * rhs.Get(1) +
+           (*this).Get(2) * rhs.Get(2) + (*this).Get(3) * rhs.Get(3);
   }
 
   /**

@@ -245,20 +245,20 @@ class HMatrix4x4 {
     HMatrix4x4 result;
 
     // top left submatrix
-    result._data[0] = (hma[0] * hmb[0]).real();
-    result.SetComplex(1, hma[0] * hmb[2]);
-    result._data[3] = (hma[0] * hmb[3]).real();
+    result._data[0] = (hma.Get(0) * hmb.Get(0)).real();
+    result.SetComplex(1, hma.Get(0) * hmb.Get(2));
+    result._data[3] = (hma.Get(0) * hmb.Get(3)).real();
 
     // bottom left submatrix
-    result.SetComplex(4, hma[2] * hmb[0]);
-    result.SetComplex(6, hma[2] * hmb[1]);
-    result.SetComplex(9, hma[2] * hmb[2]);
-    result.SetComplex(11, hma[2] * hmb[3]);
+    result.SetComplex(4, hma.Get(2) * hmb.Get(0));
+    result.SetComplex(6, hma.Get(2) * hmb.Get(1));
+    result.SetComplex(9, hma.Get(2) * hmb.Get(2));
+    result.SetComplex(11, hma.Get(2) * hmb.Get(3));
 
     // bottom right submatrix
-    result._data[8] = (hma[3] * hmb[0]).real();
-    result.SetComplex(13, hma[3] * hmb[2]);
-    result._data[15] = (hma[3] * hmb[3]).real();
+    result._data[8] = (hma.Get(3) * hmb.Get(0)).real();
+    result.SetComplex(13, hma.Get(3) * hmb.Get(2));
+    result._data[15] = (hma.Get(3) * hmb.Get(3)).real();
 
     return result;
   }

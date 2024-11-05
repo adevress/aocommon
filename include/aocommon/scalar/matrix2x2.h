@@ -614,10 +614,8 @@ class MC2x2Base {
     return *this;
   }
 
-  const std::complex<ValType>& operator[](size_t index) const {
-    return Data()[index];
-  }
-  std::complex<ValType>& operator[](size_t index) { return Data()[index]; }
+  std::complex<ValType> Get(size_t index) const { return Data()[index]; }
+  void Set(size_t index, std::complex<ValType> value) { Data()[index] = value; }
 
   /**
    * Indexes the values as real values instead of complex values. This means
@@ -933,7 +931,7 @@ MC2x2Base<ValType> HermTranspose(const MC2x2Base<ValType>& matrix) {
  */
 template <typename ValType>
 std::complex<ValType> Trace(const MC2x2Base<ValType>& matrix) {
-  return matrix[0] + matrix[3];
+  return matrix.Get(0) + matrix.Get(3);
 }
 
 /**
@@ -943,8 +941,8 @@ std::complex<ValType> Trace(const MC2x2Base<ValType>& matrix) {
  */
 template <typename ValType>
 ValType Norm(const MC2x2Base<ValType>& matrix) {
-  return std::norm(matrix[0]) + std::norm(matrix[1]) + std::norm(matrix[2]) +
-         std::norm(matrix[3]);
+  return std::norm(matrix.Get(0)) + std::norm(matrix.Get(1)) +
+         std::norm(matrix.Get(2)) + std::norm(matrix.Get(3));
 }
 
 /**
@@ -953,8 +951,8 @@ ValType Norm(const MC2x2Base<ValType>& matrix) {
 template <typename ValType>
 MC2x2Base<ValType> ElementProduct(const MC2x2Base<ValType>& lhs,
                                   const MC2x2Base<ValType>& rhs) {
-  return MC2x2Base<ValType>(lhs[0] * rhs[0], lhs[1] * rhs[1], lhs[2] * rhs[2],
-                            lhs[3] * rhs[3]);
+  return MC2x2Base<ValType>(lhs.Get(0) * rhs.Get(0), lhs.Get(1) * rhs.Get(1),
+                            lhs.Get(2) * rhs.Get(2), lhs.Get(3) * rhs.Get(3));
 }
 
 }  // namespace aocommon::scalar
@@ -964,7 +962,7 @@ MC2x2Base<ValType> ElementProduct(const MC2x2Base<ValType>& lhs,
 template <typename ValType>
 constexpr aocommon::scalar::MC2x2Base<ValType>::MC2x2Base(
     const aocommon::scalar::MC2x2DiagBase<ValType>& diag)
-    : values_{diag[0].real(), diag[0].imag(), 0.0, 0.0, 0.0, 0.0,
-              diag[1].real(), diag[1].imag()} {}
+    : values_{diag.Get(0).real(), diag.Get(0).imag(), 0.0, 0.0, 0.0, 0.0,
+              diag.Get(1).real(), diag.Get(1).imag()} {}
 
 #endif
