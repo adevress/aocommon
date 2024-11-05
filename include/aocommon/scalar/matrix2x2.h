@@ -728,8 +728,8 @@ class MC2x2Base {
    * See https://en.wikipedia.org/wiki/Dyadics#Double-dot_product
    */
   std::complex<ValType> DoubleDot(const MC2x2Base<ValType>& rhs) const {
-    return Data()[0] * rhs[0] + Data()[1] * rhs[1] + Data()[2] * rhs[2] +
-           Data()[3] * rhs[3];
+    return Data()[0] * rhs.Get(0) + Data()[1] * rhs.Get(1) +
+           Data()[2] * rhs.Get(2) + Data()[3] * rhs.Get(3);
   }
 
   /**
@@ -912,8 +912,8 @@ class MC2x2Base {
 template <typename ValType>
 std::ostream& operator<<(std::ostream& output,
                          const MC2x2Base<ValType>& value) {
-  output << "[{" << value[0] << ", " << value[1] << "}, {" << value[2] << ", "
-         << value[3] << "}]";
+  output << "[{" << value.Get(0) << ", " << value.Get(1) << "}, {"
+         << value.Get(2) << ", " << value.Get(3) << "}]";
   return output;
 }
 
@@ -922,8 +922,8 @@ std::ostream& operator<<(std::ostream& output,
  */
 template <typename ValType>
 MC2x2Base<ValType> HermTranspose(const MC2x2Base<ValType>& matrix) {
-  return MC2x2Base<ValType>(std::conj(matrix[0]), std::conj(matrix[2]),
-                            std::conj(matrix[1]), std::conj(matrix[3]));
+  return MC2x2Base<ValType>(std::conj(matrix.Get(0)), std::conj(matrix.Get(2)),
+                            std::conj(matrix.Get(1)), std::conj(matrix.Get(3)));
 }
 
 /**

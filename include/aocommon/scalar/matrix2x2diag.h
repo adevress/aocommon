@@ -192,7 +192,8 @@ class MC2x2DiagBase {
    * Matrix multiplication, alias for the overloaded * operator
    */
   MC2x2DiagBase<ValType> Multiply(const MC2x2DiagBase<ValType>& rhs) const {
-    return MC2x2DiagBase<ValType>(_values[0] * rhs[0], _values[1] * rhs[1]);
+    return MC2x2DiagBase<ValType>(_values[0] * rhs.Get(0),
+                                  _values[1] * rhs.Get(1));
   }
 
   /**
@@ -228,8 +229,9 @@ class MC2x2DiagBase {
 template <typename ValType>
 scalar::MC2x2Base<ValType> operator*(const MC2x2DiagBase<ValType>& lhs,
                                      const scalar::MC2x2Base<ValType>& rhs) {
-  return scalar::MC2x2Base<ValType>(lhs[0] * rhs[0], lhs[0] * rhs[1],
-                                    lhs[1] * rhs[2], lhs[1] * rhs[3]);
+  return scalar::MC2x2Base<ValType>(
+      lhs.Get(0) * rhs.Get(0), lhs.Get(0) * rhs.Get(1), lhs.Get(1) * rhs.Get(2),
+      lhs.Get(1) * rhs.Get(3));
 }
 
 /**
@@ -238,8 +240,9 @@ scalar::MC2x2Base<ValType> operator*(const MC2x2DiagBase<ValType>& lhs,
 template <typename ValType>
 scalar::MC2x2Base<ValType> operator*(const scalar::MC2x2Base<ValType>& lhs,
                                      const MC2x2DiagBase<ValType>& rhs) {
-  return scalar::MC2x2Base<ValType>(lhs[0] * rhs[0], lhs[1] * rhs[1],
-                                    lhs[2] * rhs[0], lhs[3] * rhs[1]);
+  return scalar::MC2x2Base<ValType>(
+      lhs.Get(0) * rhs.Get(0), lhs.Get(1) * rhs.Get(1), lhs.Get(2) * rhs.Get(0),
+      lhs.Get(3) * rhs.Get(1));
 }
 
 /**
@@ -248,8 +251,8 @@ scalar::MC2x2Base<ValType> operator*(const scalar::MC2x2Base<ValType>& lhs,
 template <typename ValType>
 std::ostream& operator<<(std::ostream& output,
                          const MC2x2DiagBase<ValType>& value) {
-  output << "[{" << value[0] << ", " << std::complex<float>{0.0} << "}, {"
-         << std::complex<float>{0.0} << ", " << value[1] << "}]";
+  output << "[{" << value.Get(0) << ", " << std::complex<float>{0.0} << "}, {"
+         << std::complex<float>{0.0} << ", " << value.Get(1) << "}]";
   return output;
 }
 
@@ -258,7 +261,7 @@ std::ostream& operator<<(std::ostream& output,
  */
 template <typename ValType>
 MC2x2DiagBase<ValType> Diagonal(const scalar::MC2x2Base<ValType>& matrix) {
-  return MC2x2DiagBase<ValType>(matrix[0], matrix[3]);
+  return MC2x2DiagBase<ValType>(matrix.Get(0), matrix.Get(3));
 }
 
 template <typename ValType>
@@ -270,13 +273,13 @@ inline MC2x2DiagBase<ValType> HermTranspose(
 /// @returns the sum of the diagonal elements.
 template <typename ValType>
 inline std::complex<float> Trace(MC2x2DiagBase<ValType> matrix) noexcept {
-  return matrix[0] + matrix[1];
+  return matrix.Get(0) + matrix.Get(1);
 }
 
 /// @returns the Frobenius norm of the matrix.
 template <typename ValType>
 inline float Norm(MC2x2DiagBase<ValType> matrix) noexcept {
-  return std::norm(matrix[0]) + std::norm(matrix[1]);
+  return std::norm(matrix.Get(0)) + std::norm(matrix.Get(1));
 }
 
 /// Returns the original diagonal matrix. Can be useful for templated code so
