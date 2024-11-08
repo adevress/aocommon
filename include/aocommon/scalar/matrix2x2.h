@@ -2,6 +2,7 @@
 #define AOCOMMON_SCALAR_MATRIX_2X2_H_
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <complex>
@@ -467,17 +468,40 @@ class MC2x2Base {
   constexpr MC2x2Base(const MC2x2Base& source) = default;
 
   template <typename OtherValType>
-  MC2x2Base(const MC2x2Base<OtherValType>& source) {
-    Matrix2x2::Assign(Data(), source.Data());
-  }
+  MC2x2Base(const MC2x2Base<OtherValType>& source)
+      : values_{source.Get(0).real(), source.Get(0).imag(),
+                source.Get(1).real(), source.Get(1).imag(),
+                source.Get(2).real(), source.Get(2).imag(),
+                source.Get(3).real(), source.Get(3).imag()} {}
 
   /**
-   * Construct MC2x2Base object from (length 4) data buffer.
+   * Construct MC2x2Base object from (length 4) data buffer with real values.
    */
-  template <typename T>
-  explicit MC2x2Base(const T source[4]) {
-    Matrix2x2::Assign(Data(), source);
-  }
+  explicit constexpr MC2x2Base(const float source[4])
+      : values_{source[0], 0.0, source[1], 0.0,
+                source[2], 0.0, source[3], 0.0} {}
+  /**
+   * Construct MC2x2Base object from (length 4) data buffer with complex values.
+   */
+  explicit constexpr MC2x2Base(const std::complex<float> source[4])
+      : values_{source[0].real(), source[0].imag(), source[1].real(),
+                source[1].imag(), source[2].real(), source[2].imag(),
+                source[3].real(), source[3].imag()} {}
+  /**
+   * Construct MC2x2Base object from (length 4) data buffer with real values.
+   */
+  explicit constexpr MC2x2Base(const double source[4])
+      : values_{ValType(source[0]), ValType(0.0),       ValType(source[1]),
+                ValType(0.0),       ValType(source[2]), ValType(0.0),
+                ValType(source[3]), ValType(0.0)} {}
+  /**
+   * Construct MC2x2Base object from (length 4) data buffer with complex values.
+   */
+  explicit constexpr MC2x2Base(const std::complex<double> source[4])
+      : values_{ValType(source[0].real()), ValType(source[0].imag()),
+                ValType(source[1].real()), ValType(source[1].imag()),
+                ValType(source[2].real()), ValType(source[2].imag()),
+                ValType(source[3].real()), ValType(source[3].imag())} {}
 
   /**
    * Construct MC2x2Base object from four real values. Internally, values are
@@ -506,7 +530,18 @@ class MC2x2Base {
    */
   MC2x2Base(std::initializer_list<ValType> list) {
     assert(list.size() == 4);
-    std::copy_n(list.begin(), 4, Data());
+    typename std::initializer_list<ValType>::const_iterator i = list.begin();
+    values_[0] = *i;
+    values_[1] = 0.0;
+    ++i;
+    values_[2] = *i;
+    values_[3] = 0.0;
+    ++i;
+    values_[4] = *i;
+    values_[5] = 0.0;
+    ++i;
+    values_[6] = *i;
+    values_[7] = 0.0;
   }
 
   /**
@@ -514,48 +549,67 @@ class MC2x2Base {
    */
   MC2x2Base(std::initializer_list<std::complex<ValType>> list) {
     assert(list.size() == 4);
-    std::copy_n(list.begin(), 4, Data());
+    typename std::initializer_list<std::complex<ValType>>::const_iterator i =
+        list.begin();
+    values_[0] = i->real();
+    values_[1] = i->imag();
+    ++i;
+    values_[2] = i->real();
+    values_[3] = i->imag();
+    ++i;
+    values_[4] = i->real();
+    values_[5] = i->imag();
+    ++i;
+    values_[6] = i->real();
+    values_[7] = i->imag();
   }
 
   MC2x2Base<ValType>& operator=(const MC2x2Base<ValType>& source) = default;
 
   MC2x2Base<ValType> operator+(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base<ValType> result(*this);
-    Matrix2x2::Add(result.Data(), rhs.Data());
+    MC2x2Base<ValType> result;
+    std::transform(std::begin(values_), std::end(values_),
+                   std::begin(rhs.values_), std::begin(result.values_),
+                   std::plus<ValType>());
     return result;
   }
 
   MC2x2Base<ValType>& operator+=(const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::Add(Data(), rhs.Data());
-    return *this;
-  }
-
-  MC2x2Base<ValType>& operator-=(const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::Subtract(Data(), rhs.Data());
+    std::transform(std::begin(values_), std::end(values_),
+                   std::begin(rhs.values_), std::begin(values_),
+                   std::plus<ValType>());
     return *this;
   }
 
   MC2x2Base<ValType> operator-(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base<ValType> result = *this;
-    Matrix2x2::Subtract(result.Data(), rhs.Data());
+    MC2x2Base<ValType> result;
+    std::transform(std::begin(values_), std::end(values_),
+                   std::begin(rhs.values_), std::begin(result.values_),
+                   std::minus<ValType>());
     return result;
   }
 
+  MC2x2Base<ValType>& operator-=(const MC2x2Base<ValType>& rhs) {
+    std::transform(std::begin(values_), std::end(values_),
+                   std::begin(rhs.values_), std::begin(values_),
+                   std::minus<ValType>());
+    return *this;
+  }
+
   MC2x2Base<ValType>& operator*=(const MC2x2Base<ValType>& rhs) {
-    MC2x2Base<ValType> lhs(*this);
-    Matrix2x2::ATimesB(Data(), lhs.Data(), rhs.Data());
+    *this = *this * rhs;
     return *this;
   }
 
   MC2x2Base<ValType> operator*(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base<ValType> dest;
-    Matrix2x2::ATimesB(dest.Data(), Data(), rhs.Data());
-    return dest;
+    return MC2x2Base<ValType>{Get(0) * rhs.Get(0) + Get(1) * rhs.Get(2),
+                              Get(0) * rhs.Get(1) + Get(1) * rhs.Get(3),
+                              Get(2) * rhs.Get(0) + Get(3) * rhs.Get(2),
+                              Get(2) * rhs.Get(1) + Get(3) * rhs.Get(3)};
   }
 
   bool operator==(const MC2x2Base<ValType>& rhs) const {
-    return Data()[0] == rhs.Data()[0] && Data()[1] == rhs.Data()[1] &&
-           Data()[2] == rhs.Data()[2] && Data()[3] == rhs.Data()[3];
+    return values_ == rhs.values_;
   }
 
   /**
@@ -564,8 +618,7 @@ class MC2x2Base {
    */
   template <typename T>
   MC2x2Base<ValType>& operator*=(const T* rhs) {
-    MC2x2Base<ValType> lhs(*this);
-    Matrix2x2::ATimesB(Data(), lhs.Data(), rhs);
+    *this = *this * rhs;
     return *this;
   }
 
@@ -575,16 +628,14 @@ class MC2x2Base {
    */
   template <typename T>
   MC2x2Base<ValType> operator*(const T* rhs) const {
-    MC2x2Base<ValType> dest;
-    Matrix2x2::ATimesB(dest.Data(), Data(), rhs);
-    return dest;
+    return *this * MC2x2Base<ValType>(rhs);
   }
 
   /**
    * Scalar multiplication assignment operator
    */
   MC2x2Base<ValType>& operator*=(ValType rhs) {
-    Matrix2x2::ScalarMultiply(Data(), rhs);
+    *this = *this * rhs;
     return *this;
   }
 
@@ -592,30 +643,33 @@ class MC2x2Base {
    * Scalar multiplication operator
    */
   MC2x2Base<ValType> operator*(ValType rhs) const {
-    MC2x2Base<ValType> dest(*this);
-    Matrix2x2::ScalarMultiply(dest.Data(), rhs);
-    return dest;
+    return MC2x2Base<ValType>(Get(0) * rhs, Get(1) * rhs, Get(2) * rhs,
+                              Get(3) * rhs);
   }
 
   /**
    * Complex scalar multiplication
    */
   MC2x2Base<ValType> operator*(std::complex<ValType> rhs) const {
-    MC2x2Base<ValType> dest(*this);
-    Matrix2x2::ScalarMultiply(dest.Data(), rhs);
-    return dest;
+    return MC2x2Base<ValType>{Get(0) * rhs, Get(1) * rhs, Get(2) * rhs,
+                              Get(3) * rhs};
   }
 
   /**
    * Scalar division assignment operator
    */
   MC2x2Base<ValType>& operator/=(ValType rhs) {
-    Matrix2x2::ScalarMultiply(Data(), ValType(1.0) / rhs);
+    *this *= ValType(1.0) / rhs;
     return *this;
   }
 
-  std::complex<ValType> Get(size_t index) const { return Data()[index]; }
-  void Set(size_t index, std::complex<ValType> value) { Data()[index] = value; }
+  std::complex<ValType> Get(size_t index) const {
+    return std::complex<ValType>(values_[index * 2], values_[index * 2 + 1]);
+  }
+  void Set(size_t index, std::complex<ValType> value) {
+    values_[index * 2] = value.real();
+    values_[index * 2 + 1] = value.imag();
+  }
 
   /**
    * Indexes the values as real values instead of complex values. This means
@@ -655,39 +709,27 @@ class MC2x2Base {
   }
 
   /**
-   * Get pointer to underlying data
-   */
-  std::complex<ValType>* Data() {
-    // Conversion from T* to std::complex<T>* is allowed by the standard
-    return reinterpret_cast<std::complex<ValType>*>(values_);
-  }
-  const std::complex<ValType>* Data() const {
-    return reinterpret_cast<const std::complex<ValType>*>(values_);
-  }
-
-  /**
    * Assign data stored by 2x2 matrix to destination buffer
    */
   template <typename T>
   void AssignTo(std::complex<T>* destination) const {
-    Matrix2x2::Assign(destination, Data());
+    destination[0] = Get(0);
+    destination[1] = Get(1);
+    destination[2] = Get(2);
+    destination[3] = Get(3);
   }
 
   /**
    * Flatten 2x2 matrix to length 4 vector
    */
-  Vector4 Vec() const {
-    return Vector4(Data()[0], Data()[2], Data()[1], Data()[3]);
-  }
+  Vector4 Vec() const { return Vector4(Get(0), Get(2), Get(1), Get(3)); }
 
   /**
    * Matrix multiplication, alias for the overloaded * operator and thus equally
    * computationally efficient.
    */
   MC2x2Base<ValType> Multiply(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base<ValType> dest;
-    Matrix2x2::ATimesB(dest.Data(), Data(), rhs.Data());
-    return dest;
+    return *this * rhs;
   }
 
   /**
@@ -696,9 +738,11 @@ class MC2x2Base {
    * operator* with HermTranspose() for computational efficiency.
    */
   MC2x2Base<ValType> MultiplyHerm(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base dest;
-    Matrix2x2::ATimesHermB(dest.Data(), Data(), rhs.Data());
-    return dest;
+    return MC2x2Base<ValType>{
+        Get(0) * std::conj(rhs.Get(0)) + Get(1) * std::conj(rhs.Get(1)),
+        Get(0) * std::conj(rhs.Get(2)) + Get(1) * std::conj(rhs.Get(3)),
+        Get(2) * std::conj(rhs.Get(0)) + Get(3) * std::conj(rhs.Get(1)),
+        Get(2) * std::conj(rhs.Get(2)) + Get(3) * std::conj(rhs.Get(3))};
   }
 
   /**
@@ -707,9 +751,11 @@ class MC2x2Base {
    * operator* with HermTranspose() for computational efficiency.
    */
   MC2x2Base<ValType> HermThenMultiply(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base<ValType> dest;
-    Matrix2x2::HermATimesB(dest.Data(), Data(), rhs.Data());
-    return dest;
+    return MC2x2Base<ValType>{
+        std::conj(Get(0)) * rhs.Get(0) + std::conj(Get(2)) * rhs.Get(2),
+        std::conj(Get(0)) * rhs.Get(1) + std::conj(Get(2)) * rhs.Get(3),
+        std::conj(Get(1)) * rhs.Get(0) + std::conj(Get(3)) * rhs.Get(2),
+        std::conj(Get(1)) * rhs.Get(1) + std::conj(Get(3)) * rhs.Get(3)};
   }
 
   /**
@@ -718,9 +764,14 @@ class MC2x2Base {
    * over combining operator* with HermTranspose() for computational efficiency.
    */
   MC2x2Base<ValType> HermThenMultiplyHerm(const MC2x2Base<ValType>& rhs) const {
-    MC2x2Base<ValType> dest;
-    Matrix2x2::HermATimesHermB(dest.Data(), Data(), rhs.Data());
-    return dest;
+    return MC2x2Base<ValType>{std::conj(Get(0)) * std::conj(rhs(0)) +
+                                  std::conj(Get(2)) * std::conj(rhs(1)),
+                              std::conj(Get(0)) * std::conj(rhs(2)) +
+                                  std::conj(Get(2)) * std::conj(rhs(3)),
+                              std::conj(Get(1)) * std::conj(rhs(0)) +
+                                  std::conj(Get(3)) * std::conj(rhs(1)),
+                              std::conj(Get(1)) * std::conj(rhs(2)) +
+                                  std::conj(Get(3)) * std::conj(rhs(3))};
   }
 
   /**
@@ -728,8 +779,8 @@ class MC2x2Base {
    * See https://en.wikipedia.org/wiki/Dyadics#Double-dot_product
    */
   std::complex<ValType> DoubleDot(const MC2x2Base<ValType>& rhs) const {
-    return Data()[0] * rhs.Get(0) + Data()[1] * rhs.Get(1) +
-           Data()[2] * rhs.Get(2) + Data()[3] * rhs.Get(3);
+    return Get(0) * rhs.Get(0) + Get(1) * rhs.Get(1) + Get(2) * rhs.Get(2) +
+           Get(3) * rhs.Get(3);
   }
 
   /**
@@ -738,30 +789,31 @@ class MC2x2Base {
   template <typename FactorType>
   void AddWithFactorAndAssign(const MC2x2Base<ValType>& rhs,
                               FactorType factor) {
-    Matrix2x2::MultiplyAdd(Data(), rhs.Data(), factor);
+    *this += MC2x2Base<ValType>{rhs.Get(0) * factor, rhs.Get(1) * factor,
+                                rhs.Get(2) * factor, rhs.Get(3) * factor};
   }
 
   /**
    * Compute (regular) transpose of matrix
    */
   MC2x2Base<ValType> Transpose() const {
-    return MC2x2Base(Data()[0], Data()[2], Data()[1], Data()[3]);
+    return MC2x2Base(Get(0), Get(2), Get(1), Get(3));
   }
 
   /**
    * Compute Hermitian transpose of matrix
    */
   MC2x2Base<ValType> HermTranspose() const {
-    return MC2x2Base(std::conj(Data()[0]), std::conj(Data()[2]),
-                     std::conj(Data()[1]), std::conj(Data()[3]));
+    return MC2x2Base(std::conj(Get(0)), std::conj(Get(2)), std::conj(Get(1)),
+                     std::conj(Get(3)));
   }
 
   /**
    * Compute the elementwise conjugate of the matrix (without transposing!)
    */
   MC2x2Base<ValType> Conjugate() const {
-    return MC2x2Base(std::conj(Data()[0]), std::conj(Data()[1]),
-                     std::conj(Data()[2]), std::conj(Data()[3]));
+    return MC2x2Base(std::conj(Get(0)), std::conj(Get(1)), std::conj(Get(2)),
+                     std::conj(Get(3)));
   }
 
   /**
@@ -769,60 +821,19 @@ class MC2x2Base {
    */
   MC2x2Base<ValType> HermitianSquare() const {
     const std::complex<ValType> m01 =
-        std::conj(Data()[0]) * Data()[1] + std::conj(Data()[2]) * Data()[3];
-    return MC2x2Base(std::norm(Data()[0]) + std::norm(Data()[2]), m01,
-                     std::conj(m01),
-                     std::norm(Data()[1]) + std::norm(Data()[3]));
+        std::conj(Get(0)) * Get(1) + std::conj(Get(2)) * Get(3);
+    return MC2x2Base(std::norm(Get(0)) + std::norm(Get(2)), m01, std::conj(m01),
+                     std::norm(Get(1)) + std::norm(Get(3)));
   }
 
   /**
    * Invert 2x2 matrix, returns false if matrix is not invertible
    */
-  bool Invert() { return Matrix2x2::Invert(Data()); }
-
-  /**
-   * Matrix multiplication, write result to MC2x2Base object
-   */
-  static void ATimesB(MC2x2Base<ValType>& dest, const MC2x2Base<ValType>& lhs,
-                      const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::ATimesB(dest.Data(), lhs.Data(), rhs.Data());
-  }
-
-  /**
-   * Matrix multiplication, write result to buffer
-   */
-  static void ATimesB(std::complex<ValType>* dest,
-                      const MC2x2Base<ValType>& lhs,
-                      const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::ATimesB(dest, lhs.Data(), rhs.Data());
-  }
-
-  /**
-   * Matrix multiplication of \p lhs with Hermitian transpose of \p rhs
-   */
-  static void ATimesHermB(MC2x2Base<ValType>& dest,
-                          const MC2x2Base<ValType>& lhs,
-                          const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::ATimesHermB(dest.Data(), lhs.Data(), rhs.Data());
-  }
-
-  /**
-   * Matrix multiplication of Hermitian transpose of \p lhs with \p rhs
-   */
-  static void HermATimesB(MC2x2Base<ValType>& dest,
-                          const MC2x2Base<ValType>& lhs,
-                          const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::HermATimesB(dest.Data(), lhs.Data(), rhs.Data());
-  }
-
-  /**
-   * Matrix multiplication of Hermitian transpose of \p lhs with Hermitian
-   * transpose \p rhs
-   */
-  static void HermATimesHermB(MC2x2Base<ValType>& dest,
-                              const MC2x2Base<ValType>& lhs,
-                              const MC2x2Base<ValType>& rhs) {
-    Matrix2x2::HermATimesHermB(dest.Data(), lhs.Data(), rhs.Data());
+  bool Invert() {
+    std::complex<ValType> data[4]{Get(0), Get(1), Get(2), Get(3)};
+    const bool result = Matrix2x2::Invert(data);
+    *this = MC2x2Base<ValType>(data);
+    return result;
   }
 
   /**
@@ -830,23 +841,21 @@ class MC2x2Base {
    */
   std::string ToString() const {
     std::stringstream str;
-    str << Data()[0] << ", " << Data()[1] << "; " << Data()[2] << ", "
-        << Data()[3];
+    str << Get(0) << ", " << Get(1) << "; " << Get(2) << ", " << Get(3);
     return str.str();
   }
 
-  /**
-   * Copy values to buffer
-   */
-  void CopyValues(std::complex<ValType>* values) const {
-    Matrix2x2::Assign(values, Data());
+  [[deprecated("Use AssignTo()")]] void CopyValues(
+      std::complex<ValType>* values) const {
+    AssignTo(values);
   }
 
   /**
    * Calculate eigen values
    */
   void EigenValues(std::complex<ValType>& e1, std::complex<ValType>& e2) const {
-    Matrix2x2::EigenValues(Data(), e1, e2);
+    const std::complex<double> data[4]{Get(0), Get(1), Get(2), Get(3)};
+    Matrix2x2::EigenValues(data, e1, e2);
   }
 
   /**
@@ -862,17 +871,31 @@ class MC2x2Base {
    * Calculates L, the lower triangle of the Cholesky decomposition, such that
    * L L^H = M.
    */
-  bool Cholesky() { return Matrix2x2::Cholesky(Data()); }
+  bool Cholesky() {
+    std::complex<ValType> data[4]{Get(0), Get(1), Get(2), Get(3)};
+    const bool result = Matrix2x2::Cholesky(data);
+    *this = MC2x2Base<ValType>(data);
+    return result;
+  }
 
   /**
    * See Matrix2x2::CheckedCholesky
    */
-  bool CheckedCholesky() { return Matrix2x2::CheckedCholesky(Data()); }
+  bool CheckedCholesky() {
+    std::complex<ValType> data[4]{Get(0), Get(1), Get(2), Get(3)};
+    const bool result = Matrix2x2::CheckedCholesky(data);
+    *this = MC2x2Base<ValType>(data);
+    return result;
+  }
 
   /**
    * See Matrix2x2::UncheckedCholesky
    */
-  void UncheckedCholesky() { Matrix2x2::UncheckedCholesky(Data()); }
+  void UncheckedCholesky() {
+    std::complex<ValType> data[4]{Get(0), Get(1), Get(2), Get(3)};
+    Matrix2x2::UncheckedCholesky(data);
+    *this = MC2x2Base<ValType>(data);
+  }
 
   /**
    * Decompose a Hermitian matrix X into A A^H such that
@@ -882,8 +905,9 @@ class MC2x2Base {
    *       with the eigen values of X, and U contains the eigen vectors.
    */
   MC2x2Base<ValType> DecomposeHermitianEigenvalue() const {
+    const std::complex<ValType> data[4]{Get(0), Get(1), Get(2), Get(3)};
     std::complex<ValType> e1, e2, vec1[2], vec2[2];
-    Matrix2x2::EigenValuesAndVectors(Data(), e1, e2, vec1, vec2);
+    Matrix2x2::EigenValuesAndVectors(data, e1, e2, vec1, vec2);
     ValType v1norm = std::norm(vec1[0]) + std::norm(vec1[1]);
     vec1[0] /= std::sqrt(v1norm);
     vec1[1] /= std::sqrt(v1norm);
@@ -899,11 +923,14 @@ class MC2x2Base {
  private:
   /**
    * This is actually a std::complex<ValType>[4], but because std::complex
-   * initializes its values by default, we use ValType[8] as type. Casting
-   * between complex<T> and T is allowed by the standard; operations that need
-   * a cast to complex can use @ref operator[] or @ref Data().
+   * initializes its values by default, we use std::array<ValType, 8> as type.
+   *
+   * Be aware that casting a ValType to a std::complex<ValType> is not allowed
+   * because of type-punning rules (the other direction is fine though: it
+   * is allowed to cast a std::complex<ValType> to a ValType).
+   * Operations that need a complex can use @ref Get(size_t).
    */
-  ValType values_[8];
+  std::array<ValType, 8> values_;
 };
 
 /**

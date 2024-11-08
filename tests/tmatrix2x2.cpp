@@ -26,6 +26,78 @@ void CheckClose(const MType& a, const MType& b, double tolerance = 1e-6) {
 
 BOOST_AUTO_TEST_SUITE(matrix2x2)
 
+BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
+  const MC2x2 m = MC2x2::Zero();
+  BOOST_CHECK_EQUAL(m.Get(0).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(0).imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(1).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(1).imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(2).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(2).imag(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(3).real(), 0.0);
+  BOOST_CHECK_EQUAL(m.Get(3).imag(), 0.0);
+}
+
+BOOST_AUTO_TEST_CASE(construct_initializer_list) {
+  const MC2x2 a = {1.0, 2.0, 3.0, 4.0};
+  BOOST_CHECK_EQUAL(a.Get(0).real(), 1.0);
+  BOOST_CHECK_EQUAL(a.Get(0).imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(1).real(), 2.0);
+  BOOST_CHECK_EQUAL(a.Get(1).imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(2).real(), 3.0);
+  BOOST_CHECK_EQUAL(a.Get(2).imag(), 0.0);
+  BOOST_CHECK_EQUAL(a.Get(3).real(), 4.0);
+  BOOST_CHECK_EQUAL(a.Get(3).imag(), 0.0);
+  const MC2x2 b = {
+      std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0},
+      std::complex<double>{5.0, 6.0}, std::complex<double>{7.0, 8.0}};
+  BOOST_CHECK_EQUAL(b.Get(0).real(), 1.0);
+  BOOST_CHECK_EQUAL(b.Get(0).imag(), 2.0);
+  BOOST_CHECK_EQUAL(b.Get(1).real(), 3.0);
+  BOOST_CHECK_EQUAL(b.Get(1).imag(), 4.0);
+  BOOST_CHECK_EQUAL(b.Get(2).real(), 5.0);
+  BOOST_CHECK_EQUAL(b.Get(2).imag(), 6.0);
+  BOOST_CHECK_EQUAL(b.Get(3).real(), 7.0);
+  BOOST_CHECK_EQUAL(b.Get(3).imag(), 8.0);
+}
+
+BOOST_AUTO_TEST_CASE(copy_construct) {
+  const MC2x2F source({3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0}, {9.0, 10.0});
+  const MC2x2F copy(source);
+  constexpr size_t m[] = {0, 2, 1, 3};
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_EQUAL(copy.Get(m[i]), source.Get(m[i]));
+  }
+  BOOST_CHECK_EQUAL(copy, source);
+}
+
+BOOST_AUTO_TEST_CASE(move_construct) {
+  const MC2x2F original({3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0}, {9.0, 10.0});
+  MC2x2F source(original);
+  const MC2x2F dest(std::move(source));
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_EQUAL(dest.Get(i), original.Get(i));
+  }
+  BOOST_CHECK_EQUAL(dest, original);
+}
+
+BOOST_AUTO_TEST_CASE(move_assign) {
+  MC2x2F dest;
+  MC2x2F source({3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0}, {9.0, 10.0});
+  dest = std::move(source);
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_EQUAL(dest.Get(i), source.Get(i));
+  }
+  BOOST_CHECK_EQUAL(dest, source);
+}
+
+BOOST_AUTO_TEST_CASE(copy_assign) {
+  const MC2x2F source({3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0}, {9.0, 10.0});
+  MC2x2F copy(MC2x2F::Zero());
+  copy = source;
+  BOOST_CHECK_EQUAL(copy, source);
+}
+
 BOOST_AUTO_TEST_CASE(from_diagonal) {
   const aocommon::MC2x2Diag a({1.0, 2.0}, {3.0, 4.0});
   MC2x2 b(a);
@@ -367,40 +439,6 @@ BOOST_AUTO_TEST_CASE(eigen_value_order2_complex) {
                              rhs2 = e1 * vec1[1];
   BOOST_CHECK_LT(std::abs(lhs1 - rhs1), 1e-5);
   BOOST_CHECK_LT(std::abs(lhs2 - rhs2), 1e-5);
-}
-
-BOOST_AUTO_TEST_CASE(construct_zero_initialized) {
-  const MC2x2 m = MC2x2::Zero();
-  BOOST_CHECK_EQUAL(m.Get(0).real(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(0).imag(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(1).real(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(1).imag(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(2).real(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(2).imag(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(3).real(), 0.0);
-  BOOST_CHECK_EQUAL(m.Get(3).imag(), 0.0);
-}
-
-BOOST_AUTO_TEST_CASE(construct_initializer_list) {
-  MC2x2 a = {1.0, 2.0, 3.0, 4.0};
-  BOOST_CHECK_EQUAL(a.Get(0).real(), 1.0);
-  BOOST_CHECK_EQUAL(a.Get(0).imag(), 0.0);
-  BOOST_CHECK_EQUAL(a.Get(1).real(), 2.0);
-  BOOST_CHECK_EQUAL(a.Get(1).imag(), 0.0);
-  BOOST_CHECK_EQUAL(a.Get(2).real(), 3.0);
-  BOOST_CHECK_EQUAL(a.Get(2).imag(), 0.0);
-  BOOST_CHECK_EQUAL(a.Get(3).real(), 4.0);
-  BOOST_CHECK_EQUAL(a.Get(3).imag(), 0.0);
-  MC2x2 b{std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0},
-          std::complex<double>{5.0, 6.0}, std::complex<double>{7.0, 8.0}};
-  BOOST_CHECK_EQUAL(b.Get(0).real(), 1.0);
-  BOOST_CHECK_EQUAL(b.Get(0).imag(), 2.0);
-  BOOST_CHECK_EQUAL(b.Get(1).real(), 3.0);
-  BOOST_CHECK_EQUAL(b.Get(1).imag(), 4.0);
-  BOOST_CHECK_EQUAL(b.Get(2).real(), 5.0);
-  BOOST_CHECK_EQUAL(b.Get(2).imag(), 6.0);
-  BOOST_CHECK_EQUAL(b.Get(3).real(), 7.0);
-  BOOST_CHECK_EQUAL(b.Get(3).imag(), 8.0);
 }
 
 BOOST_AUTO_TEST_CASE(evdecomposition) {
