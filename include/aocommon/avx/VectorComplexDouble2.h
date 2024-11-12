@@ -94,14 +94,14 @@ class VectorComplexDouble2 {
   }
 
   AVX_TARGET VectorComplexDouble2& operator+=(
-      VectorComplexDouble2 value) noexcept {
-    data_ += value.data_;
+      VectorComplexDouble2 rhs) noexcept {
+    data_ += rhs.data_;
     return *this;
   }
 
   AVX_TARGET VectorComplexDouble2& operator-=(
-      VectorComplexDouble2 value) noexcept {
-    data_ -= value.data_;
+      VectorComplexDouble2 rhs) noexcept {
+    data_ -= rhs.data_;
     return *this;
   }
 

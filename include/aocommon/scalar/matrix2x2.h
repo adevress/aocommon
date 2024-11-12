@@ -574,10 +574,29 @@ class MC2x2Base {
     return result;
   }
 
+  MC2x2Base<ValType> operator+(const MC2x2DiagBase<ValType>& rhs) const {
+    return MC2x2Base<ValType>(Get(0) + rhs.Get(0), Get(1), Get(2),
+                              Get(3) + rhs.Get(1));
+  }
+
+  friend MC2x2Base<ValType> operator+(const MC2x2DiagBase<ValType>& lhs,
+                                      const MC2x2Base<ValType>& rhs) {
+    return MC2x2Base<ValType>(lhs.Get(0) + rhs.Get(0), rhs.Get(1), rhs.Get(2),
+                              lhs.Get(1) + rhs.Get(3));
+  }
+
   MC2x2Base<ValType>& operator+=(const MC2x2Base<ValType>& rhs) {
     std::transform(std::begin(values_), std::end(values_),
                    std::begin(rhs.values_), std::begin(values_),
                    std::plus<ValType>());
+    return *this;
+  }
+
+  MC2x2Base<ValType>& operator+=(const MC2x2DiagBase<ValType>& rhs) const {
+    values_[0] += rhs.Get(0).real();
+    values_[1] += rhs.Get(0).imag();
+    values_[6] += rhs.Get(1).real();
+    values_[7] += rhs.Get(1).imag();
     return *this;
   }
 
@@ -589,10 +608,29 @@ class MC2x2Base {
     return result;
   }
 
+  MC2x2Base<ValType> operator-(const MC2x2DiagBase<ValType>& rhs) const {
+    return MC2x2Base<ValType>(Get(0) - rhs.Get(0), Get(1), Get(2),
+                              Get(3) - rhs.Get(1));
+  }
+
+  friend MC2x2Base<ValType> operator-(const MC2x2DiagBase<ValType>& lhs,
+                                      const MC2x2Base<ValType>& rhs) {
+    return MC2x2Base<ValType>(lhs.Get(0) - rhs.Get(0), -rhs.Get(1), -rhs.Get(2),
+                              lhs.Get(3) - rhs.Get(1));
+  }
+
   MC2x2Base<ValType>& operator-=(const MC2x2Base<ValType>& rhs) {
     std::transform(std::begin(values_), std::end(values_),
                    std::begin(rhs.values_), std::begin(values_),
                    std::minus<ValType>());
+    return *this;
+  }
+
+  MC2x2Base<ValType>& operator-=(const MC2x2DiagBase<ValType>& rhs) {
+    values_[0] -= rhs.Get(0).real();
+    values_[1] -= rhs.Get(0).imag();
+    values_[6] -= rhs.Get(1).real();
+    values_[7] -= rhs.Get(1).imag();
     return *this;
   }
 

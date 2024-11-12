@@ -13,14 +13,14 @@ namespace {
 template <typename MType>
 void CheckClose(const MType& a, const MType& b, double tolerance = 1e-6) {
   // Writing this out makes it easier to debug compared to using a for loop.
-  BOOST_CHECK_CLOSE(b.Get(0).real(), b.Get(0).real(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(0).imag(), b.Get(0).imag(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(1).real(), b.Get(1).real(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(1).imag(), b.Get(1).imag(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(2).real(), b.Get(2).real(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(2).imag(), b.Get(2).imag(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(3).real(), b.Get(3).real(), tolerance);
-  BOOST_CHECK_CLOSE(b.Get(3).imag(), b.Get(3).imag(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(0).real(), b.Get(0).real(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(0).imag(), b.Get(0).imag(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(1).real(), b.Get(1).real(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(1).imag(), b.Get(1).imag(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(2).real(), b.Get(2).real(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(2).imag(), b.Get(2).imag(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(3).real(), b.Get(3).real(), tolerance);
+  BOOST_CHECK_CLOSE(a.Get(3).imag(), b.Get(3).imag(), tolerance);
 }
 }  // namespace
 
@@ -104,11 +104,58 @@ BOOST_AUTO_TEST_CASE(from_diagonal) {
   CheckClose(b, MC2x2{{1.0, 2.0}, {0.0}, {0.0}, {3.0, 4.0}});
 }
 
+BOOST_AUTO_TEST_CASE(add) {
+  const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const MC2x2 b({-5.0, 7.0}, {9.0, -11.0}, {-13.0, -15.0}, {17.0, 19.0});
+  CheckClose(a + b,
+             MC2x2{{-4.0, 9.0}, {12.0, -7.0}, {-8.0, -9.0}, {24.0, 27.0}});
+}
+
+BOOST_AUTO_TEST_CASE(add_diagonal) {
+  const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const aocommon::MC2x2Diag b({-5.0, 7.0}, {17.0, 19.0});
+  CheckClose(a + b, MC2x2{{-4.0, 9.0}, {3.0, 4.0}, {5.0, 6.0}, {24.0, 27.0}});
+}
+
+BOOST_AUTO_TEST_CASE(add_lhs_diagonal) {
+  const aocommon::MC2x2Diag a({-5.0, 7.0}, {17.0, 19.0});
+  const MC2x2 b({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  CheckClose(a + b, MC2x2{{-4.0, 9.0}, {3.0, 4.0}, {5.0, 6.0}, {24.0, 27.0}});
+}
+
+BOOST_AUTO_TEST_CASE(assign_add_diagonal) {
+  MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const aocommon::MC2x2Diag b({5.0, 7.0}, {9.0, 11.0});
+  const MC2x2 result({6.0, 9.0}, {3.0, 4.0}, {5.0, 6.0}, {16.0, 19.0});
+  CheckClose(a += b, result);
+  CheckClose(a, result);
+}
+
 BOOST_AUTO_TEST_CASE(subtraction) {
   const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
   const MC2x2 b({5.0, 7.0}, {9.0, 11.0}, {13.0, 15.0}, {17.0, 19.0});
   CheckClose(a - b,
              MC2x2{{-4.0, -5.0}, {-6.0, -7.0}, {-8.0, -9.0}, {-10.0, -11.0}});
+}
+
+BOOST_AUTO_TEST_CASE(subtract_diagonal) {
+  const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const aocommon::MC2x2Diag b({5.0, 7.0}, {9.0, 11.0});
+  CheckClose(a - b, MC2x2({-4.0, -5.0}, {3.0, 4.0}, {5.0, 6.0}, {-2.0, -3.0}));
+}
+
+BOOST_AUTO_TEST_CASE(subtract_lhs_diagonal) {
+  const aocommon::MC2x2Diag a({5.0, 7.0}, {9.0, 11.0});
+  const MC2x2 b({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  CheckClose(a - b, MC2x2({4.0, 5.0}, {-3.0, -4.0}, {-5.0, -6.0}, {2.0, 3.0}));
+}
+
+BOOST_AUTO_TEST_CASE(assign_subtract_diagonal) {
+  MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const aocommon::MC2x2Diag b({5.0, 7.0}, {9.0, 11.0});
+  const MC2x2 result({-4.0, -5.0}, {3.0, 4.0}, {5.0, 6.0}, {-2.0, -3.0});
+  CheckClose(a -= b, result);
+  CheckClose(a, result);
 }
 
 BOOST_AUTO_TEST_CASE(complex_times_real) {

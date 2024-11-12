@@ -171,22 +171,59 @@ class MatrixComplexDouble2x2 {
   }
 
   AVX_TARGET MatrixComplexDouble2x2& operator+=(
-      MatrixComplexDouble2x2 value) noexcept {
-    data_[0] += value.data_[0];
-    data_[1] += value.data_[1];
+      MatrixComplexDouble2x2 rhs) noexcept {
+    data_[0] += rhs.data_[0];
+    data_[1] += rhs.data_[1];
     return *this;
   }
 
-  AVX_TARGET MatrixComplexDouble2x2& operator-=(
-      MatrixComplexDouble2x2 value) noexcept {
-    data_[0] -= value.data_[0];
-    data_[1] -= value.data_[1];
+  AVX_TARGET MatrixComplexDouble2x2& operator+=(
+      const DiagonalMatrixComplexDouble2x2& rhs) {
+    *this = *this + rhs;
     return *this;
   }
 
   AVX_TARGET friend MatrixComplexDouble2x2 operator+(
       MatrixComplexDouble2x2 lhs, MatrixComplexDouble2x2 rhs) noexcept {
     return lhs += rhs;
+  }
+
+  AVX_TARGET MatrixComplexDouble2x2
+  operator+(const DiagonalMatrixComplexDouble2x2& rhs) const {
+    return MatrixComplexDouble2x2(Get(0) + rhs.Get(0), Get(1), Get(2),
+                                  Get(3) + rhs.Get(1));
+  }
+
+  AVX_TARGET friend MatrixComplexDouble2x2 operator+(
+      const DiagonalMatrixComplexDouble2x2& lhs,
+      const MatrixComplexDouble2x2& rhs) {
+    return rhs + lhs;
+  }
+
+  AVX_TARGET MatrixComplexDouble2x2& operator-=(
+      MatrixComplexDouble2x2 rhs) noexcept {
+    data_[0] -= rhs.data_[0];
+    data_[1] -= rhs.data_[1];
+    return *this;
+  }
+
+  AVX_TARGET MatrixComplexDouble2x2& operator-=(
+      const DiagonalMatrixComplexDouble2x2& rhs) {
+    *this = *this - rhs;
+    return *this;
+  }
+
+  AVX_TARGET MatrixComplexDouble2x2
+  operator-(const DiagonalMatrixComplexDouble2x2& rhs) const {
+    return MatrixComplexDouble2x2(Get(0) - rhs.Get(0), Get(1), Get(2),
+                                  Get(3) - rhs.Get(1));
+  }
+
+  AVX_TARGET friend MatrixComplexDouble2x2 operator-(
+      const DiagonalMatrixComplexDouble2x2& lhs,
+      const MatrixComplexDouble2x2& rhs) {
+    return MatrixComplexDouble2x2(lhs.Get(0) - rhs.Get(0), -rhs.Get(1),
+                                  -rhs.Get(2), lhs.Get(1) - rhs.Get(3));
   }
 
   AVX_TARGET friend MatrixComplexDouble2x2 operator-(
@@ -317,14 +354,14 @@ class MatrixComplexDouble2x2 {
   }
 
   AVX_TARGET MatrixComplexDouble2x2& operator*=(
-      MatrixComplexDouble2x2 value) noexcept {
-    *this = *this * value;
+      MatrixComplexDouble2x2 rhs) noexcept {
+    *this = *this * rhs;
     return *this;
   }
 
   template <typename T>
-  AVX_TARGET MatrixComplexDouble2x2& operator*=(const T* value) noexcept {
-    *this = *this * MatrixComplexDouble2x2(value);
+  AVX_TARGET MatrixComplexDouble2x2& operator*=(const T* rhs) noexcept {
+    *this = *this * MatrixComplexDouble2x2(rhs);
     return *this;
   }
 

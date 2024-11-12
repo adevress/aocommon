@@ -119,21 +119,34 @@ class MatrixComplexFloat2x2 {
                             std::numeric_limits<float>::quiet_NaN()}};
   }
 
-  AVX_TARGET MatrixComplexFloat2x2& operator+=(
-      MatrixComplexFloat2x2 value) noexcept {
-    data_ += value.data_;
-    return *this;
-  }
-
-  AVX_TARGET MatrixComplexFloat2x2& operator-=(
-      MatrixComplexFloat2x2 value) noexcept {
-    data_ -= value.data_;
-    return *this;
-  }
-
   AVX_TARGET friend MatrixComplexFloat2x2 operator+(
       MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) noexcept {
     return lhs += rhs;
+  }
+
+  AVX_TARGET MatrixComplexFloat2x2
+  operator+(const DiagonalMatrixComplexFloat2x2& rhs) const {
+    return MatrixComplexFloat2x2(Get(0) + rhs.Get(0), Get(1), Get(2),
+                                 Get(3) + rhs.Get(1));
+  }
+
+  AVX_TARGET friend MatrixComplexFloat2x2 operator+(
+      const DiagonalMatrixComplexFloat2x2& lhs,
+      const MatrixComplexFloat2x2& rhs) {
+    return MatrixComplexFloat2x2(lhs.Get(0) + rhs.Get(0), rhs.Get(1),
+                                 rhs.Get(2), lhs.Get(1) + rhs.Get(3));
+  }
+
+  AVX_TARGET MatrixComplexFloat2x2& operator+=(
+      MatrixComplexFloat2x2 rhs) noexcept {
+    data_ += rhs.data_;
+    return *this;
+  }
+
+  AVX_TARGET MatrixComplexFloat2x2& operator+=(
+      const DiagonalMatrixComplexFloat2x2& rhs) {
+    *this = *this + rhs;
+    return *this;
   }
 
   AVX_TARGET friend MatrixComplexFloat2x2 operator-(
@@ -141,9 +154,34 @@ class MatrixComplexFloat2x2 {
     return lhs -= rhs;
   }
 
+  AVX_TARGET MatrixComplexFloat2x2
+  operator-(const DiagonalMatrixComplexFloat2x2& rhs) const {
+    return MatrixComplexFloat2x2(Get(0) - rhs.Get(0), Get(1), Get(2),
+                                 Get(3) - rhs.Get(1));
+  }
+
+  AVX_TARGET friend MatrixComplexFloat2x2 operator-(
+      const DiagonalMatrixComplexFloat2x2& lhs,
+      const MatrixComplexFloat2x2& rhs) {
+    return MatrixComplexFloat2x2(lhs.Get(0) - rhs.Get(0), -rhs.Get(1),
+                                 -rhs.Get(2), lhs.Get(1) - rhs.Get(3));
+  }
+
+  AVX_TARGET MatrixComplexFloat2x2& operator-=(
+      MatrixComplexFloat2x2 rhs) noexcept {
+    data_ -= rhs.data_;
+    return *this;
+  }
+
+  AVX_TARGET MatrixComplexFloat2x2& operator-=(
+      const DiagonalMatrixComplexFloat2x2& rhs) {
+    *this = *this - rhs;
+    return *this;
+  }
+
   AVX_TARGET MatrixComplexFloat2x2& operator*=(
-      MatrixComplexFloat2x2 value) noexcept {
-    data_ = data_ * value.data_;
+      MatrixComplexFloat2x2 rhs) noexcept {
+    data_ = data_ * rhs.data_;
     return *this;
   }
 
