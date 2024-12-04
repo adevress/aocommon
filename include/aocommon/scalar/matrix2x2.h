@@ -522,7 +522,7 @@ class MC2x2Base {
   /**
    * Construct from a diagonal matrix
    */
-  constexpr MC2x2Base(const MC2x2DiagBase<ValType>& diag);
+  constexpr explicit MC2x2Base(const MC2x2DiagBase<ValType>& diag);
 
   /**
    * Construct from initializer list, values are internally converted
@@ -592,7 +592,7 @@ class MC2x2Base {
     return *this;
   }
 
-  MC2x2Base<ValType>& operator+=(const MC2x2DiagBase<ValType>& rhs) const {
+  MC2x2Base<ValType>& operator+=(const MC2x2DiagBase<ValType>& rhs) {
     values_[0] += rhs.Get(0).real();
     values_[1] += rhs.Get(0).imag();
     values_[6] += rhs.Get(1).real();
@@ -616,7 +616,7 @@ class MC2x2Base {
   friend MC2x2Base<ValType> operator-(const MC2x2DiagBase<ValType>& lhs,
                                       const MC2x2Base<ValType>& rhs) {
     return MC2x2Base<ValType>(lhs.Get(0) - rhs.Get(0), -rhs.Get(1), -rhs.Get(2),
-                              lhs.Get(3) - rhs.Get(1));
+                              lhs.Get(1) - rhs.Get(3));
   }
 
   MC2x2Base<ValType>& operator-=(const MC2x2Base<ValType>& rhs) {
