@@ -711,15 +711,15 @@ ImageBase<NumT>::MedianAndMAD() const {
 }
 
 template <>
-typename std::pair<typename ImageBase<float>::value_type,
-                   typename ImageBase<float>::value_type>
+inline typename std::pair<typename ImageBase<float>::value_type,
+                          typename ImageBase<float>::value_type>
 ImageBase<float>::MedianAndMAD() const {
   return detail::MadImplementation(data_, width_ * height_);
 }
 
 template <>
-typename std::pair<typename ImageBase<double>::value_type,
-                   typename ImageBase<double>::value_type>
+inline typename std::pair<typename ImageBase<double>::value_type,
+                          typename ImageBase<double>::value_type>
 ImageBase<double>::MedianAndMAD() const {
   return detail::MadImplementation(data_, width_ * height_);
 }
