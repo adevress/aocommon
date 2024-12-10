@@ -242,25 +242,34 @@ class HMatrix4x4 {
    */
   static HMatrix4x4 KroneckerProduct(const aocommon::MC2x2& hma,
                                      const aocommon::MC2x2& hmb) {
-    HMatrix4x4 result;
+    using T = const std::complex<double>;
+    using RT = const double;
+    using std::conj;
+    using std::norm;
 
-    // top left submatrix
-    result._data[0] = (hma.Get(0) * hmb.Get(0)).real();
-    result.SetComplex(1, hma.Get(0) * hmb.Get(2));
-    result._data[3] = (hma.Get(0) * hmb.Get(3)).real();
+    RT p00 = hma.Get(0).real();
+    T p10 = hma.Get(2);
+    RT p11 = hma.Get(3).real();
 
-    // bottom left submatrix
-    result.SetComplex(4, hma.Get(2) * hmb.Get(0));
-    result.SetComplex(6, hma.Get(2) * hmb.Get(1));
-    result.SetComplex(9, hma.Get(2) * hmb.Get(2));
-    result.SetComplex(11, hma.Get(2) * hmb.Get(3));
+    RT q00 = hmb.Get(0).real();
+    T q10 = hmb.Get(2);  // = conj(q01)
+    RT q11 = hmb.Get(3).real();
 
-    // bottom right submatrix
-    result._data[8] = (hma.Get(3) * hmb.Get(0)).real();
-    result.SetComplex(13, hma.Get(3) * hmb.Get(2));
-    result._data[15] = (hma.Get(3) * hmb.Get(3)).real();
+    RT m00 = p00 * q00;
+    T m10 = p00 * q10;
+    RT m11 = p00 * q11;
+    T m20 = p10 * q00;
+    T m21 = p10 * conj(q10);
+    RT m22 = p11 * q00;
+    T m30 = p10 * q10;
+    T m31 = p10 * q11;
+    T m32 = p11 * q10;
+    RT m33 = p11 * q11;
 
-    return result;
+    return aocommon::HMatrix4x4::FromData(
+        {m00, m10.real(), m10.imag(), m11, m20.real(), m20.imag(), m21.real(),
+         m21.imag(), m22, m30.real(), m30.imag(), m31.real(), m31.imag(),
+         m32.real(), m32.imag(), m33});
   }
 
   /**
