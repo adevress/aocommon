@@ -1,8 +1,8 @@
-#include <iostream>
-
 #include <aocommon/uvector.h>
 
+#include <complex>
 #include <fstream>
+#include <iostream>
 #include <vector>
 
 #include <boost/test/unit_test.hpp>
@@ -663,6 +663,16 @@ BOOST_AUTO_TEST_CASE(uvector_allocator) {
 }
 BOOST_AUTO_TEST_CASE(uvector_extensions) {
   testExtensions<aocommon::UVector<int>>();
+}
+
+// Test that resizing an UVector with a value compiles and works. See issue #4.
+BOOST_AUTO_TEST_CASE(resize_complex) {
+  const std::complex<float> kValue(1.0, 2.0);
+  aocommon::UVector<std::complex<float>> vector;
+  vector.resize(42, kValue);
+  for (const std::complex<float>& v : vector) {
+    BOOST_CHECK_EQUAL(v, kValue);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
