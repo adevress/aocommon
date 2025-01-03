@@ -3,10 +3,10 @@
 #these versions in their master branch. That way, the XTensor versions will
 #be equal in all repositories.
 if (NOT xtl_GIT_TAG)
-  set(xtl_GIT_TAG b3d0091a77af52f1b479b5b768260be4873aa8a7)
+  set(xtl_GIT_TAG d11fb6b5f4c417025124ed2c62175284846a1914)
 endif()
 if (NOT xsimd_GIT_TAG)
-  set(xsimd_GIT_TAG 2f5eddf8912c7e2527f0c50895c7560b964d29af)
+  set(xsimd_GIT_TAG 58cd982144a8799ba736c8e0bb035ecf6ecadcfc)
 endif()
 if (NOT xtensor_GIT_TAG)
   set(xtensor_GIT_TAG ae52796961d03e7a3d754d72713be5098ce467b9)
@@ -63,6 +63,8 @@ foreach(LIB ${XTENSOR_LIBRARIES})
   # FetchContent_Populate and define an INTERFACE target manually.
   # This approach also supports xtensor-fftw, which does not define a CMake
   # target and also loads FFTW using custom options
+  # A drawback of this approach is that we have to set some options manually,
+  # like XTENSOR_FORCE_TEMPORARY_MEMORY_IN_ASSIGNMENTS.
 
   FetchContent_GetProperties(${LIB})
   if(NOT ${${LIB}_POPULATED})
@@ -76,4 +78,10 @@ endforeach()
 target_link_libraries(xtensor INTERFACE xtl)
 if (xsimd IN_LIST XTENSOR_LIBRARIES)
   target_link_libraries(xtensor INTERFACE xsimd)
+  add_compile_definitions(XTENSOR_USE_XSIMD)
 endif()
+
+# This option is ON by default in xtensor, since avoiding temporaries in
+# assignments is still experimental.
+# https://github.com/xtensor-stack/xtensor/issues/2819 also shows an issue.
+add_compile_definitions(XTENSOR_FORCE_TEMPORARY_MEMORY_IN_ASSIGNMENTS)

@@ -1,4 +1,6 @@
-cmake_minimum_required(VERSION 3.11)
+# 'FetchContent' in FetchXTensor.cmake requires CMake 3.11.
+# 'add_compile_definitions' in FetchXTensor.cmake requires CMake 3.12.
+cmake_minimum_required(VERSION 3.12)
 
 project(aocommon)
 
