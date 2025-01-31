@@ -14,6 +14,8 @@
 
 namespace aocommon::avx {
 
+class DiagonalMatrixComplexFloat2x2;
+
 /**
  * Implements a Diagonal 2x2 Matrix with complex double values.
  * The matrix is not initialized by default for performance considerations,
@@ -32,6 +34,9 @@ class DiagonalMatrixComplexDouble2x2 {
   AVX_TARGET /* implicit */
   DiagonalMatrixComplexDouble2x2(VectorComplexDouble2 data) noexcept
       : data_{data} {}
+
+  explicit AVX_TARGET DiagonalMatrixComplexDouble2x2(
+      const DiagonalMatrixComplexFloat2x2&) noexcept;
 
   /**
    * Construct from (length 2) data buffer
@@ -187,6 +192,17 @@ AVX_TARGET inline DiagonalMatrixComplexDouble2x2 Diagonal(
     DiagonalMatrixComplexDouble2x2 matrix) noexcept {
   return matrix;
 }
+
+}  // namespace aocommon::avx
+
+#include "DiagonalMatrixComplexFloat2x2.h"
+
+namespace aocommon::avx {
+
+AVX_TARGET inline DiagonalMatrixComplexDouble2x2::
+    DiagonalMatrixComplexDouble2x2(
+        const DiagonalMatrixComplexFloat2x2& source) noexcept
+    : DiagonalMatrixComplexDouble2x2(source.Get(0), source.Get(1)) {}
 
 }  // namespace aocommon::avx
 

@@ -7,7 +7,9 @@
 
 using aocommon::Matrix2x2;
 using aocommon::MC2x2;
+using aocommon::MC2x2Diag;
 using aocommon::MC2x2F;
+using aocommon::MC2x2FDiag;
 
 namespace {
 template <typename MType>
@@ -158,7 +160,7 @@ BOOST_AUTO_TEST_CASE(assign_subtract_diagonal) {
   CheckClose(a, result);
 }
 
-BOOST_AUTO_TEST_CASE(complex_times_real) {
+BOOST_AUTO_TEST_CASE(multiply_complex_times_real_array) {
   MC2x2 a({1.0, 2.0}, {0, 0}, {0, 0}, {3.0, 4.0});
   // Flattened real 2x2 array
   const double r[4] = {10, 20, 30, 40};
@@ -170,6 +172,19 @@ BOOST_AUTO_TEST_CASE(complex_times_real) {
   // Multiply-assign
   a *= r;
   CheckClose(a, MC2x2{{10, 20}, {20, 40}, {90, 120}, {120, 160}});
+}
+
+BOOST_AUTO_TEST_CASE(multiply_full_and_diagonal) {
+  const MC2x2F a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+  const MC2x2FDiag b({-4.0, -5.0}, {-2.0, -3.0});
+  const MC2x2F a_times_b{
+      {6.0, -13.0}, {6.0, -17.0}, {10.0, -49.0}, {10, -37.0}};
+  const MC2x2F b_times_a{{6.0, -13.0}, {8.0, -31.0}, {8.0, -27.0}, {10, -37.0}};
+  // Multiply
+  CheckClose(a * b, a_times_b);
+  CheckClose(b * a, b_times_a);
+  CheckClose(MC2x2(a) * MC2x2Diag(b), MC2x2(a_times_b));
+  CheckClose(MC2x2Diag(b) * MC2x2(a), MC2x2(b_times_a));
 }
 
 BOOST_AUTO_TEST_CASE(complex_division_with_real) {

@@ -19,9 +19,16 @@ template <typename ValType>
 class MC2x2DiagBase {
  public:
   MC2x2DiagBase() {}
-  MC2x2DiagBase(const MC2x2DiagBase<ValType>& source) {
+
+  MC2x2DiagBase(const MC2x2DiagBase<ValType>& source) noexcept {
     _values[0] = source._values[0];
     _values[1] = source._values[1];
+  }
+
+  template <typename OtherValType>
+  explicit MC2x2DiagBase(const MC2x2DiagBase<OtherValType>& source) noexcept {
+    _values[0] = static_cast<std::complex<OtherValType>>(source.Get(0));
+    _values[1] = static_cast<std::complex<OtherValType>>(source.Get(1));
   }
 
   /**
