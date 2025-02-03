@@ -79,7 +79,7 @@ PYTHON_FILES=$(git ls-files $PYTHON_FILES_EXCLUDEDIRS)
 BLACK="black -l 79"
 
 # Sort imports according to PEP-8
-ISORT="isort --profile black"
+ISORT="isort --profile black -l 79"
 
 if [[ "${CLANG_FORMAT_BINARY}" == "" ]] ; then
     CLANG_FORMAT_BINARY="clang-format"
