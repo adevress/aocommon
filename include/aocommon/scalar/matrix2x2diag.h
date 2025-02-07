@@ -226,6 +226,12 @@ class MC2x2DiagBase {
     return MC2x2DiagBase(std::conj(_values[0]), std::conj(_values[1]));
   }
 
+  /**
+   * Compute conjugate of matrix (for a Diagonal matrix, this is the same as
+   * HermTranspose()).
+   */
+  MC2x2DiagBase<ValType> Conjugate() const { return HermTranspose(); }
+
  private:
   std::complex<ValType> _values[2];
 };

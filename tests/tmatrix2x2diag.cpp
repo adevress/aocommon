@@ -184,6 +184,16 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
   BOOST_CHECK_CLOSE(result.Get(1).imag(), -6.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(conjugate) {
+  const MC2x2Diag m(std::complex<double>(3.0, 4.0),
+                    std::complex<double>(5.0, 6.0));
+  const MC2x2Diag result = m.Conjugate();
+  BOOST_CHECK_CLOSE(result.Get(0).real(), 3.0, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(0).imag(), -4.0, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(1).real(), 5.0, 1e-6);
+  BOOST_CHECK_CLOSE(result.Get(1).imag(), -6.0, 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(diagonal) {
   const std::complex<double> a(1.0, 2.0);
   const std::complex<double> b(3.0, 4.0);
