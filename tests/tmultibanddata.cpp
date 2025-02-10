@@ -1,5 +1,7 @@
 #include <boost/test/unit_test.hpp>
 
+// See explanation in tbanddata.cpp
+#define DISABLE_CASACORE_IN_BANDDATA
 #include <aocommon/multibanddata.h>
 
 #include <vector>

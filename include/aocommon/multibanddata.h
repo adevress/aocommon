@@ -3,12 +3,19 @@
 
 #include <aocommon/banddata.h>
 
+// Because current Casacore versions aren't suporting C++20 yet in the Ubuntu
+// versions, the casacore overloads are removed using this macro. This prevents
+// having to compile Casacore in CI only for a few overloads that are not tested
+// anyway. This check can be removed once Casacore support is improved.
+#ifndef DISABLE_CASACORE_IN_BANDDATA
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 #include <casacore/tables/Tables/ArrayColumn.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
+#endif
 
 #include <algorithm>
+#include <set>
 #include <stdexcept>
 
 namespace aocommon {
@@ -27,6 +34,7 @@ class MultiBandData {
    */
   MultiBandData() = default;
 
+#ifndef DISABLE_CASACORE_IN_BANDDATA
   /**
    * Construct a MultiBandData from a Measurement Set.
    * @param ms A measurement set. MultiBandData reads the spectral window table
@@ -55,6 +63,7 @@ class MultiBandData {
     for (size_t id = 0; id != data_desc_to_band_.size(); ++id)
       data_desc_to_band_[id] = spw_column(id);
   }
+#endif
 
   /**
    * Construct a MultiBandData from another instance but only select a part of
@@ -183,6 +192,7 @@ class MultiBandData {
     return data_desc_to_band_[data_desc_id];
   }
 
+#ifndef DISABLE_CASACORE_IN_BANDDATA
   /**
    * Compose a list of dataDescIds that are used in the measurement set.
    * "Used" here means it is references from the main table.
@@ -208,6 +218,7 @@ class MultiBandData {
     }
     return used_data_desc_ids;
   }
+#endif
 
   /**
    * Adds a new band at the end of the list of bands.

@@ -50,7 +50,7 @@ BOOST_DATA_TEST_CASE(multiple_threads_pop,
   std::vector<std::thread> pop_threads;
   for (size_t i = 0; i < kValues.size(); ++i) {
     pop_threads.emplace_back([&] {
-      int popped;
+      int popped = 0;
       const bool result = queue.Pop(popped);
       std::lock_guard<std::mutex> lock(mutex);
       BOOST_TEST_REQUIRE(result);

@@ -5,10 +5,16 @@
 
 #include <stdexcept>
 
+// Because current Casacore versions aren't suporting C++20 yet in the Ubuntu
+// versions, the casacore overloads are removed using this macro. This prevents
+// having to compile Casacore in CI only for a few overloads that are not tested
+// anyway. This check can be removed once Casacore support is improved.
+#ifndef DISABLE_CASACORE_IN_BANDDATA
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 #include <casacore/tables/Tables/ArrayColumn.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
+#endif
 
 namespace aocommon {
 
@@ -79,6 +85,7 @@ class BandData {
         _frequencyStep(0.0),
         _referenceFrequency(0.0) {}
 
+#ifndef DISABLE_CASACORE_IN_BANDDATA
   /**
    * Construct an instance from a spectral window table. The spectral window
    * table can only have a single entry, otherwise an exception is thrown.
@@ -99,6 +106,7 @@ class BandData {
   BandData(const casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
     initFromTable(spwTable, bandIndex);
   }
+#endif
 
   /**
    * Construct a new instance from a part of another band.
@@ -288,6 +296,7 @@ class BandData {
   }
 
  private:
+#ifndef DISABLE_CASACORE_IN_BANDDATA
   void initFromTable(const casacore::MSSpectralWindow& spwTable,
                      size_t bandIndex) {
     casacore::ScalarColumn<int> numChanCol(
@@ -329,6 +338,7 @@ class BandData {
                       casacore::MSSpectralWindowEnums::REF_FREQUENCY));
     _referenceFrequency = referenceFrequencyColumn(bandIndex);
   }
+#endif
 
   void initFromArray(const std::vector<ChannelInfo>& channels) {
     _channelCount = channels.size();

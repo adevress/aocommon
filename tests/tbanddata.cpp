@@ -1,5 +1,10 @@
 #include <boost/test/unit_test.hpp>
 
+// Because current Casacore versions aren't suporting C++20 yet in the Ubuntu
+// versions, the casacore overloads are removed using this macro. This prevents
+// having to compile Casacore in CI only for a few overloads that are not tested
+// anyway. This macro can be removed once Casacore support is improved.
+#define DISABLE_CASACORE_IN_BANDDATA
 #include <aocommon/banddata.h>
 
 using aocommon::BandData;
