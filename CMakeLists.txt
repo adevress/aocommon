@@ -71,6 +71,7 @@ add_executable(
   tests/tfluxdensity.cpp
   tests/thmatrix4x4.cpp
   tests/timage.cpp
+  tests/timagecoordinates.cpp
   tests/tlane.cpp
   tests/tlogger.cpp
   tests/tmatrix2x2.cpp
