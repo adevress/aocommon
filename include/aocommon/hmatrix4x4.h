@@ -273,6 +273,35 @@ class HMatrix4x4 {
   }
 
   /**
+   * Optimized version of @ref KroneckerProduct for diagonal matrix.
+   * In this case most computation are optimized away and only the real values
+   * from each matrix are required. So we take as input only the real portion
+   * instead of the full complex numbers. Input can optimally be computed using
+   * @ref RealHermitianSquare() instead of @ref HermitianSquare()
+   */
+  static HMatrix4x4 KroneckerProduct(const std::array<double, 2>& hma,
+                                     const std::array<double, 2>& hmb) {
+    return aocommon::HMatrix4x4::FromData({
+        hma[0] * hmb[0],
+        0.0f,
+        0.0f,
+        hma[0] * hmb[1],
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        hma[1] * hmb[0],
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        hma[1] * hmb[1],
+    });
+  }
+
+  /**
    * Get underlying data by index, where 0 <= index <= 15. This indexing
    * is used since the data is internally stored as 16 doubles. The diagonal
    * is real, and only the lower (complex) half is stored, in

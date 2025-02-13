@@ -232,6 +232,19 @@ class MC2x2DiagBase {
    */
   MC2x2DiagBase<ValType> Conjugate() const { return HermTranspose(); }
 
+  /**
+   * Computation is short-circuited to avoid unnecessary computation of
+   * imaginary parts
+   * @returns real(A^H * A)
+   */
+  std::array<ValType, 2> RealHermitianSquare() const {
+    const std::complex<ValType> conjugate = Conjugate();
+    return {(std::real(conjugate.Get(0)) * std::real(Get(0))) -
+                (std::imag(conjugate.Get(0)) * std::imag(Get(0))),
+            (std::real(conjugate.Get(1)) * std::real(Get(1))) -
+                (std::imag(conjugate.Get(1)) * std::imag(Get(1)))};
+  }
+
  private:
   std::complex<ValType> _values[2];
 };

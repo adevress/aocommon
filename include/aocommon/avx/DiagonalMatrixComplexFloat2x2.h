@@ -7,6 +7,7 @@
 #include "AvxMacros.h"
 #include "VectorComplexFloat2.h"
 
+#include <array>
 #include <cassert>
 #include <complex>
 #include <immintrin.h>
@@ -71,6 +72,14 @@ class DiagonalMatrixComplexFloat2x2 {
   AVX_TARGET DiagonalMatrixComplexFloat2x2 HermTranspose() const noexcept {
     // The transpose has no effect for a diagonal matrix.
     return Conjugate();
+  }
+
+  AVX_TARGET std::array<float, 2> RealHermitianSquare() const noexcept {
+    const DiagonalMatrixComplexFloat2x2 conjugate = Conjugate();
+    return {(std::real(conjugate.Get(0)) * std::real(Get(0))) -
+                (std::imag(conjugate.Get(0)) * std::imag(Get(0))),
+            (std::real(conjugate.Get(1)) * std::real(Get(1))) -
+                (std::imag(conjugate.Get(1)) * std::imag(Get(1)))};
   }
 
   AVX_TARGET static DiagonalMatrixComplexFloat2x2 Zero() noexcept {

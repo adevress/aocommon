@@ -252,6 +252,49 @@ BOOST_AUTO_TEST_CASE(kronecker_product_d) {
   checkKroneckerProduct(a4, x4, b4);
 }
 
+BOOST_AUTO_TEST_CASE(diagonal_kronecker_product) {
+  using namespace std::complex_literals;
+  HMC4x4 m1;
+  {
+    MC2x2 a1{1.0 + 2.0i, 0.0, 0.0, 3.0 + 4.0i};
+    MC2x2 a2{3.0 + 4.0i, 0.0, 0.0, 1.0 + 2.0i};
+    m1 = HMC4x4::KroneckerProduct(a1, a2);
+  }
+  HMC4x4 m2;
+  {
+    std::array<double, 2> a1{1.0f, 3.0f};
+    std::array<double, 2> a2{3.0f, 1.0f};
+    m2 = HMC4x4::KroneckerProduct(a1, a2);
+  }
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_CLOSE(m1[i].real(), m2[i].real(), 1e-12);
+    BOOST_CHECK_CLOSE(m1[i].imag(), m2[i].imag(), 1e-12);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(diagonal_hermitian_kronecker_product) {
+  using namespace std::complex_literals;
+  using aocommon::MC2x2Diag;
+  HMC4x4 m1;
+  {
+    MC2x2 a1{1.0 + 2.0i, 0.0, 0.0, 3.0 + 4.0i};
+    MC2x2 a2{3.0 + 4.0i, 0.0, 0.0, 1.0 + 2.0i};
+    m1 = HMC4x4::KroneckerProduct(a1.HermitianSquare().Transpose(),
+                                  a2.HermitianSquare());
+  }
+  HMC4x4 m2;
+  {
+    MC2x2Diag a1{1.0 + 2.0i, 3.0 + 4.0i};
+    MC2x2Diag a2{3.0 + 4.0i, 1.0 + 2.0i};
+    m2 = HMC4x4::KroneckerProduct(std::move(a1.RealHermitianSquare()),
+                                  std::move(a2.RealHermitianSquare()));
+  }
+  for (size_t i = 0; i != 4; ++i) {
+    BOOST_CHECK_CLOSE(m1[i].real(), m2[i].real(), 1e-12);
+    BOOST_CHECK_CLOSE(m1[i].imag(), m2[i].imag(), 1e-12);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(norm) {
   BOOST_CHECK_CLOSE((HMC4x4::Unit() * 2.0).Norm(), (MC4x4::Unit() * 2.0).Norm(),
                     1e-6);

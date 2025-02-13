@@ -6,6 +6,7 @@
 
 #include "VectorComplexDouble2.h"
 
+#include <array>
 #include <cassert>
 #include <complex>
 #include <immintrin.h>
@@ -82,6 +83,14 @@ class DiagonalMatrixComplexDouble2x2 {
   AVX_TARGET DiagonalMatrixComplexDouble2x2 HermTranspose() const noexcept {
     // The transpose has no effect for a diagonal matrix.
     return Conjugate();
+  }
+
+  AVX_TARGET std::array<double, 2> RealHermitianSquare() const noexcept {
+    const DiagonalMatrixComplexDouble2x2 conjugate = Conjugate();
+    return {(std::real(conjugate.Get(0)) * std::real(Get(0))) -
+                (std::imag(conjugate.Get(0)) * std::imag(Get(0))),
+            (std::real(conjugate.Get(1)) * std::real(Get(1))) -
+                (std::imag(conjugate.Get(1)) * std::imag(Get(1)))};
   }
 
   AVX_TARGET DiagonalMatrixComplexDouble2x2& operator=(

@@ -220,6 +220,36 @@ BOOST_AUTO_TEST_CASE(hermitian_square) {
   BOOST_CHECK(a.HermitianSquare() == a.HermTranspose() * a);
 }
 
+BOOST_AUTO_TEST_CASE(real_hermitian_square_float) {
+  MC2x2F a1({1.0, 2.0}, {0.0, 0.0}, {0, 0}, {30.0, 31.0});
+  MC2x2FDiag a2({1.0, 2.0}, {30.0, 31.0});
+
+  MC2x2F a1_herm_square = a1.HermitianSquare();
+  std::array<float, 2> a2_real_herm_square = a2.RealHermitianSquare();
+
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(0)), a2_real_herm_square[0],
+                    1e-12);
+  BOOST_CHECK(std::real(a1_herm_square.Get(1)) == 0.0);
+  BOOST_CHECK(std::real(a1_herm_square.Get(2)) == 0.0);
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(3)), a2_real_herm_square[1],
+                    1e-12);
+}
+
+BOOST_AUTO_TEST_CASE(real_hermitian_square_double) {
+  MC2x2 a1({1.0, 2.0}, {0.0, 0.0}, {0, 0}, {30.0, 31.0});
+  MC2x2Diag a2({1.0, 2.0}, {30.0, 31.0});
+
+  MC2x2 a1_herm_square = a1.HermitianSquare();
+  std::array<double, 2> a2_real_herm_square = a2.RealHermitianSquare();
+
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(0)), a2_real_herm_square[0],
+                    1e-12);
+  BOOST_CHECK(std::real(a1_herm_square.Get(1)) == 0.0);
+  BOOST_CHECK(std::real(a1_herm_square.Get(2)) == 0.0);
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(3)), a2_real_herm_square[1],
+                    1e-12);
+}
+
 BOOST_AUTO_TEST_CASE(eigenvalue1) {
   double unit[4] = {1.0, 0.0, 0.0, 1.0};
   double e1, e2;
