@@ -238,7 +238,7 @@ class MC2x2DiagBase {
    * @returns real(A^H * A)
    */
   std::array<ValType, 2> RealHermitianSquare() const {
-    const std::complex<ValType> conjugate = Conjugate();
+    const MC2x2DiagBase<ValType> conjugate = Conjugate();
     return {(std::real(conjugate.Get(0)) * std::real(Get(0))) -
                 (std::imag(conjugate.Get(0)) * std::imag(Get(0))),
             (std::real(conjugate.Get(1)) * std::real(Get(1))) -
