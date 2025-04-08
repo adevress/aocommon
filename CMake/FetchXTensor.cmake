@@ -17,6 +17,9 @@ endif()
 if (NOT xtensor-fftw_GIT_TAG)
   set(xtensor-fftw_GIT_TAG e6be85a376624da10629b6525c81759e02020308)
 endif()
+if (NOT xtensor-python_GIT_TAG)
+  set(xtensor-python_GIT_TAG 0.27.0)
+endif()
 
 # By default, only load the basic 'xtensor' library.
 if (NOT XTENSOR_LIBRARIES)
