@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include <boost/test/unit_test.hpp>
+
 namespace {
 
 using aocommon::OptionalNumber;
@@ -119,5 +121,37 @@ static_assert(OptionalNumber<float>::UnsetValue ==
               std::numeric_limits<float>::lowest());
 static_assert(OptionalNumber<double>::UnsetValue ==
               std::numeric_limits<double>::lowest());
+
+BOOST_AUTO_TEST_SUITE(optional_number)
+
+BOOST_AUTO_TEST_CASE(from_std_optional) {
+  const std::optional<size_t> std_unset;
+  const std::optional<size_t> std_five(5);
+  aocommon::OptionalNumber<size_t> value_a(std_five);
+  BOOST_CHECK(value_a.HasValue());
+  BOOST_CHECK_EQUAL(*std_five, *value_a);
+
+  aocommon::OptionalNumber<size_t> value_b(std_unset);
+  BOOST_CHECK(!value_b.HasValue());
+
+  const std::optional<size_t> std_six(6);
+  value_a = std_six;
+  BOOST_CHECK(value_a.HasValue());
+  BOOST_CHECK_EQUAL(*std_six, *value_a);
+
+  // from unset to set
+  value_b = std_six;
+  BOOST_CHECK(value_b.HasValue());
+  BOOST_CHECK_EQUAL(*std_six, *value_b);
+
+  // from set to unset
+  value_a = std_unset;
+  BOOST_CHECK(!value_a.HasValue());
+  // from unset to unset
+  value_a = std_unset;
+  BOOST_CHECK(!value_a.HasValue());
+}
+
+BOOST_AUTO_TEST_SUITE_END()
 
 }  // namespace
