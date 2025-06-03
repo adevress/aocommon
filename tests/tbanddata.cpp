@@ -81,8 +81,10 @@ BOOST_AUTO_TEST_CASE(extrema_and_reference) {
   BOOST_CHECK_EQUAL(a.HighestFrequency(), 170e6);
   BOOST_CHECK_EQUAL(a.LowestFrequency(), 150e6);
   BOOST_CHECK_EQUAL(a.ReferenceFrequency(), 160e6);
-  BOOST_CHECK_CLOSE(a.SmallestWavelength(), aocommon::c() / 170e6, 1e-8);
-  BOOST_CHECK_CLOSE(a.LongestWavelength(), aocommon::c() / 150e6, 1e-8);
+  BOOST_CHECK_CLOSE(a.SmallestWavelength(), aocommon::kSpeedOfLight / 170e6,
+                    1e-8);
+  BOOST_CHECK_CLOSE(a.LongestWavelength(), aocommon::kSpeedOfLight / 150e6,
+                    1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

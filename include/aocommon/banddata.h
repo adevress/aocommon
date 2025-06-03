@@ -16,10 +16,9 @@
 #include <casacore/tables/Tables/ScalarColumn.h>
 #endif
 
-namespace aocommon {
+#include "aocommon/constants.h"
 
-/** Global function that returns the speed of light in meters per second. */
-constexpr static long double c() { return 299792458.0L; }
+namespace aocommon {
 
 /** Holds the meta data of a channel. */
 class ChannelInfo {
@@ -206,7 +205,7 @@ class BandData {
    * @param channelIndex Zero-indexed channel index.
    */
   double ChannelWavelength(size_t channelIndex) const {
-    return c() / _channelFrequencies[channelIndex];
+    return kSpeedOfLight / _channelFrequencies[channelIndex];
   }
 
   /**
@@ -252,14 +251,14 @@ class BandData {
    * @returns Wavelength in m.
    */
   static double FrequencyToLambda(double frequencyHz) {
-    return c() / frequencyHz;
+    return kSpeedOfLight / frequencyHz;
   }
 
   /** Get the wavelength of the central channel.
    * @returns Central channel wavelength.
    */
   double CentreWavelength() const {
-    return c() / ((HighestFrequency() + LowestFrequency()) * 0.5);
+    return kSpeedOfLight / ((HighestFrequency() + LowestFrequency()) * 0.5);
   }
 
   /** Get the distance between channels in Hz.
@@ -270,7 +269,7 @@ class BandData {
   /** Get the wavelength of the first channel.
    * @returns longest wavelength. */
   double LongestWavelength() const {
-    return _channelCount == 0 ? 0 : c() / LowestFrequency();
+    return _channelCount == 0 ? 0 : kSpeedOfLight / LowestFrequency();
   }
 
   /**
@@ -278,7 +277,7 @@ class BandData {
    * @returns smallest wavelength.
    */
   double SmallestWavelength() const {
-    return _channelCount == 0 ? 0 : c() / HighestFrequency();
+    return _channelCount == 0 ? 0 : kSpeedOfLight / HighestFrequency();
   }
 
   /** Get the start of the frequency range covered by this band.
