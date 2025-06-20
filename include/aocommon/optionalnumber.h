@@ -44,7 +44,10 @@ class OptionalNumber {
   constexpr explicit OptionalNumber(std::nullopt_t) noexcept {}
 
   template <class T = NumberType>
-  constexpr explicit OptionalNumber(T number) noexcept : number_(number) {}
+  requires(!std::is_same_v<
+           T, OptionalNumber<
+                  T>>) constexpr explicit OptionalNumber(T number) noexcept
+      : number_(number) {}
 
   constexpr OptionalNumber(const OptionalNumber<NumberType>& source) noexcept =
       default;
