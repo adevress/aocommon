@@ -160,6 +160,21 @@ BOOST_AUTO_TEST_CASE(assign_subtract_diagonal) {
   CheckClose(a, result);
 }
 
+BOOST_AUTO_TEST_CASE(scalar_multiplication) {
+  const MC2x2 m({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
+
+  const std::complex<double> complex_scalar(5.0, -1.0);
+  const MC2x2 expected_1({7.0, 9.0}, {19.0, 17.0}, {31.0, 25.0}, {43.0, 33.0});
+  CheckClose(m * complex_scalar, expected_1);
+  CheckClose(complex_scalar * m, expected_1);
+
+  constexpr double real_scalar = -2.0;
+  const MC2x2 expected_2({-2.0, -4.0}, {-6.0, -8.0}, {-10.0, -12.0},
+                         {-14.0, -16.0});
+  CheckClose(m * real_scalar, expected_2);
+  CheckClose(real_scalar * m, expected_2);
+}
+
 BOOST_AUTO_TEST_CASE(multiply_complex_times_real_array) {
   MC2x2 a({1.0, 2.0}, {0, 0}, {0, 0}, {3.0, 4.0});
   // Flattened real 2x2 array

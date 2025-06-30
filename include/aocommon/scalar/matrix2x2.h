@@ -685,12 +685,24 @@ class MC2x2Base {
                               Get(3) * rhs);
   }
 
+  friend MC2x2Base<ValType> operator*(ValType lhs,
+                                      const MC2x2Base<ValType>& rhs) {
+    return MC2x2Base<ValType>{rhs.Get(0) * lhs, rhs.Get(1) * lhs,
+                              rhs.Get(2) * lhs, rhs.Get(3) * lhs};
+  }
+
   /**
    * Complex scalar multiplication
    */
   MC2x2Base<ValType> operator*(std::complex<ValType> rhs) const {
     return MC2x2Base<ValType>{Get(0) * rhs, Get(1) * rhs, Get(2) * rhs,
                               Get(3) * rhs};
+  }
+
+  friend MC2x2Base<ValType> operator*(std::complex<ValType> lhs,
+                                      const MC2x2Base<ValType>& rhs) {
+    return MC2x2Base<ValType>{rhs.Get(0) * lhs, rhs.Get(1) * lhs,
+                              rhs.Get(2) * lhs, rhs.Get(3) * lhs};
   }
 
   /**
