@@ -24,6 +24,17 @@ constexpr size_t kDataDescId1 = 0;
 constexpr size_t kDataDescId2 = 3;
 constexpr double kReferenceFrequency1 = 185e6;
 constexpr double kReferenceFrequency2 = 145e6;
+
+void CheckDataDescIds(const MultiBandData& multi_band) {
+  std::vector<size_t> data_desc_ids;
+  for (size_t d : multi_band.DataDescIds()) {
+    data_desc_ids.emplace_back(d);
+  }
+  BOOST_CHECK_EQUAL(data_desc_ids.size(), 2);
+  BOOST_CHECK_EQUAL(data_desc_ids[0], kDataDescId1);
+  BOOST_CHECK_EQUAL(data_desc_ids[1], kDataDescId2);
+}
+
 }  // namespace
 
 BOOST_AUTO_TEST_SUITE(multi_band_data)
@@ -41,6 +52,8 @@ BOOST_AUTO_TEST_CASE(empty) {
   BOOST_CHECK_CLOSE_FRACTION(multiBand.LowestFrequency(), 0.0, 1e-6);
   BOOST_CHECK_EQUAL(multiBand.MaxBandChannels(), 0u);
   BOOST_CHECK(!multiBand.HasDataDescId(0));
+  BOOST_CHECK(multiBand.begin() == multiBand.end());
+  BOOST_CHECK(multiBand.DataDescIds().begin() == multiBand.DataDescIds().end());
 
   MultiBandData moved(std::move(multiBand));
   BOOST_CHECK_EQUAL(moved.BandCount(), 0u);
@@ -74,6 +87,8 @@ BOOST_AUTO_TEST_CASE(irregular_bands) {
   BOOST_CHECK_CLOSE_FRACTION(multiBand.LowestFrequency(), 140e6, 1e-6);
   BOOST_CHECK_EQUAL(multiBand[kDataDescId1].ChannelCount(), 2u);
   BOOST_CHECK_EQUAL(multiBand[kDataDescId2].ChannelCount(), 3u);
+
+  CheckDataDescIds(multiBand);
 }
 
 BOOST_AUTO_TEST_CASE(partial_band_a) {
@@ -105,6 +120,8 @@ BOOST_AUTO_TEST_CASE(partial_band_a) {
   BOOST_CHECK_EQUAL(partial_band[kDataDescId2].ChannelCount(), 1u);
   BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0),
                              145e6, 1e-6);
+
+  CheckDataDescIds(partial_band);
 }
 
 BOOST_AUTO_TEST_CASE(partial_band_b) {
@@ -133,6 +150,8 @@ BOOST_AUTO_TEST_CASE(partial_band_b) {
                              145e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(1),
                              150e6, 1e-6);
+
+  CheckDataDescIds(partial_band);
 }
 
 BOOST_AUTO_TEST_CASE(copy_and_move) {
@@ -143,10 +162,12 @@ BOOST_AUTO_TEST_CASE(copy_and_move) {
   MultiBandData copy(multi_band);
   BOOST_CHECK_EQUAL(copy.HighestDataDescId(), kDataDescId2);
   BOOST_CHECK_EQUAL(copy.BandCount(), 2u);
+  CheckDataDescIds(copy);
 
   MultiBandData moved(std::move(multi_band));
   BOOST_CHECK_EQUAL(moved.HighestDataDescId(), kDataDescId2);
   BOOST_CHECK_EQUAL(moved.BandCount(), 2u);
+  CheckDataDescIds(moved);
 }
 
 BOOST_AUTO_TEST_CASE(iterate) {

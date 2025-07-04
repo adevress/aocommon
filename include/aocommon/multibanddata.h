@@ -23,8 +23,17 @@
 
 namespace aocommon {
 
+/**
+ * Iterator over a multibanddata that provides const BandData references.
+ */
 class MultiBandDataConstIterator {
  public:
+  using value_type = const BandData;
+  using pointer = const BandData*;
+  using reference = const BandData&;
+  using difference_type = std::ptrdiff_t;
+  using iterator_category = std::forward_iterator_tag;
+
   MultiBandDataConstIterator& operator++() {
     ++iterator_;
     while (!iterator_->first && iterator_ != end_) ++iterator_;
@@ -56,8 +65,15 @@ class MultiBandDataConstIterator {
   friend class MultiBandData;
 };
 
+/**
+ * Iterator over a multibanddata that provides (writable) BandData references.
+ */
 class MultiBandDataIterator final : public MultiBandDataConstIterator {
  public:
+  using value_type = BandData;
+  using pointer = BandData*;
+  using reference = BandData&;
+
   BandData& operator*() const {
     // Because MultiBandDataConstIterator is used as base, iterator_ is a
     // const iterator. It's however certain that it points to a non-const
@@ -72,6 +88,76 @@ class MultiBandDataIterator final : public MultiBandDataConstIterator {
   MultiBandDataIterator(parent_iterator iter, parent_iterator end_iter)
       : MultiBandDataConstIterator(iter, end_iter) {}
   friend class MultiBandData;
+};
+
+/**
+ * Iterator over a multibanddata that provides (only) the data desc ids.
+ */
+class DataDescIdIterator {
+ public:
+  using value_type = size_t;
+  using pointer = size_t*;
+  // 'reference' should be the type returned by operator* (not necessarily a
+  // reference for an input iterator).
+  using reference = size_t;
+  using difference_type = std::ptrdiff_t;
+  using iterator_category = std::forward_iterator_tag;
+
+  DataDescIdIterator& operator++() {
+    ++iterator_;
+    while (!iterator_->first && iterator_ != data_->end()) ++iterator_;
+    return *this;
+  }
+
+  DataDescIdIterator operator++(int) {
+    DataDescIdIterator before(*this);
+    ++iterator_;
+    while (!iterator_->first && iterator_ != data_->end()) ++iterator_;
+    return before;
+  }
+
+  size_t operator*() const { return iterator_ - data_->begin(); }
+
+  bool operator==(const DataDescIdIterator& rhs) const {
+    return iterator_ == rhs.iterator_;
+  }
+
+ private:
+  friend class DataDescIdRange;
+  using element_type = std::pair<aocommon::OptionalNumber<size_t>, BandData>;
+  using parent_const_iterator = std::vector<element_type>::const_iterator;
+  DataDescIdIterator(parent_const_iterator iter,
+                     const std::vector<element_type>& data)
+      : iterator_(iter), data_(&data) {}
+
+  parent_const_iterator iterator_;
+  const std::vector<element_type>* data_;
+};
+
+/**
+ * Class that can provide the begin and end iterators for iterating over the
+ * data desc ids of a multiband. This is used in @ref
+ * MultiBandData::DataDescIds().
+ */
+class DataDescIdRange {
+ public:
+  using iterator = DataDescIdIterator;
+  using const_iterator = DataDescIdIterator;
+
+  DataDescIdIterator begin() const {
+    return DataDescIdIterator(data_->begin(), *data_);
+  }
+
+  DataDescIdIterator end() const {
+    return DataDescIdIterator(data_->end(), *data_);
+  }
+
+ private:
+  friend class MultiBandData;
+  using element_type = DataDescIdIterator::element_type;
+  DataDescIdRange(const std::vector<element_type>& data) : data_(&data) {}
+
+  const std::vector<element_type>* data_;
 };
 
 /**
@@ -363,6 +449,17 @@ class MultiBandData {
   const_iterator end() const {
     return const_iterator(band_data_.end(), band_data_.end());
   }
+
+  /**
+   * Returns a class that can be used to iterate over the DataDescIds in the
+   * MultiBandData. The typical usage is inside a ranged for construct:
+   *
+   *     const MultiBandData bands = ...
+   *     for(size_t data_desc_id : bands.DataDescIds()) {
+   *       // process data_desc_id
+   *     }
+   */
+  DataDescIdRange DataDescIds() const { return DataDescIdRange(band_data_); }
 
  private:
   /**
