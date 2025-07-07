@@ -55,17 +55,31 @@ BOOST_AUTO_TEST_CASE(empty) {
   BOOST_CHECK(multiBand.begin() == multiBand.end());
   BOOST_CHECK(multiBand.DataDescIds().begin() == multiBand.DataDescIds().end());
 
-  MultiBandData moved(std::move(multiBand));
+  const MultiBandData moved(std::move(multiBand));
   BOOST_CHECK_EQUAL(moved.BandCount(), 0u);
 
-  MultiBandData copied(multiBand);
+  const MultiBandData copied(multiBand);
   BOOST_CHECK_EQUAL(copied.BandCount(), 0u);
+
+  aocommon::SerialOStream stream;
+  copied.Serialize(stream);
+  aocommon::SerialIStream input_stream(std::move(stream));
+  MultiBandData serialized;
+  serialized.Unserialize(input_stream);
+  BOOST_CHECK_EQUAL(serialized.BandCount(), 0u);
 }
 
 BOOST_AUTO_TEST_CASE(irregular_bands) {
   MultiBandData multiBand;
   multiBand.SetBand(kDataDescId1, BandData(kChannels1, kReferenceFrequency1));
   multiBand.SetBand(kDataDescId2, BandData(kChannels2, kReferenceFrequency2));
+
+  aocommon::SerialOStream stream;
+  multiBand.Serialize(stream);
+  aocommon::SerialIStream input_stream(std::move(stream));
+  multiBand = MultiBandData();
+  BOOST_CHECK_EQUAL(multiBand.BandCount(), 0u);
+  multiBand.Unserialize(input_stream);
 
   BOOST_CHECK_EQUAL(multiBand.BandCount(), 2u);
   BOOST_CHECK_CLOSE_FRACTION(multiBand.BandStart(), 137.5e6, 1e-6);

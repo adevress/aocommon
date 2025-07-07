@@ -20,6 +20,8 @@
 #include <stdexcept>
 
 #include "optionalnumber.h"
+#include "io/serialistream.h"
+#include "io/serialostream.h"
 
 namespace aocommon {
 
@@ -35,15 +37,17 @@ class MultiBandDataConstIterator {
   using iterator_category = std::forward_iterator_tag;
 
   MultiBandDataConstIterator& operator++() {
+    assert(iterator_ != end_);
     ++iterator_;
-    while (!iterator_->first && iterator_ != end_) ++iterator_;
+    while (iterator_ != end_ && !iterator_->first) ++iterator_;
     return *this;
   }
 
   MultiBandDataConstIterator operator++(int) {
+    assert(iterator_ != end_);
     MultiBandDataConstIterator before(*this);
     ++iterator_;
-    while (!iterator_->first && iterator_ != end_) ++iterator_;
+    while (iterator_ != end_ && !iterator_->first) ++iterator_;
     return before;
   }
 
@@ -58,7 +62,7 @@ class MultiBandDataConstIterator {
       std::pair<aocommon::OptionalNumber<size_t>, BandData>>::const_iterator;
   MultiBandDataConstIterator(parent_const_iterator iter,
                              parent_const_iterator end_iter)
-      : iterator_(iter) {}
+      : iterator_(iter), end_(end_iter) {}
 
   parent_const_iterator iterator_;
   parent_const_iterator end_;
@@ -104,19 +108,25 @@ class DataDescIdIterator {
   using iterator_category = std::forward_iterator_tag;
 
   DataDescIdIterator& operator++() {
+    assert(iterator_ != data_->end());
     ++iterator_;
-    while (!iterator_->first && iterator_ != data_->end()) ++iterator_;
+    while (iterator_ != data_->end() && !iterator_->first) ++iterator_;
     return *this;
   }
 
   DataDescIdIterator operator++(int) {
+    assert(iterator_ != data_->end());
     DataDescIdIterator before(*this);
     ++iterator_;
-    while (!iterator_->first && iterator_ != data_->end()) ++iterator_;
+    while (iterator_ != data_->end() && !iterator_->first) ++iterator_;
     return before;
   }
 
-  size_t operator*() const { return iterator_ - data_->begin(); }
+  size_t operator*() const {
+    assert(iterator_ != data_->end());
+    assert(iterator_->first);
+    return iterator_ - data_->begin();
+  }
 
   bool operator==(const DataDescIdIterator& rhs) const {
     return iterator_ == rhs.iterator_;
@@ -460,6 +470,29 @@ class MultiBandData {
    *     }
    */
   DataDescIdRange DataDescIds() const { return DataDescIdRange(band_data_); }
+
+  void Serialize(aocommon::SerialOStream& stream) const {
+    stream.UInt64(band_data_.size());
+    for (const element_type& item : band_data_) {
+      stream.Bool(item.first.HasValue());
+      if (item.first) {
+        stream.UInt64(*item.first);
+        item.second.Serialize(stream);
+      }
+    }
+  }
+
+  void Unserialize(aocommon::SerialIStream& stream) {
+    band_data_.clear();
+    const size_t n = stream.UInt64();
+    for (size_t i = 0; i != n; ++i) {
+      element_type& item = band_data_.emplace_back();
+      if (stream.Bool()) {
+        item.first = stream.UInt64();
+        item.second.Unserialize(stream);
+      }
+    }
+  }
 
  private:
   /**

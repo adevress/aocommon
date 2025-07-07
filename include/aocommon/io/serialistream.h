@@ -11,6 +11,11 @@
 
 namespace aocommon {
 
+/**
+ * An input stream that is used for unserialization of objects, particularly
+ * with the aim to send objects over a network. It's the counterpart of the
+ * @ref SerialOStream class, which contains more about the motivation.
+ */
 class SerialIStream {
  public:
   SerialIStream(UVector<unsigned char>&& buffer)

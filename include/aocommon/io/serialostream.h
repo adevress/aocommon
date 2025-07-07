@@ -10,6 +10,23 @@
 
 namespace aocommon {
 
+/**
+ * An output stream that is used for serialization of objects, particularly with
+ * the aim to send objects over a network as binary data. All streamed
+ * data is stored in a memory buffer. This buffer can then retrieved for
+ * sending, and upon reception objects can be unserialized using the
+ * @ref SerialIStream class.
+ *
+ * This class is (purposely) not a std::stream class, as its behaviour and
+ * implementation is quite different.
+ *
+ * The interface of this class allows serializing the basic C++ types to
+ * binary form. It is purposely verbose about the type and its size, instead
+ * of relying on function overloading, as to prevent serializing e.g. size_t
+ * to 32 bit on one machine and 64 bit on another. The interface between this
+ * class and @ref SerialIStream are similar, with the aim to make it possible to
+ * implement Serialize and Unserialize functions that look very similar.
+ */
 class SerialOStream {
  public:
   SerialOStream() {}
