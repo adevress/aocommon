@@ -125,6 +125,7 @@ class SerialIStream {
    */
   template <typename T>
   SerialIStream& Vector(std::vector<T>& values) {
+    static_assert(std::is_trivial_v<T> || details::is_complex_t<T>());
     uint64_t size = UInt64();
     values.resize(size);
     size_t n = size * sizeof(T);

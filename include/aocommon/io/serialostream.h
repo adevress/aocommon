@@ -9,6 +9,17 @@
 #include <vector>
 
 namespace aocommon {
+namespace details {
+
+/**
+ * Determines if a type is of type complex<T>, where T can be anything.
+ * Use by @ref SerialOStream::Vector().
+ */
+template <typename T>
+struct is_complex_t : public std::false_type {};
+template <typename T>
+struct is_complex_t<std::complex<T>> : public std::true_type {};
+}  // namespace details
 
 /**
  * An output stream that is used for serialization of objects, particularly with
@@ -95,6 +106,7 @@ class SerialOStream {
    */
   template <typename T>
   SerialOStream& Vector(const std::vector<T>& values) {
+    static_assert(std::is_trivial_v<T> || details::is_complex_t<T>());
     uint64_t size = values.size();
     UInt64(size);
     size_t n = values.size() * sizeof(T);
