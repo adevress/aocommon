@@ -180,18 +180,22 @@ class OptionalNumber {
 
   constexpr void Reset() noexcept { number_ = UnsetValue; }
 
+  constexpr void Swap(OptionalNumber<NumberType>& other) {
+    // To let OptionalNumber also work with types that may implement their own
+    // swap function, we bring std::swap in but don't call swap explicitly from
+    // the std namespace.
+    using std::swap;
+    swap(other.number_, number_);
+  }
+
  private:
   NumberType number_ = UnsetValue;
 };
 
 template <typename NumberType>
-void swap(OptionalNumber<NumberType>& first,
-          OptionalNumber<NumberType>& second) noexcept {
-  // To let OptionalNumber also work with types that may implement their own
-  // swap function, we bring std::swap in but don't call swap explicitly from
-  // the std namespace.
-  using std::swap;
-  swap(first.number_, second.number_);
+constexpr void swap(OptionalNumber<NumberType>& first,
+                    OptionalNumber<NumberType>& second) noexcept {
+  first.Swap(second);
 }
 
 }  // namespace aocommon

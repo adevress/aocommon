@@ -40,6 +40,18 @@ class Test {
     return number;
   }
 
+  static constexpr OptionalNumber<T> GetSwappedLhs(OptionalNumber<T> a,
+                                                   OptionalNumber<T> b) {
+    swap(a, b);
+    return a;
+  }
+
+  static constexpr OptionalNumber<T> GetSwappedRhs(OptionalNumber<T> a,
+                                                   OptionalNumber<T> b) {
+    swap(a, b);
+    return b;
+  }
+
   static_assert(!GetUnassigned());
 
   static_assert(*OptionalNumber(OptionalNumber<T>(5)) == 5);
@@ -105,6 +117,16 @@ class Test {
   static_assert(OptionalNumber<T>(3) > 0);
   static_assert(!(OptionalNumber<T>(0) > 3));
   static_assert(!(OptionalNumber<T>() > 0));
+
+  static_assert(GetSwappedLhs(OptionalNumber<T>(5), OptionalNumber<T>(5)) == 5);
+  static_assert(GetSwappedLhs(OptionalNumber<T>(5), OptionalNumber<T>(1)) == 1);
+  static_assert(GetSwappedRhs(OptionalNumber<T>(5), OptionalNumber<T>(1)) == 5);
+  static_assert(GetSwappedLhs(OptionalNumber<T>(), OptionalNumber<T>(5)) == 5);
+  static_assert(!GetSwappedRhs(OptionalNumber<T>(), OptionalNumber<T>(5)));
+  static_assert(!GetSwappedLhs(OptionalNumber<T>(5), OptionalNumber<T>()));
+  static_assert(GetSwappedRhs(OptionalNumber<T>(5), OptionalNumber<T>()) == 5);
+  static_assert(!GetSwappedLhs(OptionalNumber<T>(), OptionalNumber<T>()));
+  static_assert(!GetSwappedRhs(OptionalNumber<T>(), OptionalNumber<T>()));
 };
 
 template class Test<unsigned char>;
