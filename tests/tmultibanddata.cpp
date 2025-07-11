@@ -184,6 +184,15 @@ BOOST_AUTO_TEST_CASE(copy_and_move) {
   CheckDataDescIds(moved);
 }
 
+BOOST_AUTO_TEST_CASE(nonzero_first_data_desc_id) {
+  MultiBandData multi_band;
+  multi_band.SetBand(kDataDescId2, BandData(kChannels2, kReferenceFrequency2));
+  BOOST_CHECK_EQUAL(multi_band.HighestDataDescId(), kDataDescId2);
+  BOOST_CHECK_EQUAL(multi_band.BandCount(), 1u);
+  BOOST_CHECK_EQUAL(multi_band.begin()->ChannelCount(), kChannels2.size());
+  BOOST_CHECK_EQUAL(*multi_band.DataDescIds().begin(), kDataDescId2);
+}
+
 BOOST_AUTO_TEST_CASE(iterate) {
   MultiBandData multi_band;
   BOOST_CHECK(multi_band.begin() == multi_band.end());

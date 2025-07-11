@@ -52,6 +52,7 @@ class MultiBandDataConstIterator {
   }
 
   const BandData& operator*() const { return iterator_->second; }
+  const BandData* operator->() const { return &iterator_->second; }
 
   bool operator==(const MultiBandDataConstIterator& rhs) const {
     return iterator_ == rhs.iterator_;
@@ -62,7 +63,9 @@ class MultiBandDataConstIterator {
       std::pair<aocommon::OptionalNumber<size_t>, BandData>>::const_iterator;
   MultiBandDataConstIterator(parent_const_iterator iter,
                              parent_const_iterator end_iter)
-      : iterator_(iter), end_(end_iter) {}
+      : iterator_(iter), end_(end_iter) {
+    while (iterator_ != end_ && !iterator_->first) ++iterator_;
+  }
 
   parent_const_iterator iterator_;
   parent_const_iterator end_;
@@ -84,6 +87,9 @@ class MultiBandDataIterator final : public MultiBandDataConstIterator {
     // object, because the constructor of MultiBandDataIterator takes
     // a non-const iterator.
     return const_cast<BandData&>(iterator_->second);
+  }
+  BandData* operator->() const {
+    return const_cast<BandData*>(&iterator_->second);
   }
 
  private:
@@ -138,7 +144,9 @@ class DataDescIdIterator {
   using parent_const_iterator = std::vector<element_type>::const_iterator;
   DataDescIdIterator(parent_const_iterator iter,
                      const std::vector<element_type>& data)
-      : iterator_(iter), data_(&data) {}
+      : iterator_(iter), data_(&data) {
+    while (iterator_ != data_->end() && !iterator_->first) ++iterator_;
+  }
 
   parent_const_iterator iterator_;
   const std::vector<element_type>* data_;
