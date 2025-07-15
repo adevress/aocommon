@@ -20,6 +20,8 @@
 #include <stdexcept>
 
 #include "optionalnumber.h"
+#include "vectormap.h"
+
 #include "io/serialistream.h"
 #include "io/serialostream.h"
 
@@ -59,7 +61,7 @@ class MultiBandDataConstIterator {
   }
 
  protected:
-  using parent_const_iterator = std::vector<
+  using parent_const_iterator = VectorMap<
       std::pair<aocommon::OptionalNumber<size_t>, BandData>>::const_iterator;
   MultiBandDataConstIterator(parent_const_iterator iter,
                              parent_const_iterator end_iter)
@@ -93,7 +95,7 @@ class MultiBandDataIterator final : public MultiBandDataConstIterator {
   }
 
  private:
-  using parent_iterator = std::vector<
+  using parent_iterator = VectorMap<
       std::pair<aocommon::OptionalNumber<size_t>, BandData>>::iterator;
   MultiBandDataIterator(parent_iterator iter, parent_iterator end_iter)
       : MultiBandDataConstIterator(iter, end_iter) {}
@@ -141,15 +143,15 @@ class DataDescIdIterator {
  private:
   friend class DataDescIdRange;
   using element_type = std::pair<aocommon::OptionalNumber<size_t>, BandData>;
-  using parent_const_iterator = std::vector<element_type>::const_iterator;
+  using parent_const_iterator = VectorMap<element_type>::const_iterator;
   DataDescIdIterator(parent_const_iterator iter,
-                     const std::vector<element_type>& data)
+                     const VectorMap<element_type>& data)
       : iterator_(iter), data_(&data) {
     while (iterator_ != data_->end() && !iterator_->first) ++iterator_;
   }
 
   parent_const_iterator iterator_;
-  const std::vector<element_type>* data_;
+  const VectorMap<element_type>* data_;
 };
 
 /**
@@ -173,9 +175,9 @@ class DataDescIdRange {
  private:
   friend class MultiBandData;
   using element_type = DataDescIdIterator::element_type;
-  DataDescIdRange(const std::vector<element_type>& data) : data_(&data) {}
+  DataDescIdRange(const VectorMap<element_type>& data) : data_(&data) {}
 
-  const std::vector<element_type>* data_;
+  const VectorMap<element_type>* data_;
 };
 
 /**
@@ -225,7 +227,7 @@ class MultiBandData {
         data_desc_table,
         casacore::MSDataDescription::columnName(
             casacore::MSDataDescriptionEnums::SPECTRAL_WINDOW_ID));
-    for (size_t id = 0; id != band_data_.size(); ++id) {
+    for (size_t id = 0; id != band_data_.Size(); ++id) {
       const size_t spw = spw_column(id);
       band_data_[id] = std::pair(spw, BandData(spw_table, spw));
     }
@@ -245,27 +247,24 @@ class MultiBandData {
    */
   MultiBandData(const MultiBandData& source, size_t start_channel,
                 size_t end_channel)
-      : band_data_(source.band_data_.size()) {
-    for (size_t data_desc_id = 0; data_desc_id != source.band_data_.size();
-         ++data_desc_id) {
+      : band_data_(source.band_data_.Size()) {
+    for (size_t data_desc_id : source.DataDescIds()) {
       const element_type& source_band = source.band_data_[data_desc_id];
-      if (source_band.first) {
-        // In case end_channel is beyond the nr of channels in this band,
-        // set end_channel to the last channel of this band.
-        const size_t band_end_channel =
-            std::min(source_band.second.ChannelCount(), end_channel);
-        if (start_channel > band_end_channel)
-          throw std::runtime_error(
-              "Invalid band selection: MultiBandData constructed with "
-              "start_channel=" +
-              std::to_string(start_channel) + ", nr of channels is " +
-              std::to_string(band_end_channel) + ", source bandwidth = " +
-              std::to_string(source.LowestFrequency() / 1e6) + " - " +
-              std::to_string(source.HighestFrequency() / 1e6) + " MHz.");
-        band_data_[data_desc_id] = std::pair(
-            source_band.first,
-            BandData(source_band.second, start_channel, band_end_channel));
-      }
+      // In case end_channel is beyond the nr of channels in this band,
+      // set end_channel to the last channel of this band.
+      const size_t band_end_channel =
+          std::min(source_band.second.ChannelCount(), end_channel);
+      if (start_channel > band_end_channel)
+        throw std::runtime_error(
+            "Invalid band selection: MultiBandData constructed with "
+            "start_channel=" +
+            std::to_string(start_channel) + ", nr of channels is " +
+            std::to_string(band_end_channel) + ", source bandwidth = " +
+            std::to_string(source.LowestFrequency() / 1e6) + " - " +
+            std::to_string(source.HighestFrequency() / 1e6) + " MHz.");
+      band_data_[data_desc_id] = std::pair(
+          source_band.first,
+          BandData(source_band.second, start_channel, band_end_channel));
     }
   }
 
@@ -296,7 +295,7 @@ class MultiBandData {
    * @returns Unique number of data desc IDs.
    */
   size_t HighestDataDescId() const {
-    return std::max<size_t>(1, band_data_.size()) - 1;
+    return std::max<size_t>(1, band_data_.Size()) - 1;
   }
 
   /**
@@ -308,7 +307,7 @@ class MultiBandData {
                                 const element_type& rhs) -> bool {
       return lhs.first < rhs.first;
     };
-    return band_data_.empty() ? 0
+    return band_data_.Empty() ? 0
                               : *std::max_element(band_data_.begin(),
                                                   band_data_.end(), compare)
                                      ->first;
@@ -320,11 +319,24 @@ class MultiBandData {
    */
   double LowestFrequency() const {
     double freq = std::numeric_limits<double>::max();
-    for (size_t i = 0; i != band_data_.size(); ++i) {
+    for (size_t i = 0; i != band_data_.Size(); ++i) {
       if (band_data_[i].first)
         freq = std::min(freq, band_data_[i].second.LowestFrequency());
     }
     return freq == std::numeric_limits<double>::max() ? 0.0 : freq;
+  }
+
+  /**
+   * Get smallest wavelength. Returns zero when empty.
+   */
+  double ShortestWavelength() const {
+    double wavelength = std::numeric_limits<double>::max();
+    for (size_t i = 0; i != band_data_.Size(); ++i) {
+      if (band_data_[i].first)
+        wavelength =
+            std::min(wavelength, band_data_[i].second.SmallestWavelength());
+    }
+    return wavelength == std::numeric_limits<double>::max() ? 0.0 : wavelength;
   }
 
   /**
@@ -346,6 +358,17 @@ class MultiBandData {
   }
 
   /**
+   * Get longest wavelength. Returns zero when empty.
+   */
+  double LongestWavelength() const {
+    double wavelength = 0.0;
+    for (const element_type& band : band_data_) {
+      wavelength = std::max(wavelength, band.second.LongestWavelength());
+    }
+    return wavelength;
+  }
+
+  /**
    * Get total bandwidth covered.
    * @returns BandEnd() - BandStart().
    */
@@ -358,7 +381,7 @@ class MultiBandData {
    */
   double BandStart() const {
     double freq = std::numeric_limits<double>::max();
-    for (size_t i = 0; i != band_data_.size(); ++i) {
+    for (size_t i = 0; i != band_data_.Size(); ++i) {
       if (band_data_[i].first)
         freq = std::min(freq, std::min(band_data_[i].second.BandStart(),
                                        band_data_[i].second.BandEnd()));
@@ -372,7 +395,7 @@ class MultiBandData {
    */
   double BandEnd() const {
     double freq = 0.0;
-    for (size_t i = 0; i != band_data_.size(); ++i)
+    for (size_t i = 0; i != band_data_.Size(); ++i)
       freq = std::max(freq, std::max(band_data_[i].second.BandStart(),
                                      band_data_[i].second.BandEnd()));
     return freq;
@@ -394,7 +417,7 @@ class MultiBandData {
    * specified data desc id.
    */
   bool HasDataDescId(size_t data_desc_id) const {
-    return data_desc_id < band_data_.size() &&
+    return data_desc_id < band_data_.Size() &&
            band_data_[data_desc_id].first.HasValue();
   }
 
@@ -417,7 +440,7 @@ class MultiBandData {
     // If there is only one band, we assume it is used so as to avoid
     // scanning through the measurement set
     std::set<size_t> used_data_desc_ids;
-    if (band_data_.size() == 1)
+    if (band_data_.Size() == 1)
       used_data_desc_ids.insert(0);
     else {
       casacore::ScalarColumn<int> dataDescIdCol(
@@ -439,23 +462,18 @@ class MultiBandData {
    * @returns the data_desc_id of this band.
    */
   size_t AddBand(const BandData& data) {
-    const size_t data_desc_id = band_data_.size();
-    const size_t band_id = band_data_.empty() ? 0 : HighestBandId() + 1;
-    band_data_.emplace_back(band_id, data);
+    const size_t data_desc_id = band_data_.Size();
+    const size_t band_id = band_data_.Empty() ? 0 : HighestBandId() + 1;
+    band_data_.EmplaceBack(band_id, data);
     return data_desc_id;
   }
 
   /**
    * Add or replace a band and associate it with a specified data_desc_id.
-   * This function was added for testing.
    */
   void SetBand(size_t data_desc_id, const BandData& data) {
-    const size_t band_id = band_data_.empty() ? 0 : HighestBandId() + 1;
-    if (band_data_.size() <= data_desc_id) {
-      // New data_desc_id: add the band
-      band_data_.resize(data_desc_id + 1);
-    }
-    band_data_[data_desc_id] = element_type(band_id, data);
+    const size_t band_id = band_data_.Empty() ? 0 : HighestBandId() + 1;
+    band_data_.AlwaysEmplace(data_desc_id, element_type(band_id, data));
   }
 
   iterator begin() { return iterator(band_data_.begin(), band_data_.end()); }
@@ -480,7 +498,7 @@ class MultiBandData {
   DataDescIdRange DataDescIds() const { return DataDescIdRange(band_data_); }
 
   void Serialize(aocommon::SerialOStream& stream) const {
-    stream.UInt64(band_data_.size());
+    stream.UInt64(band_data_.Size());
     for (const element_type& item : band_data_) {
       stream.Bool(item.first.HasValue());
       if (item.first) {
@@ -491,10 +509,10 @@ class MultiBandData {
   }
 
   void Unserialize(aocommon::SerialIStream& stream) {
-    band_data_.clear();
+    band_data_.Clear();
     const size_t n = stream.UInt64();
     for (size_t i = 0; i != n; ++i) {
-      element_type& item = band_data_.emplace_back();
+      element_type& item = band_data_.EmplaceBack();
       if (stream.Bool()) {
         item.first = stream.UInt64();
         item.second.Unserialize(stream);
@@ -504,12 +522,12 @@ class MultiBandData {
 
  private:
   /**
-   * This vector is indexed by data_desc_id. Bands that have not
+   * This map is indexed by data_desc_id. Bands that have not
    * been set are left default constructed. The first value maps
    * the data_desc_id to the band index.
    */
   using element_type = std::pair<aocommon::OptionalNumber<size_t>, BandData>;
-  std::vector<element_type> band_data_;
+  VectorMap<element_type> band_data_;
 };
 
 }  // namespace aocommon
