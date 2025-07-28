@@ -44,4 +44,24 @@ BOOST_AUTO_TEST_CASE(indexing) {
   BOOST_CHECK(map.Empty());
 }
 
+BOOST_AUTO_TEST_CASE(conditional_methods) {
+  const VectorMap<bool> empty_map;
+  BOOST_CHECK_EQUAL(empty_map.GetKeysIf([](bool) { return true; }).size(), 0);
+  BOOST_CHECK_EQUAL(empty_map.CountKeysIf([](bool) { return true; }), 0);
+
+  const VectorMap<int> map{-3, -1, 0, 4, 5};
+  BOOST_CHECK_EQUAL(map.GetKeysIf([](int) { return false; }).size(), 0);
+  BOOST_CHECK_EQUAL(map.CountKeysIf([](int) { return false; }), 0);
+
+  const std::set<size_t> keys_a = map.GetKeysIf([](int a) { return a >= 0; });
+  const std::set<size_t> expected_a = {2, 3, 4};
+  BOOST_CHECK(keys_a == expected_a);
+  BOOST_CHECK_EQUAL(map.CountKeysIf([](int a) { return a >= 0; }), 3);
+
+  const std::set<size_t> keys_b = map.GetKeysIf([](int a) { return true; });
+  const std::set<size_t> expected_b = {0, 1, 2, 3, 4};
+  BOOST_CHECK(keys_b == expected_b);
+  BOOST_CHECK_EQUAL(map.CountKeysIf([](int a) { return true; }), 5);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

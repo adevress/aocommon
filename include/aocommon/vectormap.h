@@ -1,8 +1,13 @@
-#ifndef AOCOMMON_CONSECUTIVE_MAP_H_
-#define AOCOMMON_CONSECUTIVE_MAP_H_
+#ifndef AOCOMMON_VECTOR_MAP_H_
+#define AOCOMMON_VECTOR_MAP_H_
 
 #include <cstring>
+#include <map>
+#include <set>
+#include <span>
 #include <vector>
+
+#include "uvector.h"
 
 namespace aocommon {
 
@@ -23,14 +28,28 @@ class VectorMap {
   using key_type = size_t;
   using mapped_type = T;
   using value_type = T;
-  using iterator = typename std::vector<T>::iterator;
-  using const_iterator = typename std::vector<T>::const_iterator;
+  // bools won't work with std::vector, but non-trivial types don't work with
+  // UVector, so use std::vector except for bools.
+  using container = std::conditional_t<std::is_same_v<T, bool>, UVector<bool>,
+                                       std::vector<T>>;
+  using iterator = typename container::iterator;
+  using const_iterator = typename container::const_iterator;
 
   VectorMap() = default;
 
-  VectorMap(size_t size) : data_(size) {}
+  VectorMap(size_t size) : data_(size, T()) {}
 
   VectorMap(std::initializer_list<T> list) : data_(std::move(list)) {}
+
+  /**
+   * Construct from a std::map<size_t, T>. Afterwards, map[key] returns
+   * the same as VectorMap[key].
+   */
+  VectorMap(const std::map<key_type, mapped_type>& map) {
+    for (const std::pair<const key_type, mapped_type>& value : map) {
+      AlwaysEmplace(value.first, value.second);
+    }
+  }
 
   /**
    * Get value belonging to a key. Unlike indexing into a std::map, the key must
@@ -56,7 +75,7 @@ class VectorMap {
   template <typename... Args>
   T& AlwaysEmplace(key_type index, Args&&... args) {
     if (index >= data_.size()) {
-      data_.resize(index);
+      Resize(index);
       return data_.emplace_back(std::forward<Args>(args)...);
     } else {
       data_[index] = T(std::forward<Args>(args)...);
@@ -87,9 +106,37 @@ class VectorMap {
     return const_cast<VectorMap&>(*this).Find(index);
   }
   size_t Size() const { return data_.size(); }
+  void Resize(size_t new_size) { data_.resize(new_size, T()); }
+
+  /**
+   * Returns a std::set that contains the keys for which the corresponding value
+   * satisfies the given @p condition.
+   * @param condition should be of the form bool(const value_type&).
+   */
+  template <typename Condition>
+  std::set<size_t> GetKeysIf(Condition condition) const {
+    std::set<size_t> result;
+    for (size_t i = 0; i != data_.size(); ++i) {
+      if (condition(data_[i])) result.emplace(i);
+    }
+    return result;
+  }
+
+  /**
+   * Returns the count of values that satisfy the given @p condition.
+   * @param condition should be of the form bool(const value_type&).
+   */
+  template <typename Condition>
+  size_t CountKeysIf(Condition condition) const {
+    size_t result = 0;
+    for (size_t i = 0; i != data_.size(); ++i) {
+      if (condition(data_[i])) ++result;
+    }
+    return result;
+  }
 
  private:
-  std::vector<T> data_;
+  container data_;
 };
 
 }  // namespace aocommon
