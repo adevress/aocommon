@@ -94,7 +94,7 @@ class TaskQueue {
     std::unique_lock<std::mutex> lock(mutex_);
     while (!finish_ && tasks_.empty()) {
       ++wait_count_;
-      wait_notifier_.notify_one();
+      wait_notifier_.notify_all();
       insert_notifier_.wait(lock);
       --wait_count_;
     }
@@ -105,6 +105,51 @@ class TaskQueue {
       destination = std::move(tasks_.front());
       tasks_.pop();
       if (limit_ > 0) remove_notifier_.notify_one();
+      return true;
+    }
+  }
+
+  /**
+   * Gets a task from the front of the queue.
+   * If no task is available, returns false.
+   * @param destination [out] Reference for storing the task.
+   * @return true: A task was succesfully returned.
+   *        false: Failed to get a task.
+   */
+  bool TryPop(T& destination) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    if (finish_ || tasks_.empty()) {
+      return false;
+    } else {
+      assert(!tasks_.empty());
+      destination = std::move(tasks_.front());
+      tasks_.pop();
+      if (limit_ > 0) remove_notifier_.notify_one();
+      return true;
+    }
+  }
+
+  /**
+   * Gets N tasks from the front of the queue.
+   * If less than N tasks are available, returns false.
+   * @param destination [out] Reference to a vector for storing the task.
+   * @return true: Vector populated with tasks.
+   *        false: Failed to get the number of tasks requested.
+   */
+  bool TryPopN(std::vector<T>& destination, size_t num_tasks) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    if (finish_ || tasks_.size() < num_tasks) {
+      return false;
+    } else {
+      assert(tasks_.size() >= num_tasks);
+      destination.reserve(num_tasks);
+      destination.clear();
+      for (size_t i = 0; i < num_tasks; ++i) {
+        assert(!tasks_.empty());
+        destination.emplace_back(tasks_.front());
+        tasks_.pop();
+        if (limit_ > 0) remove_notifier_.notify_one();
+      }
       return true;
     }
   }
