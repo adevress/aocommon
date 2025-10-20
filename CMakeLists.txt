@@ -80,6 +80,7 @@ add_executable(
   tests/tmatrix4x4.cpp
   tests/tmultibanddata.cpp
   tests/toptionalnumber.cpp
+  tests/toverlappingtaskprocessor.cpp
   tests/tpolarization.cpp
   tests/tpyuniqueptr.cpp
   tests/tqueue.cpp
