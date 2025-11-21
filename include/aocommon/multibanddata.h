@@ -428,6 +428,22 @@ class MultiBandData {
     return max_channels;
   }
 
+  /**
+   * Returns the data desc id of the band with the largest number of channels.
+   * If there are multiple, it will return the first one.
+   */
+  size_t DataDescIdWithMaxChannels() const {
+    size_t max_channel_data_desc_id = 0;
+    size_t max_channels = 0;
+    for (size_t data_desc_id : DataDescIds()) {
+      if (band_data_[data_desc_id].second.ChannelCount() > max_channels) {
+        max_channel_data_desc_id = data_desc_id;
+        max_channels = band_data_[data_desc_id].second.ChannelCount();
+      }
+    }
+    return max_channel_data_desc_id;
+  }
+
 #ifndef DISABLE_CASACORE_IN_BANDDATA
   /**
    * Compose a list of dataDescIds that are used in the measurement set.

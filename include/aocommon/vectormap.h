@@ -63,11 +63,11 @@ class VectorMap {
    * Construct a value in-place. The behaviour of this function is different
    * from std::map::emplace() in that it unconditionally assigns the value, even
    * when it already exists in the container. The reason for that is that a
-   * consecutive map does not know if a value is explicitly inserted or created
+   * VectorMap does not know if a value is explicitly inserted or created
    * because it was used as filling for inserting a higher key, i.e.:
    *
-   *     consecutive_map.AlwaysEmplace(10, a);
-   *     consecutive_map.AlwaysEmplace(5, b);
+   *     vector_map.AlwaysEmplace(10, a);
+   *     vector_map.AlwaysEmplace(5, b);
    *
    * If AlwaysEmplace() wouldn't store if the key exists, key 5 would be left
    * default constructed.
