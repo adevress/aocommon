@@ -41,10 +41,7 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 endif(DOXYGEN_FOUND)
 
-find_package(
-  Boost
-  COMPONENTS unit_test_framework date_time
-  REQUIRED)
+find_package(Boost REQUIRED COMPONENTS unit_test_framework)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -99,14 +96,8 @@ add_executable(
   tests/avx/tDiagonalMatrixComplexFloat2x2.cpp
   tests/avx/tMatrixComplexDouble2x2.cpp
   tests/avx/tMatrixComplexFloat2x2.cpp)
-target_link_libraries(
-  runtests
-  ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY}
-  ${Boost_DATE_TIME_LIBRARY}
-  ${CMAKE_THREAD_LIBS_INIT}
-  ${CASACORE_LIBRARIES}
-  ${CFITSIO_LIBRARY}
-  xtensor)
+target_link_libraries(runtests ${Boost_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT}
+                      ${CASACORE_LIBRARIES} ${CFITSIO_LIBRARY} xtensor)
 
 add_custom_target(execute_runtests_target ALL DEPENDS execute_runtests)
 add_custom_command(
