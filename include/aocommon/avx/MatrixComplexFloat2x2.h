@@ -181,7 +181,7 @@ class MatrixComplexFloat2x2 {
 
   AVX_TARGET MatrixComplexFloat2x2& operator*=(
       MatrixComplexFloat2x2 rhs) noexcept {
-    data_ = data_ * rhs.data_;
+    *this = *this * rhs;
     return *this;
   }
 
