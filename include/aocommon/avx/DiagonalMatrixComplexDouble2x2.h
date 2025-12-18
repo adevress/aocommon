@@ -102,6 +102,12 @@ class DiagonalMatrixComplexDouble2x2 {
     return *this;
   }
 
+  AVX_TARGET DiagonalMatrixComplexDouble2x2& operator-=(
+      DiagonalMatrixComplexDouble2x2 value) noexcept {
+    data_ -= value.data_;
+    return *this;
+  }
+
   template <typename T>
   AVX_TARGET DiagonalMatrixComplexDouble2x2& operator*=(T value) noexcept {
     // TODO could use avx
@@ -149,6 +155,12 @@ class DiagonalMatrixComplexDouble2x2 {
       DiagonalMatrixComplexDouble2x2 lhs,
       DiagonalMatrixComplexDouble2x2 rhs) noexcept {
     return lhs += rhs;
+  }
+
+  AVX_TARGET friend DiagonalMatrixComplexDouble2x2 operator-(
+      DiagonalMatrixComplexDouble2x2 lhs,
+      DiagonalMatrixComplexDouble2x2 rhs) noexcept {
+    return lhs -= rhs;
   }
 
   AVX_TARGET friend DiagonalMatrixComplexDouble2x2 operator*(

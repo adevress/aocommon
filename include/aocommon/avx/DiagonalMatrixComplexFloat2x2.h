@@ -109,6 +109,16 @@ class DiagonalMatrixComplexFloat2x2 {
     return output;
   }
 
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator+(
+      DiagonalMatrixComplexFloat2x2 left, DiagonalMatrixComplexFloat2x2 right) {
+    return left += right;
+  }
+
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator-(
+      DiagonalMatrixComplexFloat2x2 left, DiagonalMatrixComplexFloat2x2 right) {
+    return left -= right;
+  }
+
  private:
   VectorComplexFloat2 data_;
 };
