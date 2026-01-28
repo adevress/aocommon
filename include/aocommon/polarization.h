@@ -496,7 +496,7 @@ class Polarization {
                 "Invalid polarization list: parse error near seperator");
           break;
         default:
-          using std::literals::string_literals::operator"" s;
+          using std::literals::string_literals::operator""s;
           throw std::runtime_error(
               "Invalid polarization list: unexpected symbol '"s + c + "'");
       }
