@@ -75,6 +75,7 @@ add_executable(
   tests/tmatrix2x2.cpp
   tests/tmatrix2x2diag.cpp
   tests/tmatrix4x4.cpp
+  tests/tmultiarray.cpp
   tests/tmultibanddata.cpp
   tests/toptionalnumber.cpp
   tests/toverlappingtaskprocessor.cpp
