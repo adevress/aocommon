@@ -21,7 +21,7 @@ add_compile_options(
   -Wno-unused-parameter
   -ggdb)
 
-# Use may optionally set `TARGET_CPU` if `PORTABLE=OFF`
+# User may optionally set `TARGET_CPU` if `PORTABLE=OFF`
 option(PORTABLE "Build portable binaries (with slightly decreased performance)"
        OFF)
 include(CMake/SetTargetCPU.cmake)
