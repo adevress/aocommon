@@ -26,8 +26,7 @@ BOOST_AUTO_TEST_CASE(construction) {
   bandData1.LowestFrequency();
   bandData1.SmallestWavelength();
 
-  std::vector<ChannelInfo> channels{ChannelInfo(150e6, 10e6),
-                                    ChannelInfo(160e6, 10e6),
+  std::vector<ChannelInfo> channels{ChannelInfo(150e6, 10e6), ChannelInfo(160e6, 10e6),
                                     ChannelInfo(170e6, 10e6)};
   BandData bandData2(channels, 160e6);
   BOOST_CHECK_EQUAL(bandData2.ChannelCount(), 3);
@@ -54,12 +53,10 @@ BOOST_AUTO_TEST_CASE(construction) {
 }
 
 BOOST_AUTO_TEST_CASE(copy_assignment) {
-  std::vector<ChannelInfo> channelsA{ChannelInfo(150e6, 5e6),
-                                     ChannelInfo(160e6, 5e6),
+  std::vector<ChannelInfo> channelsA{ChannelInfo(150e6, 5e6), ChannelInfo(160e6, 5e6),
                                      ChannelInfo(170e6, 5e6)};
-  std::vector<ChannelInfo> channelsB{
-      ChannelInfo(110e6, 10e6), ChannelInfo(120e6, 10e6),
-      ChannelInfo(130e6, 10e6), ChannelInfo(140e6, 10e6)};
+  std::vector<ChannelInfo> channelsB{ChannelInfo(110e6, 10e6), ChannelInfo(120e6, 10e6),
+                                     ChannelInfo(130e6, 10e6), ChannelInfo(140e6, 10e6)};
   BandData a(channelsA, 160e6), b(channelsB, 140e6);
   a = b;
   BOOST_CHECK_EQUAL(a.ChannelCount(), 4);
@@ -74,17 +71,14 @@ BOOST_AUTO_TEST_CASE(copy_assignment) {
 }
 
 BOOST_AUTO_TEST_CASE(extrema_and_reference) {
-  std::vector<ChannelInfo> channelsA{ChannelInfo(170e6, 5e6),
-                                     ChannelInfo(160e6, 5e6),
+  std::vector<ChannelInfo> channelsA{ChannelInfo(170e6, 5e6), ChannelInfo(160e6, 5e6),
                                      ChannelInfo(150e6, 5e6)};
   BandData a(channelsA, 160e6);
   BOOST_CHECK_EQUAL(a.HighestFrequency(), 170e6);
   BOOST_CHECK_EQUAL(a.LowestFrequency(), 150e6);
   BOOST_CHECK_EQUAL(a.ReferenceFrequency(), 160e6);
-  BOOST_CHECK_CLOSE(a.SmallestWavelength(), aocommon::kSpeedOfLight / 170e6,
-                    1e-8);
-  BOOST_CHECK_CLOSE(a.LongestWavelength(), aocommon::kSpeedOfLight / 150e6,
-                    1e-8);
+  BOOST_CHECK_CLOSE(a.SmallestWavelength(), aocommon::kSpeedOfLight / 170e6, 1e-8);
+  BOOST_CHECK_CLOSE(a.LongestWavelength(), aocommon::kSpeedOfLight / 150e6, 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

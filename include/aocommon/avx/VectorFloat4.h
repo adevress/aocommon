@@ -29,14 +29,12 @@ class VectorFloat4 {
 
   AVX_TARGET /* implicit */ VectorFloat4(__m128 data) noexcept : data_{data} {}
 
-  AVX_TARGET explicit VectorFloat4(float value) noexcept
-      : data_{_mm_set1_ps(value)} {}
+  AVX_TARGET explicit VectorFloat4(float value) noexcept : data_{_mm_set1_ps(value)} {}
 
   AVX_TARGET explicit VectorFloat4(float a, float b, float c, float d) noexcept
       : data_{_mm_setr_ps(a, b, c, d)} {}
 
-  AVX_TARGET explicit VectorFloat4(const float vector[4]) noexcept
-      : data_{_mm_loadu_ps(vector)} {}
+  AVX_TARGET explicit VectorFloat4(const float vector[4]) noexcept : data_{_mm_loadu_ps(vector)} {}
 
   AVX_TARGET float operator[](size_t index) const noexcept {
     assert(index < 4 && "Index out of bounds.");
@@ -45,9 +43,7 @@ class VectorFloat4 {
 
   AVX_TARGET __m128 Value() const noexcept { return data_; }
 
-  AVX_TARGET static VectorFloat4 Zero() noexcept {
-    return VectorFloat4{_mm_setzero_ps()};
-  }
+  AVX_TARGET static VectorFloat4 Zero() noexcept { return VectorFloat4{_mm_setzero_ps()}; }
 
   AVX_TARGET VectorFloat4& operator+=(VectorFloat4 value) noexcept {
     data_ += value.data_;
@@ -59,28 +55,23 @@ class VectorFloat4 {
     return *this;
   }
 
-  AVX_TARGET friend VectorFloat4 operator+(VectorFloat4 lhs,
-                                           VectorFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorFloat4 operator+(VectorFloat4 lhs, VectorFloat4 rhs) noexcept {
     return lhs += rhs;
   }
 
-  AVX_TARGET friend VectorFloat4 operator-(VectorFloat4 lhs,
-                                           VectorFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorFloat4 operator-(VectorFloat4 lhs, VectorFloat4 rhs) noexcept {
     return lhs -= rhs;
   }
 
-  AVX_TARGET friend VectorFloat4 operator*(VectorFloat4 lhs,
-                                           VectorFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorFloat4 operator*(VectorFloat4 lhs, VectorFloat4 rhs) noexcept {
     return _mm_mul_ps(lhs.data_, rhs.data_);
   }
 
-  AVX_TARGET friend VectorFloat4 operator^(VectorFloat4 lhs,
-                                           VectorFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorFloat4 operator^(VectorFloat4 lhs, VectorFloat4 rhs) noexcept {
     return _mm_xor_ps(lhs.data_, rhs.data_);
   }
 
-  AVX_TARGET friend bool operator==(VectorFloat4 lhs,
-                                    VectorFloat4 rhs) noexcept {
+  AVX_TARGET friend bool operator==(VectorFloat4 lhs, VectorFloat4 rhs) noexcept {
     return lhs.data_[0] == rhs.data_[0] && lhs.data_[1] == rhs.data_[1] &&
            lhs.data_[2] == rhs.data_[2] && lhs.data_[3] == rhs.data_[3];
   }

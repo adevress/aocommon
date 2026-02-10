@@ -16,10 +16,9 @@ namespace {
 // - Fewer channels than Band 2
 // - Have a different channel width
 // MultiBandData should be able to handle this.
-const std::vector<ChannelInfo> kChannels1{ChannelInfo(180e6, 10e6),
-                                          ChannelInfo(190e6, 10e6)};
-const std::vector<ChannelInfo> kChannels2{
-    ChannelInfo(140e6, 5e6), ChannelInfo(145e6, 5e6), ChannelInfo(150e6, 5e6)};
+const std::vector<ChannelInfo> kChannels1{ChannelInfo(180e6, 10e6), ChannelInfo(190e6, 10e6)};
+const std::vector<ChannelInfo> kChannels2{ChannelInfo(140e6, 5e6), ChannelInfo(145e6, 5e6),
+                                          ChannelInfo(150e6, 5e6)};
 constexpr size_t kDataDescId1 = 0;
 constexpr size_t kDataDescId2 = 3;
 constexpr double kReferenceFrequency1 = 185e6;
@@ -85,8 +84,7 @@ BOOST_AUTO_TEST_CASE(irregular_bands) {
   BOOST_CHECK_CLOSE_FRACTION(multiBand.BandStart(), 137.5e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(multiBand.BandEnd(), 195e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(multiBand.Bandwidth(), 195e6 - 137.5e6, 1e-6);
-  BOOST_CHECK_CLOSE_FRACTION(multiBand.CentreFrequency(),
-                             0.5 * (195e6 + 137.5e6), 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(multiBand.CentreFrequency(), 0.5 * (195e6 + 137.5e6), 1e-6);
   BOOST_CHECK_EQUAL(multiBand.HighestDataDescId(), kDataDescId2);
   BOOST_CHECK_EQUAL(multiBand.HighestBandId(), 1u);
   BOOST_CHECK_EQUAL(multiBand.GetBandIndex(kDataDescId1), 0u);
@@ -115,8 +113,7 @@ BOOST_AUTO_TEST_CASE(partial_band_a) {
   BOOST_CHECK_CLOSE_FRACTION(partial_band.BandStart(), 142.5e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band.BandEnd(), 195e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band.Bandwidth(), 195e6 - 142.5e6, 1e-6);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band.CentreFrequency(),
-                             0.5 * (195e6 + 142.5e6), 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band.CentreFrequency(), 0.5 * (195e6 + 142.5e6), 1e-6);
   BOOST_CHECK_EQUAL(partial_band.HighestDataDescId(), kDataDescId2);
   BOOST_CHECK_EQUAL(partial_band.HighestBandId(), 1u);
   BOOST_CHECK_EQUAL(partial_band.GetBandIndex(kDataDescId1), 0u);
@@ -131,11 +128,9 @@ BOOST_AUTO_TEST_CASE(partial_band_a) {
   BOOST_CHECK_CLOSE_FRACTION(partial_band.HighestFrequency(), 190e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band.LowestFrequency(), 145e6, 1e-6);
   BOOST_CHECK_EQUAL(partial_band[kDataDescId1].ChannelCount(), 1u);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId1].ChannelFrequency(0),
-                             190e6, 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId1].ChannelFrequency(0), 190e6, 1e-6);
   BOOST_CHECK_EQUAL(partial_band[kDataDescId2].ChannelCount(), 1u);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0),
-                             145e6, 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0), 145e6, 1e-6);
 
   CheckDataDescIds(partial_band);
 }
@@ -149,8 +144,7 @@ BOOST_AUTO_TEST_CASE(partial_band_b) {
   BOOST_CHECK_CLOSE_FRACTION(partial_band.BandStart(), 142.5e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band.BandEnd(), 195e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band.Bandwidth(), 195e6 - 142.5e6, 1e-6);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band.CentreFrequency(),
-                             0.5 * (195e6 + 142.5e6), 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band.CentreFrequency(), 0.5 * (195e6 + 142.5e6), 1e-6);
   BOOST_CHECK_EQUAL(partial_band.HighestDataDescId(), kDataDescId2);
   BOOST_CHECK_EQUAL(partial_band.HighestBandId(), 1u);
   BOOST_CHECK_EQUAL(partial_band.GetBandIndex(kDataDescId1), 0u);
@@ -160,13 +154,10 @@ BOOST_AUTO_TEST_CASE(partial_band_b) {
   BOOST_CHECK_CLOSE_FRACTION(partial_band.HighestFrequency(), 190e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band.LowestFrequency(), 145e6, 1e-6);
   BOOST_CHECK_EQUAL(partial_band[kDataDescId1].ChannelCount(), 1u);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId1].ChannelFrequency(0),
-                             190e6, 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId1].ChannelFrequency(0), 190e6, 1e-6);
   BOOST_CHECK_EQUAL(partial_band[kDataDescId2].ChannelCount(), 2u);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0),
-                             145e6, 1e-6);
-  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(1),
-                             150e6, 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0), 145e6, 1e-6);
+  BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(1), 150e6, 1e-6);
 
   CheckDataDescIds(partial_band);
 }

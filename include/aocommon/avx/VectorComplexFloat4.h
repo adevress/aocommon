@@ -26,29 +26,22 @@ class VectorComplexFloat4 {
  public:
   AVX_TARGET VectorComplexFloat4() noexcept = default;
 
-  AVX_TARGET /* implicit */ VectorComplexFloat4(VectorFloat8 data) noexcept
-      : data_{data} {}
+  AVX_TARGET /* implicit */ VectorComplexFloat4(VectorFloat8 data) noexcept : data_{data} {}
 
-  AVX_TARGET explicit VectorComplexFloat4(std::complex<float> a,
-                                          std::complex<float> b,
-                                          std::complex<float> c,
-                                          std::complex<float> d) noexcept
-      : data_{VectorFloat8{a.real(), a.imag(), b.real(), b.imag(), c.real(),
-                           c.imag(), d.real(), d.imag()}} {}
+  AVX_TARGET explicit VectorComplexFloat4(std::complex<float> a, std::complex<float> b,
+                                          std::complex<float> c, std::complex<float> d) noexcept
+      : data_{VectorFloat8{a.real(), a.imag(), b.real(), b.imag(), c.real(), c.imag(), d.real(),
+                           d.imag()}} {}
 
-  AVX_TARGET explicit VectorComplexFloat4(
-      const std::complex<float> vector[4]) noexcept
+  AVX_TARGET explicit VectorComplexFloat4(const std::complex<float> vector[4]) noexcept
       // reinterpret_cast explicitly allowed per [complex.numbers.general]/4.
       // (http://www.eelis.net/c++draft/complex.numbers#general-4)
-      : data_{VectorFloat8{
-            reinterpret_cast<const float*>(std::addressof(vector[0]))}} {}
+      : data_{VectorFloat8{reinterpret_cast<const float*>(std::addressof(vector[0]))}} {}
 
-  AVX_TARGET explicit VectorComplexFloat4(
-      const std::complex<double> vector[4]) noexcept
+  AVX_TARGET explicit VectorComplexFloat4(const std::complex<double> vector[4]) noexcept
       // reinterpret_cast explicitly allowed per [complex.numbers.general]/4.
       // (http://www.eelis.net/c++draft/complex.numbers#general-4)
-      : data_{VectorFloat8{
-            reinterpret_cast<const double*>(std::addressof(vector[0]))}} {}
+      : data_{VectorFloat8{reinterpret_cast<const double*>(std::addressof(vector[0]))}} {}
 
   AVX_TARGET std::complex<float> Get(size_t index) const noexcept {
     assert(index < 4 && "Index out of bounds.");
@@ -95,25 +88,23 @@ class VectorComplexFloat4 {
     return VectorComplexFloat4{VectorFloat8::Zero()};
   }
 
-  AVX_TARGET VectorComplexFloat4& operator+=(
-      VectorComplexFloat4 value) noexcept {
+  AVX_TARGET VectorComplexFloat4& operator+=(VectorComplexFloat4 value) noexcept {
     data_ += value.data_;
     return *this;
   }
 
-  AVX_TARGET VectorComplexFloat4& operator-=(
-      VectorComplexFloat4 value) noexcept {
+  AVX_TARGET VectorComplexFloat4& operator-=(VectorComplexFloat4 value) noexcept {
     data_ -= value.data_;
     return *this;
   }
 
-  AVX_TARGET friend VectorComplexFloat4 operator+(
-      VectorComplexFloat4 lhs, VectorComplexFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat4 operator+(VectorComplexFloat4 lhs,
+                                                  VectorComplexFloat4 rhs) noexcept {
     return lhs += rhs;
   }
 
-  AVX_TARGET friend VectorComplexFloat4 operator-(
-      VectorComplexFloat4 lhs, VectorComplexFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat4 operator-(VectorComplexFloat4 lhs,
+                                                  VectorComplexFloat4 rhs) noexcept {
     return lhs -= rhs;
   }
 
@@ -123,8 +114,8 @@ class VectorComplexFloat4 {
   /// r[1] = lhs[1] * rhs[1]
   /// r[2] = lhs[2] * rhs[2]
   /// r[3] = lhs[3] * rhs[3]
-  AVX_TARGET friend VectorComplexFloat4 operator*(
-      VectorComplexFloat4 lhs, VectorComplexFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat4 operator*(VectorComplexFloat4 lhs,
+                                                  VectorComplexFloat4 rhs) noexcept {
     // The complex multiplication L * R is performed by:
     // L * R = (L Re * R Re) - (L Im * R Im) +
     //        ((L Re * R Im) + (L Im * R Re)) i
@@ -160,35 +151,30 @@ class VectorComplexFloat4 {
     // lhs    | L0 Re | L0 Im | L1 Re | L1 Im | L2 Re | L2 Im | L3 Re | L3 Im |
     // rhs    | R0 Re | R0 Im | R1 Re | R1 Im | R2 Re | R2 Im | R3 Re | R3 Im |
 
-    __m256 Lv1 =
-        _mm256_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b10'10'00'00);
-    __m256 Rv1 =
-        _mm256_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b11'11'01'01);
-    __m256 Rv2 =
-        _mm256_shuffle_ps(rhs.data_.Value(), rhs.data_.Value(), 0b10'11'00'01);
+    __m256 Lv1 = _mm256_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b10'10'00'00);
+    __m256 Rv1 = _mm256_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b11'11'01'01);
+    __m256 Rv2 = _mm256_shuffle_ps(rhs.data_.Value(), rhs.data_.Value(), 0b10'11'00'01);
     __m256 Rv3 = _mm256_mul_ps(Rv1, Rv2);
     return VectorFloat8{_mm256_fmaddsub_ps(Lv1, rhs.data_.Value(), Rv3)};
   }
 
-  AVX_TARGET friend VectorComplexFloat4 operator*(
-      VectorComplexFloat4 lhs, std::complex<float> rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat4 operator*(VectorComplexFloat4 lhs,
+                                                  std::complex<float> rhs) noexcept {
     return lhs * VectorComplexFloat4{rhs, rhs, rhs, rhs};
   }
 
-  AVX_TARGET friend VectorComplexFloat4 operator*(
-      std::complex<float> lhs, VectorComplexFloat4 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat4 operator*(std::complex<float> lhs,
+                                                  VectorComplexFloat4 rhs) noexcept {
     return rhs * lhs;
   }
 
-  AVX_TARGET friend bool operator==(VectorComplexFloat4 lhs,
-                                    VectorComplexFloat4 rhs) noexcept {
+  AVX_TARGET friend bool operator==(VectorComplexFloat4 lhs, VectorComplexFloat4 rhs) noexcept {
     return lhs.data_ == rhs.data_;
   }
 
-  AVX_TARGET friend std::ostream& operator<<(std::ostream& output,
-                                             VectorComplexFloat4 value) {
-    output << '[' << value.Get(0) << ", " << value.Get(1) << ", "
-           << value.Get(2) << ", " << value.Get(3) << ']';
+  AVX_TARGET friend std::ostream& operator<<(std::ostream& output, VectorComplexFloat4 value) {
+    output << '[' << value.Get(0) << ", " << value.Get(1) << ", " << value.Get(2) << ", "
+           << value.Get(3) << ']';
     return output;
   }
 

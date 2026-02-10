@@ -31,8 +31,8 @@ BOOST_AUTO_TEST_CASE(write_and_read) {
   BOOST_CHECK_CLOSE(reader.PixelSizeY(), dm, 1e-8);
   BOOST_CHECK_EQUAL(reader.NImages(), 1);
   BOOST_CHECK_EQUAL(image[0], val);
-  BOOST_CHECK_EQUAL_COLLECTIONS(image.begin(), image.end(),
-                                imageFromDisk.begin(), imageFromDisk.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(image.begin(), image.end(), imageFromDisk.begin(),
+                                imageFromDisk.end());
 
   BOOST_CHECK_EQUAL(reader.History().size(), 1);
   BOOST_CHECK_EQUAL(reader.History()[0], "aocommon test write");
@@ -47,11 +47,8 @@ BOOST_AUTO_TEST_CASE(write_and_read) {
 BOOST_AUTO_TEST_CASE(fitsbase) {
   class FitsTester : public aocommon::FitsBase {
    public:
-    void CheckStatus(int status, const std::string& filename) {
-      checkStatus(status, filename);
-    }
-    void CheckStatus(int status, const std::string& filename,
-                     const std::string& operation) {
+    void CheckStatus(int status, const std::string& filename) { checkStatus(status, filename); }
+    void CheckStatus(int status, const std::string& filename, const std::string& operation) {
       checkStatus(status, filename, operation);
     }
   } tester;

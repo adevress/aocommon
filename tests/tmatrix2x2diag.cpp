@@ -35,8 +35,7 @@ BOOST_AUTO_TEST_CASE(construct_from_initializer_list) {
   BOOST_CHECK_EQUAL(m0.Get(1).real(), 2.0);
   BOOST_CHECK_EQUAL(m0.Get(1).imag(), 0.0);
 
-  const MC2x2Diag m1 = {std::complex<double>{1.0, 2.0},
-                        std::complex<double>{3.0, 4.0}};
+  const MC2x2Diag m1 = {std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0}};
   BOOST_CHECK_EQUAL(m1.Get(0).real(), 1.0);
   BOOST_CHECK_EQUAL(m1.Get(0).imag(), 2.0);
   BOOST_CHECK_EQUAL(m1.Get(1).real(), 3.0);
@@ -44,8 +43,7 @@ BOOST_AUTO_TEST_CASE(construct_from_initializer_list) {
 }
 
 BOOST_AUTO_TEST_CASE(copy_construct) {
-  const MC2x2Diag source(std::complex<double>(3.0, 4.0),
-                         std::complex<double>(5.0, 6.0));
+  const MC2x2Diag source(std::complex<double>(3.0, 4.0), std::complex<double>(5.0, 6.0));
   const MC2x2Diag copy(source);
   BOOST_CHECK_CLOSE(copy.Get(0).real(), 3.0, 1e-6);
   BOOST_CHECK_CLOSE(copy.Get(0).imag(), 4.0, 1e-6);
@@ -54,8 +52,7 @@ BOOST_AUTO_TEST_CASE(copy_construct) {
 }
 
 BOOST_AUTO_TEST_CASE(copy_assign) {
-  const MC2x2Diag source(std::complex<double>(3.0, 4.0),
-                         std::complex<double>(5.0, 6.0));
+  const MC2x2Diag source(std::complex<double>(3.0, 4.0), std::complex<double>(5.0, 6.0));
   MC2x2Diag copy(MC2x2Diag::Zero());
   copy = source;
   BOOST_CHECK_CLOSE(copy.Get(0).real(), 3.0, 1e-6);
@@ -84,8 +81,7 @@ BOOST_AUTO_TEST_CASE(indexing_double) {
 
 BOOST_AUTO_TEST_CASE(add) {
   MC2x2Diag lhs(std::complex<double>(3.0, 4.0), std::complex<double>(5.0, 6.0));
-  const MC2x2Diag rhs(std::complex<double>(7.0, 8.0),
-                      std::complex<double>(9.0, 10.0));
+  const MC2x2Diag rhs(std::complex<double>(7.0, 8.0), std::complex<double>(9.0, 10.0));
   lhs += rhs;
   lhs += MC2x2Diag::Zero();
   BOOST_CHECK_CLOSE(lhs.Get(0).real(), 10.0, 1e-6);
@@ -175,8 +171,7 @@ BOOST_AUTO_TEST_CASE(scalar_operations) {
 }
 
 BOOST_AUTO_TEST_CASE(herm_transpose) {
-  const MC2x2Diag m(std::complex<double>(3.0, 4.0),
-                    std::complex<double>(5.0, 6.0));
+  const MC2x2Diag m(std::complex<double>(3.0, 4.0), std::complex<double>(5.0, 6.0));
   const MC2x2Diag result = m.HermTranspose();
   BOOST_CHECK_CLOSE(result.Get(0).real(), 3.0, 1e-6);
   BOOST_CHECK_CLOSE(result.Get(0).imag(), -4.0, 1e-6);
@@ -185,8 +180,7 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
 }
 
 BOOST_AUTO_TEST_CASE(conjugate) {
-  const MC2x2Diag m(std::complex<double>(3.0, 4.0),
-                    std::complex<double>(5.0, 6.0));
+  const MC2x2Diag m(std::complex<double>(3.0, 4.0), std::complex<double>(5.0, 6.0));
   const MC2x2Diag result = m.Conjugate();
   BOOST_CHECK_CLOSE(result.Get(0).real(), 3.0, 1e-6);
   BOOST_CHECK_CLOSE(result.Get(0).imag(), -4.0, 1e-6);

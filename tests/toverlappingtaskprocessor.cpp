@@ -68,8 +68,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
       for (size_t task = 0; task < kNumTasksPerLane; ++task) {
         TestTask chunk_data(lane, task);
         // Simulate data read time.
-        std::this_thread::sleep_for(
-            std::chrono::microseconds(random_size_small(random_seed)));
+        std::this_thread::sleep_for(std::chrono::microseconds(random_size_small(random_seed)));
         task_lane.write(std::move(chunk_data));
       }
       task_lane.write_end();
@@ -82,10 +81,9 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
           size_t task = chunk_data.task;
           current_concurrent_phases++;
           {
-            std::lock_guard<std::mutex> lock_processing_order(
-                processing_order_mutex);
-            max_concurrent_phases = std::max(max_concurrent_phases,
-                                             size_t{current_concurrent_phases});
+            std::lock_guard<std::mutex> lock_processing_order(processing_order_mutex);
+            max_concurrent_phases =
+                std::max(max_concurrent_phases, size_t{current_concurrent_phases});
             processing_order.push_back(TestWorkPhase(lane, task, 0));
           }
           {
@@ -94,10 +92,8 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
             // destroyed after the new one is created so we are guaranteed to
             // gain the new lock before other threads can obtain the old one.
             std::unique_ptr<std::lock_guard<std::mutex>> phase_lock;
-            for (size_t phase = 1; phase <= kNumProcessingPhasesPerTask;
-                 ++phase) {
-              phase_lock = std::make_unique<std::lock_guard<std::mutex>>(
-                  phase_mutex[phase - 1]);
+            for (size_t phase = 1; phase <= kNumProcessingPhasesPerTask; ++phase) {
+              phase_lock = std::make_unique<std::lock_guard<std::mutex>>(phase_mutex[phase - 1]);
               if (phase == 1) {
                 processing_order_semaphore.release();
               }
@@ -105,8 +101,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
               std::this_thread::sleep_for(
                   std::chrono::microseconds(random_size_large(random_seed)));
               {
-                std::lock_guard<std::mutex> lock_processing_order(
-                    processing_order_mutex);
+                std::lock_guard<std::mutex> lock_processing_order(processing_order_mutex);
                 processing_order.push_back(TestWorkPhase(lane, task, phase));
               }
             }
@@ -128,11 +123,10 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
   BOOST_CHECK_EQUAL(max_concurrent_phases, 2);
   // Ensure later tasks of later lanes never preceed earlier tasks of earlier
   // lanes.
-  BOOST_CHECK(
-      std::is_sorted(processing_order.begin(), processing_order.end(),
-                     [](const TestWorkPhase& p1, const TestWorkPhase& p2) {
-                       return p1.lane < p2.lane && p1.task < p2.task;
-                     }));
+  BOOST_CHECK(std::is_sorted(processing_order.begin(), processing_order.end(),
+                             [](const TestWorkPhase& p1, const TestWorkPhase& p2) {
+                               return p1.lane < p2.lane && p1.task < p2.task;
+                             }));
   for (size_t lane = 0; lane < kNumSimulatedLanes; ++lane) {
     std::vector<TestWorkPhase> lane_processing_order;
     std::copy_if(processing_order.begin(), processing_order.end(),
@@ -146,17 +140,14 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
                    [&](TestWorkPhase item) { return item.task == task; });
       BOOST_CHECK(std::is_sorted(
           task_processing_order.begin(), task_processing_order.end(),
-          [](const TestWorkPhase& p1, const TestWorkPhase& p2) {
-            return p1.phase < p2.phase;
-          }));
+          [](const TestWorkPhase& p1, const TestWorkPhase& p2) { return p1.phase < p2.phase; }));
     }
     // Ensure later phases of later tasks never preceed earlier phases of
     // earlier tasks.
-    BOOST_CHECK(std::is_sorted(
-        lane_processing_order.begin(), lane_processing_order.end(),
-        [](const TestWorkPhase& p1, const TestWorkPhase& p2) {
-          return p1.task < p2.task && p1.phase < p2.phase;
-        }));
+    BOOST_CHECK(std::is_sorted(lane_processing_order.begin(), lane_processing_order.end(),
+                               [](const TestWorkPhase& p1, const TestWorkPhase& p2) {
+                                 return p1.task < p2.task && p1.phase < p2.phase;
+                               }));
     std::vector<TestWorkPhase> lane_start_processing_order;
     std::copy_if(lane_processing_order.begin(), lane_processing_order.end(),
                  std::back_inserter(lane_start_processing_order),
@@ -164,9 +155,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
     // Ensure tasks within a lane are always started in order.
     BOOST_CHECK(std::is_sorted(
         lane_start_processing_order.begin(), lane_start_processing_order.end(),
-        [](const TestWorkPhase& p1, const TestWorkPhase& p2) {
-          return p1.task < p2.task;
-        }));
+        [](const TestWorkPhase& p1, const TestWorkPhase& p2) { return p1.task < p2.task; }));
   }
 }
 

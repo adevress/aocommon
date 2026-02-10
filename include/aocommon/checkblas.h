@@ -16,8 +16,8 @@
  */
 inline int get_openblas_version() {
   // Ask the dynamic linker to lookup the openblas_get_config() function.
-  char* (*openblas_get_config)(void) = reinterpret_cast<char* (*)(void)>(
-      dlsym(RTLD_DEFAULT, "openblas_get_config"));
+  char* (*openblas_get_config)(void) =
+      reinterpret_cast<char* (*)(void)>(dlsym(RTLD_DEFAULT, "openblas_get_config"));
   if (!openblas_get_config) return -1;
 
   // The config should contain a version string like "OpenBLAS 0.3.18"
@@ -25,8 +25,8 @@ inline int get_openblas_version() {
   int major = 0;
   int minor = 0;
   int patch = 0;
-  const int assigned = std::sscanf(openblas_get_config(), "OpenBLAS %d.%d.%d",
-                                   &major, &minor, &patch);
+  const int assigned =
+      std::sscanf(openblas_get_config(), "OpenBLAS %d.%d.%d", &major, &minor, &patch);
   if (assigned != 3) return -2;
 
   return major * 10000 + minor * 100 + patch;
@@ -41,8 +41,8 @@ inline int get_openblas_version() {
  */
 inline void check_openblas_multithreading() {
   // Ask the dynamic linker to lookup the openblas_get_parallel() function.
-  int (*openblas_get_parallel)(void) = reinterpret_cast<int (*)(void)>(
-      dlsym(RTLD_DEFAULT, "openblas_get_parallel"));
+  int (*openblas_get_parallel)(void) =
+      reinterpret_cast<int (*)(void)>(dlsym(RTLD_DEFAULT, "openblas_get_parallel"));
   // If the lookup failed, the application does not use OpenBLAS, so there is
   // no need for further checks.
   if (!openblas_get_parallel) return;

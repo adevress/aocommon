@@ -39,8 +39,7 @@ void BasicTest(DynamicFor<size_t>& loop, bool with_thread_id) {
     });
   }
   const std::vector<size_t> ref(10, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 }
 }  // namespace
 
@@ -93,8 +92,7 @@ BOOST_AUTO_TEST_CASE(reuse_with_thread_id) {
   });
   std::vector<size_t> ref(20, 0);
   std::fill(ref.begin(), ref.begin() + 10, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 
   loop.Run(10, 20, [&](size_t iter, size_t thread_id) {
     // See BasicTest() for an explanation
@@ -103,8 +101,7 @@ BOOST_AUTO_TEST_CASE(reuse_with_thread_id) {
     counts[iter]++;
   });
   ref = std::vector<size_t>(20, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 }
 
 BOOST_AUTO_TEST_CASE(reuse_without_thread_id) {
@@ -119,24 +116,20 @@ BOOST_AUTO_TEST_CASE(reuse_without_thread_id) {
   });
   std::vector<size_t> ref(20, 0);
   std::fill(ref.begin(), ref.begin() + 10, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 
   loop.Run(10, 20, [&](size_t iter) {
     std::unique_lock<std::mutex> lock(mutex);
     counts[iter]++;
   });
   ref = std::vector<size_t>(20, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 }
 
 BOOST_AUTO_TEST_CASE(exception_single_threaded) {
   ThreadPool::GetInstance().SetNThreads(1);
   DynamicFor<size_t> loop;
-  auto test_call = [&loop]() {
-    loop.Run(0, 1000, [](size_t) { throw std::exception(); });
-  };
+  auto test_call = [&loop]() { loop.Run(0, 1000, [](size_t) { throw std::exception(); }); };
   BOOST_CHECK_THROW(test_call(), std::exception);
 
   // Object still behaving properly?
@@ -203,8 +196,7 @@ BOOST_AUTO_TEST_CASE(inside_recursive_for) {
     });
   });
   BOOST_CHECK_EQUAL(counter.size(), 100);
-  for (const std::pair<const std::pair<size_t, size_t>, size_t>& count :
-       counter) {
+  for (const std::pair<const std::pair<size_t, size_t>, size_t>& count : counter) {
     BOOST_CHECK_LT(count.first.first, 10);
     BOOST_CHECK_LT(count.first.second, 10);
     BOOST_CHECK_EQUAL(count.second, 1);

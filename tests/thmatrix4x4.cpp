@@ -9,18 +9,16 @@ using aocommon::MC2x2;
 using aocommon::MC4x4;
 using aocommon::Vector4;
 
-#define CHECK_CLOSE_MESSAGE(VAL, REF, MSG)         \
-  BOOST_CHECK_MESSAGE(std::fabs(VAL - REF) < 1e-6, \
-                      MSG << " is " << VAL << ", should be " << REF);
+#define CHECK_CLOSE_MESSAGE(VAL, REF, MSG) \
+  BOOST_CHECK_MESSAGE(std::fabs(VAL - REF) < 1e-6, MSG << " is " << VAL << ", should be " << REF);
 
 namespace {
 HMC4x4 GetExampleMatrix() {
   const std::complex<double> j(0, 1);
-  return HMC4x4{
-      1.0,  2.0 + 3.0 * j,   4.0 - 5.0 * j,   6.0 + 7.0 * j,   2.0 - 3.0 * j,
-      8.0,  9.0 + 10.0 * j,  11.0 - 12.0 * j, 4.0 + 5.0 * j,   9.0 - 10.0 * j,
-      13.0, 14.0 + 15.0 * j, 6.0 - 7.0 * j,   11.0 + 12.0 * j, 14.0 - 15.0 * j,
-      16.0};
+  return HMC4x4{1.0,  2.0 + 3.0 * j,   4.0 - 5.0 * j,   6.0 + 7.0 * j,   2.0 - 3.0 * j,
+                8.0,  9.0 + 10.0 * j,  11.0 - 12.0 * j, 4.0 + 5.0 * j,   9.0 - 10.0 * j,
+                13.0, 14.0 + 15.0 * j, 6.0 - 7.0 * j,   11.0 + 12.0 * j, 14.0 - 15.0 * j,
+                16.0};
 }
 }  // namespace
 
@@ -92,8 +90,7 @@ BOOST_AUTO_TEST_CASE(diagonal_values) {
   std::array<double, 4> diagonal = matrix.DiagonalValues();
 
   const std::array<double, 4> unit{1.0, 1.0, 1.0, 1.0};
-  BOOST_CHECK_EQUAL_COLLECTIONS(diagonal.begin(), diagonal.end(), unit.begin(),
-                                unit.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(diagonal.begin(), diagonal.end(), unit.begin(), unit.end());
 
   // 0,3,8,15 come from the ordering of the data inside the HMC4x4 matrix
   // (see help for HCM4x4::Data()).
@@ -103,8 +100,7 @@ BOOST_AUTO_TEST_CASE(diagonal_values) {
   matrix.Data(15) = 15.0;
   diagonal = matrix.DiagonalValues();
   const std::array<double, 4> ref{12.0, 13.0, 14.0, 15.0};
-  BOOST_CHECK_EQUAL_COLLECTIONS(diagonal.begin(), diagonal.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(diagonal.begin(), diagonal.end(), ref.begin(), ref.end());
 }
 
 BOOST_AUTO_TEST_CASE(addition) {
@@ -143,14 +139,13 @@ BOOST_AUTO_TEST_CASE(inversion) {
 
 BOOST_AUTO_TEST_CASE(from_data) {
   // Identity matrix
-  HMC4x4 m = HMC4x4::FromData({1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
-                               0.0, 0.0, 0.0, 0.0, 0.0, 1.0});
+  HMC4x4 m = HMC4x4::FromData(
+      {1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0});
   CheckMatrix(m, HMC4x4::Unit());
 }
 
 BOOST_AUTO_TEST_CASE(indexing1) {
-  HMC4x4 m{1.0, 2.0, 4.0, 7.0, 2.0, 3.0, 5.0, 8.0,
-           4.0, 5.0, 6.0, 9.0, 7.0, 8.0, 9.0, 10.0};
+  HMC4x4 m{1.0, 2.0, 4.0, 7.0, 2.0, 3.0, 5.0, 8.0, 4.0, 5.0, 6.0, 9.0, 7.0, 8.0, 9.0, 10.0};
   const double vals[16] = {1.0, 2.0, 4.0, 7.0, 2.0, 3.0, 5.0, 8.0,
                            4.0, 5.0, 6.0, 9.0, 7.0, 8.0, 9.0, 10.0};
   for (size_t i = 0; i != 16; ++i) {
@@ -163,9 +158,8 @@ BOOST_AUTO_TEST_CASE(indexing2) {
   std::complex<double> j(0.0, 1.0);
   HMC4x4 m{1.0, 2.0 - j, 4.0, 7.0, 2.0 + j, 3.0,     5.0, 8.0 + j,
            4.0, 5.0,     6.0, 9.0, 7.0,     8.0 - j, 9.0, 10.0};
-  const std::complex<double> vals[16] = {1.0, 2.0 - j, 4.0, 7.0, 2.0 + j, 3.0,
-                                         5.0, 8.0 + j, 4.0, 5.0, 6.0,     9.0,
-                                         7.0, 8.0 - j, 9.0, 10.0};
+  const std::complex<double> vals[16] = {1.0, 2.0 - j, 4.0, 7.0, 2.0 + j, 3.0,     5.0, 8.0 + j,
+                                         4.0, 5.0,     6.0, 9.0, 7.0,     8.0 - j, 9.0, 10.0};
   for (size_t i = 0; i != 16; ++i) {
     CHECK_CLOSE_MESSAGE(m[i].real(), vals[i].real(), "Real element " << i);
     CHECK_CLOSE_MESSAGE(m[i].imag(), vals[i].imag(), "Imag element " << i);
@@ -173,8 +167,8 @@ BOOST_AUTO_TEST_CASE(indexing2) {
 }
 
 BOOST_AUTO_TEST_CASE(scalar_product) {
-  HMC4x4 ref = HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0,
-                      0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0};
+  HMC4x4 ref =
+      HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0};
   // scalar multiplication
   CheckMatrix(HMC4x4::Unit() * 2.0, ref);
   // scalar multiplication-assignment
@@ -184,8 +178,7 @@ BOOST_AUTO_TEST_CASE(scalar_product) {
 }
 
 BOOST_AUTO_TEST_CASE(scalar_division) {
-  HMC4x4 m = HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0,
-                    0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0};
+  HMC4x4 m = HMC4x4{2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0};
   // scalar division-assignment
   m /= 2.0;
   CheckMatrix(m, HMC4x4::Unit());
@@ -220,8 +213,7 @@ BOOST_AUTO_TEST_CASE(product_with_vector4) {
   }
 }
 
-static void checkKroneckerProduct(const MC2x2& a, const MC2x2& x,
-                                  const MC2x2& b) {
+static void checkKroneckerProduct(const MC2x2& a, const MC2x2& x, const MC2x2& b) {
   Vector4 ref = a.Multiply(x).MultiplyHerm(b).Vec();
   HMC4x4 product = HMC4x4::KroneckerProduct(b.HermTranspose().Transpose(), a);
   Vector4 v = product * x.Vec();
@@ -279,8 +271,7 @@ BOOST_AUTO_TEST_CASE(diagonal_hermitian_kronecker_product) {
   {
     MC2x2 a1{1.0 + 2.0i, 0.0, 0.0, 3.0 + 4.0i};
     MC2x2 a2{3.0 + 4.0i, 0.0, 0.0, 1.0 + 2.0i};
-    m1 = HMC4x4::KroneckerProduct(a1.HermitianSquare().Transpose(),
-                                  a2.HermitianSquare());
+    m1 = HMC4x4::KroneckerProduct(a1.HermitianSquare().Transpose(), a2.HermitianSquare());
   }
   HMC4x4 m2;
   {
@@ -296,8 +287,7 @@ BOOST_AUTO_TEST_CASE(diagonal_hermitian_kronecker_product) {
 }
 
 BOOST_AUTO_TEST_CASE(norm) {
-  BOOST_CHECK_CLOSE((HMC4x4::Unit() * 2.0).Norm(), (MC4x4::Unit() * 2.0).Norm(),
-                    1e-6);
+  BOOST_CHECK_CLOSE((HMC4x4::Unit() * 2.0).Norm(), (MC4x4::Unit() * 2.0).Norm(), 1e-6);
   const HMC4x4 m = GetExampleMatrix();
   BOOST_CHECK_CLOSE(m.Norm(), m.ToMatrix().Norm(), 1e-6);
 }

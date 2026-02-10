@@ -54,15 +54,13 @@ BOOST_AUTO_TEST_CASE(multi_threaded) {
   };
   pool.ExecuteInParallel(run);
   const std::vector<int> ref_a(kNThreads, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(),
-                                ref_a.begin(), ref_a.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(), ref_a.begin(), ref_a.end());
   BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads);
 
   thread_ids.clear();
   pool.ExecuteInParallel(run);
   const std::vector<int> ref_b(kNThreads, 2);
-  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(),
-                                ref_b.begin(), ref_b.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(), ref_b.begin(), ref_b.end());
   BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads);
 }
 
@@ -97,8 +95,7 @@ BOOST_AUTO_TEST_CASE(non_blocking_multi_threaded) {
   pool.FinishParallelExecution();
   std::vector<int> ref_a(kNThreads, 1);
   ref_a[0] = 0;
-  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(),
-                                ref_a.begin(), ref_a.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(), ref_a.begin(), ref_a.end());
   BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads - 1);
 
   thread_ids.clear();
@@ -106,8 +103,7 @@ BOOST_AUTO_TEST_CASE(non_blocking_multi_threaded) {
   pool.FinishParallelExecution();
   std::vector<int> ref_b(kNThreads, 2);
   ref_b[0] = 0;
-  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(),
-                                ref_b.begin(), ref_b.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(run_counts.begin(), run_counts.end(), ref_b.begin(), ref_b.end());
   BOOST_CHECK_EQUAL(thread_ids.size(), kNThreads - 1);
 }
 

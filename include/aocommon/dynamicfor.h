@@ -46,10 +46,8 @@ class DynamicFor {
    * rethrown in the calling thread. In such cases, not all iterations
    * might be performed.
    */
-  void Run(IterType start, IterType end,
-           std::function<void(IterType, size_t)> function) {
-    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
-        recursive_for) {
+  void Run(IterType start, IterType end, std::function<void(IterType, size_t)> function) {
+    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance(); recursive_for) {
       // There's a recursive for alive, meaning this call is a nested loop.
       // Dispatch this Run to RecursiveFor:
       recursive_for->Run(start, end, function);
@@ -80,10 +78,8 @@ class DynamicFor {
    * @ref Run(IterType, IterType, std::function<void(IterType, size_t)>)
    *
    */
-  void Run(IterType start, IterType end,
-           std::function<void(IterType)> function) {
-    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
-        recursive_for) {
+  void Run(IterType start, IterType end, std::function<void(IterType)> function) {
+    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance(); recursive_for) {
       // There's a recursive for alive, meaning this call is a nested loop.
       // Dispatch this Run to RecursiveFor:
       recursive_for->Run(start, end, function);

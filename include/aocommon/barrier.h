@@ -19,8 +19,7 @@ class Barrier {
    * @param completionFunction void function that is called when all threads
    * have arrived, just before the threads are released.
    */
-  Barrier(size_t n)
-      : _n(n), _count(_n), _cycle(0), _completionFunction(&Barrier::nop) {}
+  Barrier(size_t n) : _n(n), _count(_n), _cycle(0), _completionFunction(&Barrier::nop) {}
 
   /**
    * Construct barrier for n threads with the given completion function.

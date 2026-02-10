@@ -31,12 +31,11 @@ class DiagonalMatrixComplexFloat2x2 {
   DiagonalMatrixComplexFloat2x2(VectorComplexFloat2 data) noexcept
       : data_{data} {}
 
-  AVX_TARGET explicit DiagonalMatrixComplexFloat2x2(
-      const std::complex<float> a, const std::complex<float> b) noexcept
+  AVX_TARGET explicit DiagonalMatrixComplexFloat2x2(const std::complex<float> a,
+                                                    const std::complex<float> b) noexcept
       : data_{a, b} {}
 
-  AVX_TARGET explicit DiagonalMatrixComplexFloat2x2(
-      const std::complex<float> matrix[2]) noexcept
+  AVX_TARGET explicit DiagonalMatrixComplexFloat2x2(const std::complex<float> matrix[2]) noexcept
       : data_{VectorComplexFloat2{std::addressof(matrix[0])}} {}
 
   AVX_TARGET const std::complex<float> Get(size_t index) const noexcept {
@@ -49,25 +48,20 @@ class DiagonalMatrixComplexFloat2x2 {
     data_.Set(index, value);
   }
 
-  AVX_TARGET explicit operator __m128() const noexcept {
-    return static_cast<__m128>(data_);
-  }
+  AVX_TARGET explicit operator __m128() const noexcept { return static_cast<__m128>(data_); }
 
   template <typename T>
-  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator*(
-      DiagonalMatrixComplexFloat2x2 lhs, T rhs) noexcept {
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator*(DiagonalMatrixComplexFloat2x2 lhs,
+                                                            T rhs) noexcept {
     return lhs.data_ * rhs;
   }
 
   AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator*(
-      DiagonalMatrixComplexFloat2x2 lhs,
-      DiagonalMatrixComplexFloat2x2 rhs) noexcept {
+      DiagonalMatrixComplexFloat2x2 lhs, DiagonalMatrixComplexFloat2x2 rhs) noexcept {
     return lhs.data_ * rhs.data_;
   }
 
-  AVX_TARGET DiagonalMatrixComplexFloat2x2 Conjugate() const noexcept {
-    return data_.Conjugate();
-  }
+  AVX_TARGET DiagonalMatrixComplexFloat2x2 Conjugate() const noexcept { return data_.Conjugate(); }
 
   AVX_TARGET DiagonalMatrixComplexFloat2x2 HermTranspose() const noexcept {
     // The transpose has no effect for a diagonal matrix.
@@ -96,26 +90,25 @@ class DiagonalMatrixComplexFloat2x2 {
     return data_ -= value.data_;
   }
 
-  AVX_TARGET friend bool operator==(
-      DiagonalMatrixComplexFloat2x2 lhs,
-      DiagonalMatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend bool operator==(DiagonalMatrixComplexFloat2x2 lhs,
+                                    DiagonalMatrixComplexFloat2x2 rhs) noexcept {
     return lhs.data_ == rhs.data_;
   }
 
-  AVX_TARGET friend std::ostream& operator<<(
-      std::ostream& output, DiagonalMatrixComplexFloat2x2 value) {
+  AVX_TARGET friend std::ostream& operator<<(std::ostream& output,
+                                             DiagonalMatrixComplexFloat2x2 value) {
     output << "[{" << value.Get(0) << ", " << std::complex<float>{} << "}, {"
            << std::complex<float>{} << ", " << value.Get(1) << "}]";
     return output;
   }
 
-  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator+(
-      DiagonalMatrixComplexFloat2x2 left, DiagonalMatrixComplexFloat2x2 right) {
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator+(DiagonalMatrixComplexFloat2x2 left,
+                                                            DiagonalMatrixComplexFloat2x2 right) {
     return left += right;
   }
 
-  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator-(
-      DiagonalMatrixComplexFloat2x2 left, DiagonalMatrixComplexFloat2x2 right) {
+  AVX_TARGET friend DiagonalMatrixComplexFloat2x2 operator-(DiagonalMatrixComplexFloat2x2 left,
+                                                            DiagonalMatrixComplexFloat2x2 right) {
     return left -= right;
   }
 
@@ -129,8 +122,7 @@ AVX_TARGET inline DiagonalMatrixComplexFloat2x2 HermTranspose(
 }
 
 /// @returns the sum of the diagonal elements.
-AVX_TARGET inline std::complex<float> Trace(
-    DiagonalMatrixComplexFloat2x2 matrix) noexcept {
+AVX_TARGET inline std::complex<float> Trace(DiagonalMatrixComplexFloat2x2 matrix) noexcept {
   return matrix.Get(0) + matrix.Get(1);
 }
 

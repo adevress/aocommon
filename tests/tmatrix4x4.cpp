@@ -36,14 +36,13 @@ static void CheckMatrix(const Matrix4x4& result, const Matrix4x4& groundtruth) {
 }
 
 BOOST_AUTO_TEST_CASE(construction) {
-  CheckMatrix(MC4x4(), MC4x4{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                             0.0, 0.0, 0.0, 0.0, 0.0, 0.0});
+  CheckMatrix(MC4x4(), MC4x4{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                             0.0, 0.0});
 }
 
 BOOST_AUTO_TEST_CASE(unit) {
   MC4x4 unit = MC4x4::Unit();
-  MC4x4 ref{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
-            0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+  MC4x4 ref{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
   CheckMatrix(unit, ref);
 }
 
@@ -66,12 +65,9 @@ BOOST_AUTO_TEST_CASE(multiplication) {
 BOOST_AUTO_TEST_CASE(herm_transpose) {
   CheckMatrix(MC4x4::Zero(), MC4x4::Zero().HermTranspose());
   CheckMatrix(MC4x4::Unit() * 3, (MC4x4::Unit() * 3).HermTranspose());
-  CheckMatrix(GetExampleMatrix().HermTranspose(),
-              GetExampleMatrixHermTransposed());
-  CheckMatrix(GetExampleMatrix(),
-              GetExampleMatrixHermTransposed().HermTranspose());
-  CheckMatrix(GetExampleMatrix().HermTranspose().HermTranspose(),
-              GetExampleMatrix());
+  CheckMatrix(GetExampleMatrix().HermTranspose(), GetExampleMatrixHermTransposed());
+  CheckMatrix(GetExampleMatrix(), GetExampleMatrixHermTransposed().HermTranspose());
+  CheckMatrix(GetExampleMatrix().HermTranspose().HermTranspose(), GetExampleMatrix());
 }
 
 BOOST_AUTO_TEST_CASE(inversion) {
@@ -97,8 +93,7 @@ BOOST_AUTO_TEST_CASE(hermitian_square) {
   CheckMatrix(m.HermitianSquare().ToMatrix(), m.HermTranspose() * m);
 }
 
-static void checkKroneckerProduct(const MC2x2& a, const MC2x2& x,
-                                  const MC2x2& b) {
+static void checkKroneckerProduct(const MC2x2& a, const MC2x2& x, const MC2x2& b) {
   Vector4 ref = a.Multiply(x).MultiplyHerm(b).Vec();
   MC4x4 product = MC4x4::KroneckerProduct(b.HermTranspose().Transpose(), a);
   Vector4 v = product * x.Vec();
@@ -121,8 +116,7 @@ BOOST_AUTO_TEST_CASE(kronecker_product) {
   checkKroneckerProduct(a3, x3, b3);
 
   std::complex<double> x(8, 2), y(6, 3);
-  MC2x2 a4{0.0, 1.0 * y, 2.0 * x, 3.0 * y},
-      x4{1.0 * y, 2.0 * x, 3.0 * x, 4.0 * y},
+  MC2x2 a4{0.0, 1.0 * y, 2.0 * x, 3.0 * y}, x4{1.0 * y, 2.0 * x, 3.0 * x, 4.0 * y},
       b4{1.0 * x, 2.0 * x, 3.0 * x, 4.0 * y};
   checkKroneckerProduct(a4, x4, b4);
 }

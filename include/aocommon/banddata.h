@@ -28,33 +28,26 @@ class ChannelInfo {
    * @param frequency Channel frequency in Hz.
    * @param width Channel width in Hz.
    */
-  constexpr ChannelInfo(double frequency, double width)
-      : _frequency(frequency), _width(width) {}
+  constexpr ChannelInfo(double frequency, double width) : _frequency(frequency), _width(width) {}
 
   /** Whether the frequency of the lhs is less than that of the rhs.
    * @param rhs ChannelInfo to compare with.
    * @returns lhs.Frequency() < rhs.Frequency()
    */
-  constexpr bool operator<(const ChannelInfo& rhs) const {
-    return _frequency < rhs._frequency;
-  }
+  constexpr bool operator<(const ChannelInfo& rhs) const { return _frequency < rhs._frequency; }
 
   /** Whether the frequency of the lhs is greater than that of the rhs.
    * @param rhs ChannelInfo to compare with.
    * @returns lhs.Frequency() > rhs.Frequency()
    */
-  constexpr bool operator>(const ChannelInfo& rhs) const {
-    return _frequency > rhs._frequency;
-  }
+  constexpr bool operator>(const ChannelInfo& rhs) const { return _frequency > rhs._frequency; }
 
   /** Whether the frequencies of lhs and rhs are the same. The channel width is
    * ignored.
    * @param rhs ChannelInfo to compare with
    * @returns lhs.Frequency() == rhs.Frequency()
    */
-  constexpr bool operator==(const ChannelInfo& rhs) const {
-    return _frequency == rhs._frequency;
-  }
+  constexpr bool operator==(const ChannelInfo& rhs) const { return _frequency == rhs._frequency; }
 
   /** Frequency of channel in Hz. */
   constexpr double Frequency() const { return _frequency; }
@@ -79,8 +72,7 @@ class BandData {
   /**
    * Construct an empty instance.
    */
-  BandData()
-      : _channelFrequencies(), _frequencyStep(0.0), _referenceFrequency(0.0) {}
+  BandData() : _channelFrequencies(), _frequencyStep(0.0), _referenceFrequency(0.0) {}
 
 #ifndef DISABLE_CASACORE_IN_BANDDATA
   /**
@@ -112,15 +104,11 @@ class BandData {
    * @param endChannel End of range, exclusive.
    */
   BandData(const BandData& source, size_t startChannel, size_t endChannel)
-      : _frequencyStep(source._frequencyStep),
-        _referenceFrequency(source._referenceFrequency) {
-    if (endChannel < startChannel)
-      throw std::runtime_error("Invalid band specification");
-    _channelFrequencies =
-        std::vector<double>(source._channelFrequencies.begin() + startChannel,
-                            source._channelFrequencies.begin() + endChannel);
-    if (_channelFrequencies.empty())
-      throw std::runtime_error("No channels in set");
+      : _frequencyStep(source._frequencyStep), _referenceFrequency(source._referenceFrequency) {
+    if (endChannel < startChannel) throw std::runtime_error("Invalid band specification");
+    _channelFrequencies = std::vector<double>(source._channelFrequencies.begin() + startChannel,
+                                              source._channelFrequencies.begin() + endChannel);
+    if (_channelFrequencies.empty()) throw std::runtime_error("No channels in set");
   }
 
   /**
@@ -171,9 +159,7 @@ class BandData {
   /** Get the frequency in Hz of a specified channel.
    * @param channelIndex Zero-indexed channel index.
    */
-  double ChannelFrequency(size_t channelIndex) const {
-    return _channelFrequencies[channelIndex];
-  }
+  double ChannelFrequency(size_t channelIndex) const { return _channelFrequencies[channelIndex]; }
 
   /** Get the channelwidth in Hz of a specified channel.
    * @param channelIndex Zero-indexed channel index.
@@ -215,16 +201,13 @@ class BandData {
   double LowestFrequency() const {
     return _channelFrequencies.empty()
                ? 0
-               : (firstChannel() < lastChannel() ? firstChannel()
-                                                 : lastChannel());
+               : (firstChannel() < lastChannel() ? firstChannel() : lastChannel());
   }
 
   /** Get the centre frequency.
    * @returns 0.5 * (HighestFrequency + LowestFrequency)
    */
-  double CentreFrequency() const {
-    return (HighestFrequency() + LowestFrequency()) * 0.5;
-  }
+  double CentreFrequency() const { return (HighestFrequency() + LowestFrequency()) * 0.5; }
 
   /**
    * @brief Get the reference frequency in Hz as stored in the spectral window
@@ -236,9 +219,7 @@ class BandData {
    * @param frequencyHz Frequency in Hz.
    * @returns Wavelength in m.
    */
-  static double FrequencyToLambda(double frequencyHz) {
-    return kSpeedOfLight / frequencyHz;
-  }
+  static double FrequencyToLambda(double frequencyHz) { return kSpeedOfLight / frequencyHz; }
 
   /** Get the wavelength of the central channel.
    * @returns Central channel wavelength.
@@ -276,39 +257,32 @@ class BandData {
 
   /** Get the total bandwidth covered by this band.
    * @returns Bandwidth in Hz. */
-  double Bandwidth() const {
-    return HighestFrequency() - LowestFrequency() + FrequencyStep();
-  }
+  double Bandwidth() const { return HighestFrequency() - LowestFrequency() + FrequencyStep(); }
 
   void Serialize(aocommon::SerialOStream& stream) const {
-    stream.Vector(_channelFrequencies)
-        .Double(_frequencyStep)
-        .Double(_referenceFrequency);
+    stream.Vector(_channelFrequencies).Double(_frequencyStep).Double(_referenceFrequency);
   }
 
   void Unserialize(aocommon::SerialIStream& stream) {
-    stream.Vector(_channelFrequencies)
-        .Double(_frequencyStep)
-        .Double(_referenceFrequency);
+    stream.Vector(_channelFrequencies).Double(_frequencyStep).Double(_referenceFrequency);
   }
 
  private:
 #ifndef DISABLE_CASACORE_IN_BANDDATA
-  void initFromTable(const casacore::MSSpectralWindow& spwTable,
-                     size_t bandIndex) {
+  void initFromTable(const casacore::MSSpectralWindow& spwTable, size_t bandIndex) {
     casacore::ScalarColumn<int> numChanCol(
-        spwTable, casacore::MSSpectralWindow::columnName(
-                      casacore::MSSpectralWindowEnums::NUM_CHAN));
+        spwTable,
+        casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindowEnums::NUM_CHAN));
     int n_channels;
     numChanCol.get(bandIndex, n_channels);
     if (n_channels == 0) throw std::runtime_error("No channels in set");
 
     casacore::ArrayColumn<double> chanFreqCol(
-        spwTable, casacore::MSSpectralWindow::columnName(
-                      casacore::MSSpectralWindowEnums::CHAN_FREQ));
+        spwTable,
+        casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindowEnums::CHAN_FREQ));
     casacore::ArrayColumn<double> chanWidthCol(
-        spwTable, casacore::MSSpectralWindow::columnName(
-                      casacore::MSSpectralWindowEnums::CHAN_WIDTH));
+        spwTable,
+        casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindowEnums::CHAN_WIDTH));
     casacore::Array<double> channelFrequencies, channelWidths;
     chanFreqCol.get(bandIndex, channelFrequencies, true);
     chanWidthCol.get(bandIndex, channelWidths, true);
@@ -330,8 +304,8 @@ class BandData {
     _frequencyStep /= double(index);
 
     casacore::ScalarColumn<double> referenceFrequencyColumn(
-        spwTable, casacore::MSSpectralWindow::columnName(
-                      casacore::MSSpectralWindowEnums::REF_FREQUENCY));
+        spwTable,
+        casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindowEnums::REF_FREQUENCY));
     _referenceFrequency = referenceFrequencyColumn(bandIndex);
   }
 #endif

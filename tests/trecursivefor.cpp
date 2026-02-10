@@ -25,8 +25,7 @@ void RunSingleLoop(bool nested = false) {
     loop.Run(0, 10, function);
   }
   std::vector<size_t> ref(10, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 }
 }  // namespace
 
@@ -68,8 +67,7 @@ BOOST_AUTO_TEST_CASE(recursive) {
     });
   });
   std::vector<size_t> ref(800, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 }
 
 BOOST_AUTO_TEST_CASE(slow_task) {
@@ -84,8 +82,7 @@ BOOST_AUTO_TEST_CASE(slow_task) {
     counts[iter]++;
   });
   std::vector<size_t> ref(5 * kNThread, 1);
-  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(),
-                                ref.end());
+  BOOST_CHECK_EQUAL_COLLECTIONS(counts.begin(), counts.end(), ref.begin(), ref.end());
 }
 
 BOOST_AUTO_TEST_CASE(nested_run) {
@@ -109,9 +106,7 @@ BOOST_AUTO_TEST_CASE(reuse) {
 BOOST_AUTO_TEST_CASE(exception_single_threaded) {
   ThreadPool::GetInstance().SetNThreads(1);
   RecursiveFor loop;
-  auto test_call = [&loop]() {
-    loop.Run(0, 1000, [](size_t) { throw std::exception(); });
-  };
+  auto test_call = [&loop]() { loop.Run(0, 1000, [](size_t) { throw std::exception(); }); };
   BOOST_CHECK_THROW(test_call(), std::exception);
 }
 

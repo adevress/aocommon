@@ -22,11 +22,9 @@ static_assert(details::AlignedMultiArraySize<int, char>(1) == sizeof(int) * 2);
 
 static_assert(details::HasCorrectAlignmentOrdering<bool>::value);
 static_assert(details::HasCorrectAlignmentOrdering<int, char>::value);
-static_assert(
-    details::HasCorrectAlignmentOrdering<double, int32_t, char>::value);
+static_assert(details::HasCorrectAlignmentOrdering<double, int32_t, char>::value);
 static_assert(!details::HasCorrectAlignmentOrdering<char, double>::value);
-static_assert(
-    !details::HasCorrectAlignmentOrdering<double, char, double>::value);
+static_assert(!details::HasCorrectAlignmentOrdering<double, char, double>::value);
 
 BOOST_AUTO_TEST_CASE(empty_construct) {
   BOOST_CHECK(!MultiArray<bool>());
@@ -111,8 +109,7 @@ BOOST_AUTO_TEST_CASE(zero_initialization) {
 
 BOOST_AUTO_TEST_CASE(move_only_type) {
   constexpr size_t kSize = 7;
-  MultiArray<std::unique_ptr<float>, std::unique_ptr<float>> multi_array(kSize,
-                                                                         true);
+  MultiArray<std::unique_ptr<float>, std::unique_ptr<float>> multi_array(kSize, true);
   BOOST_CHECK_GE(multi_array.ByteLength(), kSize);
   BOOST_CHECK_EQUAL(multi_array.Size(), kSize);
   for (size_t i = 0; i != kSize; ++i) {

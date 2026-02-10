@@ -29,29 +29,23 @@ class MatrixComplexFloat2x2 {
  public:
   AVX_TARGET MatrixComplexFloat2x2() noexcept = default;
 
-  AVX_TARGET /* implicit */ MatrixComplexFloat2x2(
-      VectorComplexFloat4 data) noexcept
+  AVX_TARGET /* implicit */ MatrixComplexFloat2x2(VectorComplexFloat4 data) noexcept
       : data_{data} {}
 
-  AVX_TARGET explicit MatrixComplexFloat2x2(std::complex<float> a,
-                                            std::complex<float> b,
-                                            std::complex<float> c,
-                                            std::complex<float> d) noexcept
+  AVX_TARGET explicit MatrixComplexFloat2x2(std::complex<float> a, std::complex<float> b,
+                                            std::complex<float> c, std::complex<float> d) noexcept
       : data_{a, b, c, d} {}
 
-  AVX_TARGET explicit MatrixComplexFloat2x2(
-      const std::complex<float> matrix[4]) noexcept
+  AVX_TARGET explicit MatrixComplexFloat2x2(const std::complex<float> matrix[4]) noexcept
       : data_(matrix) {}
 
-  AVX_TARGET explicit MatrixComplexFloat2x2(
-      const std::complex<double> matrix[4]) noexcept
+  AVX_TARGET explicit MatrixComplexFloat2x2(const std::complex<double> matrix[4]) noexcept
       : data_(matrix) {}
 
   // Supplied as a const ref argument implemented in
   // common/avx256/MatrixComplexDouble2x2.h. This avoids circular dependencies
   // in the headers.
-  AVX_TARGET explicit MatrixComplexFloat2x2(
-      const MatrixComplexDouble2x2& matrix) noexcept;
+  AVX_TARGET explicit MatrixComplexFloat2x2(const MatrixComplexDouble2x2& matrix) noexcept;
 
   AVX_TARGET const std::complex<float> Get(size_t index) const noexcept {
     assert(index < 4 && "Index out of bounds.");
@@ -63,19 +57,14 @@ class MatrixComplexFloat2x2 {
     data_.Set(index, value);
   }
 
-  AVX_TARGET MatrixComplexFloat2x2 Conjugate() const noexcept {
-    return data_.Conjugate();
-  }
+  AVX_TARGET MatrixComplexFloat2x2 Conjugate() const noexcept { return data_.Conjugate(); }
 
   AVX_TARGET MatrixComplexFloat2x2 Transpose() const noexcept {
     // Note the compiler uses intrinsics without assistance.
-    return MatrixComplexFloat2x2{data_.Get(0), data_.Get(2), data_.Get(1),
-                                 data_.Get(3)};
+    return MatrixComplexFloat2x2{data_.Get(0), data_.Get(2), data_.Get(1), data_.Get(3)};
   }
 
-  AVX_TARGET explicit operator __m256() const noexcept {
-    return static_cast<__m256>(data_);
-  }
+  AVX_TARGET explicit operator __m256() const noexcept { return static_cast<__m256>(data_); }
 
   /** Returns the sum of the diagonal elements. */
   AVX_TARGET std::complex<float> Trace() const noexcept {
@@ -102,91 +91,78 @@ class MatrixComplexFloat2x2 {
   }
 
   AVX_TARGET static MatrixComplexFloat2x2 Unity() noexcept {
-    return MatrixComplexFloat2x2{
-        std::complex<float>(1.0f, 0.0f), std::complex<float>(0.0f, 0.0f),
-        std::complex<float>(0.0f, 0.0f), std::complex<float>(1.0f, 0.0f)};
+    return MatrixComplexFloat2x2{std::complex<float>(1.0f, 0.0f), std::complex<float>(0.0f, 0.0f),
+                                 std::complex<float>(0.0f, 0.0f), std::complex<float>(1.0f, 0.0f)};
   }
 
   AVX_TARGET static MatrixComplexFloat2x2 NaN() noexcept {
-    return MatrixComplexFloat2x2{
-        std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
-                            std::numeric_limits<float>::quiet_NaN()},
-        std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
-                            std::numeric_limits<float>::quiet_NaN()},
-        std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
-                            std::numeric_limits<float>::quiet_NaN()},
-        std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
-                            std::numeric_limits<float>::quiet_NaN()}};
+    return MatrixComplexFloat2x2{std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
+                                                     std::numeric_limits<float>::quiet_NaN()},
+                                 std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
+                                                     std::numeric_limits<float>::quiet_NaN()},
+                                 std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
+                                                     std::numeric_limits<float>::quiet_NaN()},
+                                 std::complex<float>{std::numeric_limits<float>::quiet_NaN(),
+                                                     std::numeric_limits<float>::quiet_NaN()}};
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator+(
-      MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator+(MatrixComplexFloat2x2 lhs,
+                                                    MatrixComplexFloat2x2 rhs) noexcept {
     return lhs += rhs;
   }
 
-  AVX_TARGET MatrixComplexFloat2x2
-  operator+(const DiagonalMatrixComplexFloat2x2& rhs) const {
-    return MatrixComplexFloat2x2(Get(0) + rhs.Get(0), Get(1), Get(2),
-                                 Get(3) + rhs.Get(1));
+  AVX_TARGET MatrixComplexFloat2x2 operator+(const DiagonalMatrixComplexFloat2x2& rhs) const {
+    return MatrixComplexFloat2x2(Get(0) + rhs.Get(0), Get(1), Get(2), Get(3) + rhs.Get(1));
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator+(
-      const DiagonalMatrixComplexFloat2x2& lhs,
-      const MatrixComplexFloat2x2& rhs) {
-    return MatrixComplexFloat2x2(lhs.Get(0) + rhs.Get(0), rhs.Get(1),
-                                 rhs.Get(2), lhs.Get(1) + rhs.Get(3));
+  AVX_TARGET friend MatrixComplexFloat2x2 operator+(const DiagonalMatrixComplexFloat2x2& lhs,
+                                                    const MatrixComplexFloat2x2& rhs) {
+    return MatrixComplexFloat2x2(lhs.Get(0) + rhs.Get(0), rhs.Get(1), rhs.Get(2),
+                                 lhs.Get(1) + rhs.Get(3));
   }
 
-  AVX_TARGET MatrixComplexFloat2x2& operator+=(
-      MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET MatrixComplexFloat2x2& operator+=(MatrixComplexFloat2x2 rhs) noexcept {
     data_ += rhs.data_;
     return *this;
   }
 
-  AVX_TARGET MatrixComplexFloat2x2& operator+=(
-      const DiagonalMatrixComplexFloat2x2& rhs) {
+  AVX_TARGET MatrixComplexFloat2x2& operator+=(const DiagonalMatrixComplexFloat2x2& rhs) {
     *this = *this + rhs;
     return *this;
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator-(
-      MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator-(MatrixComplexFloat2x2 lhs,
+                                                    MatrixComplexFloat2x2 rhs) noexcept {
     return lhs -= rhs;
   }
 
-  AVX_TARGET MatrixComplexFloat2x2
-  operator-(const DiagonalMatrixComplexFloat2x2& rhs) const {
-    return MatrixComplexFloat2x2(Get(0) - rhs.Get(0), Get(1), Get(2),
-                                 Get(3) - rhs.Get(1));
+  AVX_TARGET MatrixComplexFloat2x2 operator-(const DiagonalMatrixComplexFloat2x2& rhs) const {
+    return MatrixComplexFloat2x2(Get(0) - rhs.Get(0), Get(1), Get(2), Get(3) - rhs.Get(1));
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator-(
-      const DiagonalMatrixComplexFloat2x2& lhs,
-      const MatrixComplexFloat2x2& rhs) {
-    return MatrixComplexFloat2x2(lhs.Get(0) - rhs.Get(0), -rhs.Get(1),
-                                 -rhs.Get(2), lhs.Get(1) - rhs.Get(3));
+  AVX_TARGET friend MatrixComplexFloat2x2 operator-(const DiagonalMatrixComplexFloat2x2& lhs,
+                                                    const MatrixComplexFloat2x2& rhs) {
+    return MatrixComplexFloat2x2(lhs.Get(0) - rhs.Get(0), -rhs.Get(1), -rhs.Get(2),
+                                 lhs.Get(1) - rhs.Get(3));
   }
 
-  AVX_TARGET MatrixComplexFloat2x2& operator-=(
-      MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET MatrixComplexFloat2x2& operator-=(MatrixComplexFloat2x2 rhs) noexcept {
     data_ -= rhs.data_;
     return *this;
   }
 
-  AVX_TARGET MatrixComplexFloat2x2& operator-=(
-      const DiagonalMatrixComplexFloat2x2& rhs) {
+  AVX_TARGET MatrixComplexFloat2x2& operator-=(const DiagonalMatrixComplexFloat2x2& rhs) {
     *this = *this - rhs;
     return *this;
   }
 
-  AVX_TARGET MatrixComplexFloat2x2& operator*=(
-      MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET MatrixComplexFloat2x2& operator*=(MatrixComplexFloat2x2 rhs) noexcept {
     *this = *this * rhs;
     return *this;
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator*(
-      MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator*(MatrixComplexFloat2x2 lhs,
+                                                    MatrixComplexFloat2x2 rhs) noexcept {
     // The 2x2 matrix multiplication is done using the following algorithm.
     // ret.a = lhs.a * rhs.a + lhs.b * rhs.c
     // ret.b = lhs.a * rhs.b + lhs.b * rhs.d
@@ -207,13 +183,13 @@ class MatrixComplexFloat2x2 {
     return s1 + s2;
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator*(
-      MatrixComplexFloat2x2 lhs, std::complex<float> rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator*(MatrixComplexFloat2x2 lhs,
+                                                    std::complex<float> rhs) noexcept {
     return lhs.data_ * rhs;
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator*(
-      std::complex<float> lhs, MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator*(std::complex<float> lhs,
+                                                    MatrixComplexFloat2x2 rhs) noexcept {
     return rhs * lhs;
   }
 
@@ -232,8 +208,8 @@ class MatrixComplexFloat2x2 {
 
     const float n = std::norm(d);
     d.imag(-d.imag());
-    __m256 reciprocal = _mm256_setr_ps(d.real(), d.imag(), d.real(), d.imag(),
-                                       d.real(), d.imag(), d.real(), d.imag());
+    __m256 reciprocal = _mm256_setr_ps(d.real(), d.imag(), d.real(), d.imag(), d.real(), d.imag(),
+                                       d.real(), d.imag());
     reciprocal = _mm256_div_ps(reciprocal, _mm256_set1_ps(n));
 
     // std::swap(data[0],data[3]);
@@ -255,8 +231,8 @@ class MatrixComplexFloat2x2 {
     return true;
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator*(
-      MatrixComplexFloat2x2 lhs, DiagonalMatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator*(MatrixComplexFloat2x2 lhs,
+                                                    DiagonalMatrixComplexFloat2x2 rhs) noexcept {
     // The multiplication of a 2x2 matrix M with a diagonal 2x2 matrix D is
     // not commutative and R = M * D can be written as
     // r[0][0] = m[0][0] * d[0][0] -> lhs[0] * rhs[0]
@@ -268,8 +244,8 @@ class MatrixComplexFloat2x2 {
     return lhs.data_ * VectorComplexFloat4{_mm256_set_m128(lo, lo)};
   }
 
-  AVX_TARGET friend MatrixComplexFloat2x2 operator*(
-      DiagonalMatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend MatrixComplexFloat2x2 operator*(DiagonalMatrixComplexFloat2x2 lhs,
+                                                    MatrixComplexFloat2x2 rhs) noexcept {
     // The multiplication of a diagonal 2x2 matrix D with a 2x2 matrix M is
     // not commutative and R = D * M can be written as:
     // r[0][0] = d[0][0] * m[0][0] -> lhs[0] * rhs[0]
@@ -291,15 +267,13 @@ class MatrixComplexFloat2x2 {
     return VectorComplexFloat4{l} * rhs.data_;
   }
 
-  AVX_TARGET friend bool operator==(MatrixComplexFloat2x2 lhs,
-                                    MatrixComplexFloat2x2 rhs) noexcept {
+  AVX_TARGET friend bool operator==(MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) noexcept {
     return lhs.data_ == rhs.data_;
   }
 
-  AVX_TARGET friend std::ostream& operator<<(std::ostream& output,
-                                             MatrixComplexFloat2x2 value) {
-    output << "[{" << value.Get(0) << ", " << value.Get(1) << "}, {"
-           << value.Get(2) << ", " << value.Get(3) << "}]";
+  AVX_TARGET friend std::ostream& operator<<(std::ostream& output, MatrixComplexFloat2x2 value) {
+    output << "[{" << value.Get(0) << ", " << value.Get(1) << "}, {" << value.Get(2) << ", "
+           << value.Get(3) << "}]";
     return output;
   }
 
@@ -310,8 +284,8 @@ class MatrixComplexFloat2x2 {
   template <typename Scalar>
   AVX_TARGET MatrixComplexFloat2x2& operator/=(Scalar scalar) {
     // TODO could be explicitly vectorized
-    data_ = VectorComplexFloat4(data_.Get(0) / scalar, data_.Get(1) / scalar,
-                                data_.Get(2) / scalar, data_.Get(3) / scalar);
+    data_ = VectorComplexFloat4(data_.Get(0) / scalar, data_.Get(1) / scalar, data_.Get(2) / scalar,
+                                data_.Get(3) / scalar);
     return *this;
   }
 
@@ -323,16 +297,15 @@ class MatrixComplexFloat2x2 {
   }
 
   AVX_TARGET std::complex<float> DoubleDot(MatrixComplexFloat2x2 rhs) const {
-    return (*this).Get(0) * rhs.Get(0) + (*this).Get(1) * rhs.Get(1) +
-           (*this).Get(2) * rhs.Get(2) + (*this).Get(3) * rhs.Get(3);
+    return (*this).Get(0) * rhs.Get(0) + (*this).Get(1) * rhs.Get(1) + (*this).Get(2) * rhs.Get(2) +
+           (*this).Get(3) * rhs.Get(3);
   }
 
   /**
    * Matrix multiplication, alias for the overloaded * operator and thus equally
    * computationally efficient.
    */
-  AVX_TARGET MatrixComplexFloat2x2
-  Multiply(MatrixComplexFloat2x2 rhs) const noexcept {
+  AVX_TARGET MatrixComplexFloat2x2 Multiply(MatrixComplexFloat2x2 rhs) const noexcept {
     return *this * rhs;
   }
 
@@ -342,8 +315,7 @@ class MatrixComplexFloat2x2 {
    * operator* with HermTranspose() for computational efficiency in the non-AVX
    * case.
    */
-  AVX_TARGET MatrixComplexFloat2x2
-  MultiplyHerm(MatrixComplexFloat2x2 rhs) const noexcept {
+  AVX_TARGET MatrixComplexFloat2x2 MultiplyHerm(MatrixComplexFloat2x2 rhs) const noexcept {
     return *this * rhs.HermTranspose();
   }
 
@@ -353,8 +325,7 @@ class MatrixComplexFloat2x2 {
    * operator* with HermTranspose() for computational efficiency in the non-AVX
    * case.
    */
-  AVX_TARGET MatrixComplexFloat2x2
-  HermThenMultiply(MatrixComplexFloat2x2 rhs) const noexcept {
+  AVX_TARGET MatrixComplexFloat2x2 HermThenMultiply(MatrixComplexFloat2x2 rhs) const noexcept {
     return HermTranspose() * rhs;
   }
 
@@ -364,14 +335,13 @@ class MatrixComplexFloat2x2 {
    * over combining operator* with HermTranspose() for computational efficiency
    * in the non-AVX case.
    */
-  AVX_TARGET MatrixComplexFloat2x2
-  HermThenMultiplyHerm(MatrixComplexFloat2x2 rhs) const noexcept {
+  AVX_TARGET MatrixComplexFloat2x2 HermThenMultiplyHerm(MatrixComplexFloat2x2 rhs) const noexcept {
     return HermTranspose() * rhs.HermTranspose();
   }
 
   /// Element-wise product
-  AVX_TARGET friend MatrixComplexFloat2x2 ElementProduct(
-      MatrixComplexFloat2x2 lhs, MatrixComplexFloat2x2 rhs) {
+  AVX_TARGET friend MatrixComplexFloat2x2 ElementProduct(MatrixComplexFloat2x2 lhs,
+                                                         MatrixComplexFloat2x2 rhs) {
     return MatrixComplexFloat2x2(lhs.data_ * rhs.data_);
   }
 
@@ -381,19 +351,16 @@ class MatrixComplexFloat2x2 {
 };
 
 /// MC2x2Base compatibility wrapper.
-AVX_TARGET inline MatrixComplexFloat2x2 HermTranspose(
-    MatrixComplexFloat2x2 matrix) noexcept {
+AVX_TARGET inline MatrixComplexFloat2x2 HermTranspose(MatrixComplexFloat2x2 matrix) noexcept {
   return matrix.HermTranspose();
 }
 
 /** Returns the sum of the diagonal elements. */
-AVX_TARGET inline std::complex<float> Trace(
-    MatrixComplexFloat2x2 matrix) noexcept {
+AVX_TARGET inline std::complex<float> Trace(MatrixComplexFloat2x2 matrix) noexcept {
   return matrix.Trace();
 }
 
-AVX_TARGET inline DiagonalMatrixComplexFloat2x2 Diagonal(
-    MatrixComplexFloat2x2 matrix) noexcept {
+AVX_TARGET inline DiagonalMatrixComplexFloat2x2 Diagonal(MatrixComplexFloat2x2 matrix) noexcept {
   return matrix.Diagonal();
 }
 
@@ -438,8 +405,8 @@ AVX_TARGET inline float Norm(MatrixComplexFloat2x2 matrix) noexcept {
 }
 
 AVX_TARGET inline float SumOfAbsolute(MatrixComplexFloat2x2 matrix) {
-  return std::abs(matrix.Get(0)) + std::abs(matrix.Get(1)) +
-         std::abs(matrix.Get(2)) + std::abs(matrix.Get(3));
+  return std::abs(matrix.Get(0)) + std::abs(matrix.Get(1)) + std::abs(matrix.Get(2)) +
+         std::abs(matrix.Get(3));
 }
 
 }  // namespace aocommon::avx

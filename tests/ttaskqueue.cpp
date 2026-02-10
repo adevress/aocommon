@@ -13,8 +13,7 @@ using aocommon::TaskQueue;
 
 BOOST_AUTO_TEST_SUITE(task_queue)
 
-BOOST_DATA_TEST_CASE(single_thread, boost::unit_test::data::make({false, true}),
-                     use_wait) {
+BOOST_DATA_TEST_CASE(single_thread, boost::unit_test::data::make({false, true}), use_wait) {
   const std::vector<int> kValues{42, 43, 44, 45};
   constexpr int kDummyValue = 142;
 
@@ -40,8 +39,7 @@ BOOST_DATA_TEST_CASE(single_thread, boost::unit_test::data::make({false, true}),
   BOOST_TEST(*dummy == kDummyValue);
 }
 
-BOOST_DATA_TEST_CASE(multiple_threads_pop,
-                     boost::unit_test::data::make({false, true}), use_wait) {
+BOOST_DATA_TEST_CASE(multiple_threads_pop, boost::unit_test::data::make({false, true}), use_wait) {
   const std::vector<int> kValues{42, 43, 44, 45};
   const size_t kLimit = 2;
   TaskQueue<int> queue{kLimit};
@@ -114,8 +112,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop) {
         n_popped++;
         // Prevent thread starvation.
         // See comment at top of test for further explanation.
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(random_number(random_seed)));
+        std::this_thread::sleep_for(std::chrono::milliseconds(random_number(random_seed)));
       }
     });
   }
@@ -127,8 +124,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop) {
         n_try_popped++;
         // Prevent thread starvation.
         // See comment at top of test for further explanation.
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(random_number(random_seed)));
+        std::this_thread::sleep_for(std::chrono::milliseconds(random_number(random_seed)));
       }
       BOOST_CHECK(!queue.Pop(popped_value));
     });
@@ -173,8 +169,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop_n) {
         n_popped++;
         // Prevent thread starvation.
         // See comment at top of test for further explanation.
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(random_number(random_seed)));
+        std::this_thread::sleep_for(std::chrono::milliseconds(random_number(random_seed)));
       }
     });
   }
@@ -187,15 +182,13 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop_n) {
       while (queue.TryPopN(popped_values, read_size)) {
         BOOST_CHECK_EQUAL(popped_values.size(), read_size);
         std::vector<int> expected_values(read_size);
-        std::iota(expected_values.begin(), expected_values.end(),
-                  popped_values[0]);
+        std::iota(expected_values.begin(), expected_values.end(), popped_values[0]);
         BOOST_CHECK(popped_values == expected_values);
         n_try_popped += read_size;
         read_size = random_number(random_generator);
         // Prevent thread starvation.
         // See comment at top of test for further explanation.
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(random_number(random_seed)));
+        std::this_thread::sleep_for(std::chrono::milliseconds(random_number(random_seed)));
       }
       int popped_value = 0;
       // Note that while it might seem like this call can be removed to simplify
@@ -211,8 +204,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop_n) {
 
   BOOST_CHECK_GT(n_popped, 0);
   BOOST_CHECK_GT(n_try_popped, 0);
-  BOOST_CHECK_EQUAL(n_popped + n_additional_popped + n_try_popped,
-                    values.size());
+  BOOST_CHECK_EQUAL(n_popped + n_additional_popped + n_try_popped, values.size());
 
   // Test that read past end of available tasks returns false.
   {

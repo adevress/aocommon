@@ -81,8 +81,7 @@ class RecursiveFor {
     const size_t this_priority = priority_;
     ++priority_;
 
-    Task& task =
-        tasks_.emplace(this_priority, Task(func, start, end)).first->second;
+    Task& task = tasks_.emplace(this_priority, Task(func, start, end)).first->second;
     new_task_condition_.notify_all();
     FinishSpecificPriority(this_priority, task, lock);
   }
@@ -117,8 +116,7 @@ class RecursiveFor {
 
  private:
   struct Task {
-    Task(const std::function<void(size_t, size_t)>& with, size_t start,
-         size_t _end)
+    Task(const std::function<void(size_t, size_t)>& with, size_t start, size_t _end)
         : function_with_thread_index(with),
           iterator(start),
           end(_end),
@@ -177,8 +175,7 @@ class RecursiveFor {
     }
   }
 
-  void FinishSpecificPriority(size_t priority, Task& task,
-                              std::unique_lock<std::mutex>& lock) {
+  void FinishSpecificPriority(size_t priority, Task& task, std::unique_lock<std::mutex>& lock) {
     // When we are inside the function, an unfinished Run() call is
     // ongoing. This implies that the RecursiveFor cannot be destructed
     // at that point. Therefore it is unnecessary to check stopped_.
@@ -242,16 +239,14 @@ class RecursiveFor {
 
 namespace aocommon {
 
-inline void RecursiveFor::ConstrainedRun(
-    size_t start, size_t end, size_t max_threads,
-    std::function<void(size_t, size_t)> function) {
+inline void RecursiveFor::ConstrainedRun(size_t start, size_t end, size_t max_threads,
+                                         std::function<void(size_t, size_t)> function) {
   StaticFor<size_t> loop;
   loop.ConstrainedRun(start, end, max_threads, std::move(function));
 }
 
-inline void RecursiveFor::ConstrainedRun(
-    size_t start, size_t end, size_t max_threads,
-    std::function<void(size_t, size_t, size_t)> function) {
+inline void RecursiveFor::ConstrainedRun(size_t start, size_t end, size_t max_threads,
+                                         std::function<void(size_t, size_t, size_t)> function) {
   StaticFor<size_t> loop;
   loop.ConstrainedRun(start, end, max_threads, std::move(function));
 }

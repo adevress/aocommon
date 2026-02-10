@@ -37,8 +37,7 @@ class CountingSemaphore {
 
 class ScopedCountingSemaphoreLock {
  public:
-  ScopedCountingSemaphoreLock(CountingSemaphore& semaphore)
-      : semaphore_(semaphore) {
+  ScopedCountingSemaphoreLock(CountingSemaphore& semaphore) : semaphore_(semaphore) {
     semaphore_.Acquire();
   }
 

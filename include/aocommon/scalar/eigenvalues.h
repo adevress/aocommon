@@ -10,8 +10,8 @@ namespace aocommon {
  * Compute eigen values and vectors for real matrix. Assumes
  * the determinant > 0.
  */
-inline void EigenValuesAndVectors(const double* matrix, double& e1, double& e2,
-                                  double* vec1, double* vec2) {
+inline void EigenValuesAndVectors(const double* matrix, double& e1, double& e2, double* vec1,
+                                  double* vec2) {
   double tr = matrix[0] + matrix[3];
   double d = matrix[0] * matrix[3] - matrix[1] * matrix[2];
   double term = std::sqrt(tr * tr * 0.25 - d);
@@ -56,10 +56,8 @@ inline void EigenValuesAndVectors(const double* matrix, double& e1, double& e2,
  *
  * TODO: can probably be merged with previous function
  */
-inline void EigenValuesAndVectors(const std::complex<double>* matrix,
-                                  std::complex<double>& e1,
-                                  std::complex<double>& e2,
-                                  std::complex<double>* vec1,
+inline void EigenValuesAndVectors(const std::complex<double>* matrix, std::complex<double>& e1,
+                                  std::complex<double>& e2, std::complex<double>* vec1,
                                   std::complex<double>* vec2) {
   std::complex<double> tr = matrix[0] + matrix[3];
   std::complex<double> d = matrix[0] * matrix[3] - matrix[1] * matrix[2];

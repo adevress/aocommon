@@ -41,9 +41,7 @@ class TaskQueue {
    * Push() will wait until there is room in the queue.
    * @param limit Maximum number of tasks in the queue.
    */
-  explicit TaskQueue(size_t limit) noexcept : limit_{limit} {
-    assert(limit != 0);
-  }
+  explicit TaskQueue(size_t limit) noexcept : limit_{limit} { assert(limit != 0); }
 
   /**
    * Creates a task at the end of the queue, using perfect forwarding.

@@ -145,8 +145,7 @@ class MC2x2DiagBase {
   }
 
   MC2x2DiagBase<ValType> operator+(const MC2x2DiagBase<ValType>& source) {
-    return MC2x2DiagBase<ValType>(_values[0] + source._values[0],
-                                  _values[1] + source._values[1]);
+    return MC2x2DiagBase<ValType>(_values[0] + source._values[0], _values[1] + source._values[1]);
   }
 
   MC2x2DiagBase<ValType>& operator+=(const MC2x2DiagBase<ValType>& source) {
@@ -162,16 +161,12 @@ class MC2x2DiagBase {
   }
 
   std::complex<ValType> Get(size_t index) const { return _values[index]; }
-  void Set(size_t index, std::complex<ValType> value) {
-    _values[index] = value;
-  }
+  void Set(size_t index, std::complex<ValType> value) { _values[index] = value; }
 
   /**
    * Return MC2x2Base matrix filled with zeros
    */
-  static MC2x2DiagBase<ValType> Zero() {
-    return MC2x2DiagBase<ValType>(0.0, 0.0);
-  }
+  static MC2x2DiagBase<ValType> Zero() { return MC2x2DiagBase<ValType>(0.0, 0.0); }
 
   /**
    * Return 2x2 identity matrix
@@ -182,11 +177,10 @@ class MC2x2DiagBase {
    * Return 2x2 matrix filled with NaN values
    */
   static MC2x2DiagBase<ValType> NaN() {
-    return MC2x2DiagBase<ValType>(
-        std::complex<ValType>(std::numeric_limits<ValType>::quiet_NaN(),
-                              std::numeric_limits<ValType>::quiet_NaN()),
-        std::complex<ValType>(std::numeric_limits<ValType>::quiet_NaN(),
-                              std::numeric_limits<ValType>::quiet_NaN()));
+    return MC2x2DiagBase<ValType>(std::complex<ValType>(std::numeric_limits<ValType>::quiet_NaN(),
+                                                        std::numeric_limits<ValType>::quiet_NaN()),
+                                  std::complex<ValType>(std::numeric_limits<ValType>::quiet_NaN(),
+                                                        std::numeric_limits<ValType>::quiet_NaN()));
   }
 
   /**
@@ -199,8 +193,7 @@ class MC2x2DiagBase {
    * Matrix multiplication, alias for the overloaded * operator
    */
   MC2x2DiagBase<ValType> Multiply(const MC2x2DiagBase<ValType>& rhs) const {
-    return MC2x2DiagBase<ValType>(_values[0] * rhs.Get(0),
-                                  _values[1] * rhs.Get(1));
+    return MC2x2DiagBase<ValType>(_values[0] * rhs.Get(0), _values[1] * rhs.Get(1));
   }
 
   /**
@@ -255,9 +248,8 @@ class MC2x2DiagBase {
 template <typename ValType>
 scalar::MC2x2Base<ValType> operator*(const MC2x2DiagBase<ValType>& lhs,
                                      const scalar::MC2x2Base<ValType>& rhs) {
-  return scalar::MC2x2Base<ValType>(
-      lhs.Get(0) * rhs.Get(0), lhs.Get(0) * rhs.Get(1), lhs.Get(1) * rhs.Get(2),
-      lhs.Get(1) * rhs.Get(3));
+  return scalar::MC2x2Base<ValType>(lhs.Get(0) * rhs.Get(0), lhs.Get(0) * rhs.Get(1),
+                                    lhs.Get(1) * rhs.Get(2), lhs.Get(1) * rhs.Get(3));
 }
 
 /**
@@ -266,17 +258,15 @@ scalar::MC2x2Base<ValType> operator*(const MC2x2DiagBase<ValType>& lhs,
 template <typename ValType>
 scalar::MC2x2Base<ValType> operator*(const scalar::MC2x2Base<ValType>& lhs,
                                      const MC2x2DiagBase<ValType>& rhs) {
-  return scalar::MC2x2Base<ValType>(
-      lhs.Get(0) * rhs.Get(0), lhs.Get(1) * rhs.Get(1), lhs.Get(2) * rhs.Get(0),
-      lhs.Get(3) * rhs.Get(1));
+  return scalar::MC2x2Base<ValType>(lhs.Get(0) * rhs.Get(0), lhs.Get(1) * rhs.Get(1),
+                                    lhs.Get(2) * rhs.Get(0), lhs.Get(3) * rhs.Get(1));
 }
 
 /**
  * Left shift operator to write the matrix to ostream
  */
 template <typename ValType>
-std::ostream& operator<<(std::ostream& output,
-                         const MC2x2DiagBase<ValType>& value) {
+std::ostream& operator<<(std::ostream& output, const MC2x2DiagBase<ValType>& value) {
   output << "[{" << value.Get(0) << ", " << std::complex<float>{0.0} << "}, {"
          << std::complex<float>{0.0} << ", " << value.Get(1) << "}]";
   return output;
@@ -291,8 +281,7 @@ MC2x2DiagBase<ValType> Diagonal(const scalar::MC2x2Base<ValType>& matrix) {
 }
 
 template <typename ValType>
-inline MC2x2DiagBase<ValType> HermTranspose(
-    MC2x2DiagBase<ValType> matrix) noexcept {
+inline MC2x2DiagBase<ValType> HermTranspose(MC2x2DiagBase<ValType> matrix) noexcept {
   return matrix.HermTranspose();
 }
 

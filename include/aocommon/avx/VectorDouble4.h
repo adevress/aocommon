@@ -24,14 +24,11 @@ class VectorDouble4 {
  public:
   AVX_TARGET explicit VectorDouble4() noexcept = default;
 
-  AVX_TARGET /* implicit */ VectorDouble4(__m256d data) noexcept
-      : data_{data} {}
+  AVX_TARGET /* implicit */ VectorDouble4(__m256d data) noexcept : data_{data} {}
 
-  AVX_TARGET explicit VectorDouble4(double value) noexcept
-      : data_{_mm256_set1_pd(value)} {}
+  AVX_TARGET explicit VectorDouble4(double value) noexcept : data_{_mm256_set1_pd(value)} {}
 
-  AVX_TARGET explicit VectorDouble4(double a, double b, double c,
-                                    double d) noexcept
+  AVX_TARGET explicit VectorDouble4(double a, double b, double c, double d) noexcept
       : data_{_mm256_setr_pd(a, b, c, d)} {}
 
   AVX_TARGET explicit VectorDouble4(const double vector[4]) noexcept
@@ -55,9 +52,7 @@ class VectorDouble4 {
     _mm256_storeu_pd(destination, data_);
   }
 
-  AVX_TARGET static VectorDouble4 Zero() noexcept {
-    return VectorDouble4{_mm256_setzero_pd()};
-  }
+  AVX_TARGET static VectorDouble4 Zero() noexcept { return VectorDouble4{_mm256_setzero_pd()}; }
 
   AVX_TARGET VectorDouble4& operator+=(VectorDouble4 value) noexcept {
     data_ += value.data_;
@@ -69,28 +64,23 @@ class VectorDouble4 {
     return *this;
   }
 
-  AVX_TARGET friend VectorDouble4 operator+(VectorDouble4 lhs,
-                                            VectorDouble4 rhs) noexcept {
+  AVX_TARGET friend VectorDouble4 operator+(VectorDouble4 lhs, VectorDouble4 rhs) noexcept {
     return VectorDouble4(lhs.data_ + rhs.data_);
   }
 
-  AVX_TARGET friend VectorDouble4 operator-(VectorDouble4 lhs,
-                                            VectorDouble4 rhs) noexcept {
+  AVX_TARGET friend VectorDouble4 operator-(VectorDouble4 lhs, VectorDouble4 rhs) noexcept {
     return lhs -= rhs;
   }
 
-  AVX_TARGET friend VectorDouble4 operator*(VectorDouble4 lhs,
-                                            VectorDouble4 rhs) noexcept {
+  AVX_TARGET friend VectorDouble4 operator*(VectorDouble4 lhs, VectorDouble4 rhs) noexcept {
     return _mm256_mul_pd(lhs.data_, rhs.data_);
   }
 
-  AVX_TARGET friend VectorDouble4 operator^(VectorDouble4 lhs,
-                                            VectorDouble4 rhs) noexcept {
+  AVX_TARGET friend VectorDouble4 operator^(VectorDouble4 lhs, VectorDouble4 rhs) noexcept {
     return _mm256_xor_pd(lhs.data_, rhs.data_);
   }
 
-  AVX_TARGET friend bool operator==(VectorDouble4 lhs,
-                                    VectorDouble4 rhs) noexcept {
+  AVX_TARGET friend bool operator==(VectorDouble4 lhs, VectorDouble4 rhs) noexcept {
     return lhs.data_[0] == rhs.data_[0] && lhs.data_[1] == rhs.data_[1] &&
            lhs.data_[2] == rhs.data_[2] && lhs.data_[3] == rhs.data_[3];
   }

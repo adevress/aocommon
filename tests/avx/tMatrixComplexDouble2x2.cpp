@@ -24,9 +24,9 @@ AvxMC2x2 ToAvx(const ScalarMC2x2& input) {
 BOOST_AUTO_TEST_SUITE(matrix_complex_double_2x2)
 
 BOOST_AUTO_TEST_CASE(constructor_4_complex_doubles) {
-  static_assert(std::is_nothrow_constructible_v<
-                AvxMC2x2, std::complex<double>, std::complex<double>,
-                std::complex<double>, std::complex<double>>);
+  static_assert(
+      std::is_nothrow_constructible_v<AvxMC2x2, std::complex<double>, std::complex<double>,
+                                      std::complex<double>, std::complex<double>>);
 
   const AvxMC2x2 result{{-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
 
@@ -37,10 +37,8 @@ BOOST_AUTO_TEST_CASE(constructor_4_complex_doubles) {
 }
 
 BOOST_AUTO_TEST_CASE(constructor_complex_float_pointer) {
-  static_assert(
-      std::is_nothrow_constructible_v<AvxMC2x2, const std::complex<float>[4]>);
-  const std::complex<float> input[] = {
-      {-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
+  static_assert(std::is_nothrow_constructible_v<AvxMC2x2, const std::complex<float>[4]>);
+  const std::complex<float> input[] = {{-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
   const AvxMC2x2 result{input};
 
   BOOST_TEST(result.Get(0) == (std::complex<double>{-1.0, 1.0}));
@@ -50,10 +48,8 @@ BOOST_AUTO_TEST_CASE(constructor_complex_float_pointer) {
 }
 
 BOOST_AUTO_TEST_CASE(constructor_complex_double_pointer) {
-  static_assert(
-      std::is_nothrow_constructible_v<AvxMC2x2, const std::complex<double>[4]>);
-  const std::complex<double> input[] = {
-      {-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
+  static_assert(std::is_nothrow_constructible_v<AvxMC2x2, const std::complex<double>[4]>);
+  const std::complex<double> input[] = {{-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
   const AvxMC2x2 result{input};
 
   BOOST_TEST(result.Get(0) == (std::complex<double>{-1.0, 1.0}));
@@ -63,57 +59,39 @@ BOOST_AUTO_TEST_CASE(constructor_complex_double_pointer) {
 }
 
 BOOST_AUTO_TEST_CASE(conjugate) {
-  static_assert(noexcept(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Conjugate()));
+  static_assert(noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Conjugate()));
 
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
-      (AvxMC2x2{{1.0, -2.0}, {10, -11}, {100, -101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{1.0, -2.0}, {10, -11}, {100, -101}, {1000, -1001}}));
 
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
-      (AvxMC2x2{{-1.0, -2.0}, {10, -11}, {100, -101}, {1000, -1001}}));
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {10, -11}, {100, -101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, -2.0}, {10, -11}, {100, -101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {10, -11}, {100, -101}, {1000, -1001}}));
 
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {-10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {-10, -11}, {100, -101}, {1000, -1001}}));
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {100, 101}, {1000, 1001}}
-           .Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {-10, 11}, {100, -101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {-10, 11}, {100, 101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {-10, -11}, {100, -101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {100, 101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {-10, 11}, {100, -101}, {1000, -1001}}));
 
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {-10, 11}, {-100, 101}, {1000, 1001}}
-           .Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {-10, -11}, {-100, -101}, {1000, -1001}}));
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {1000, 1001}}
-           .Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {-10, 11}, {-100, 101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {-10, 11}, {-100, 101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {-10, -11}, {-100, -101}, {1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {-10, 11}, {-100, 101}, {1000, -1001}}));
 
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {-10, 11}, {-100, 101}, {-1000, 1001}}
-           .Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}));
-  BOOST_CHECK_EQUAL(
-      (AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}
-           .Conjugate()),
-      (AvxMC2x2{{-1.0, 2.0}, {-10, 11}, {-100, 101}, {-1000, 1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {-10, 11}, {-100, 101}, {-1000, 1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}));
+  BOOST_CHECK_EQUAL((AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}.Conjugate()),
+                    (AvxMC2x2{{-1.0, 2.0}, {-10, 11}, {-100, 101}, {-1000, 1001}}));
 }
 
 BOOST_AUTO_TEST_CASE(transpose) {
-  static_assert(noexcept(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Transpose()));
-  const AvxMC2x2 input{
-      std::complex<double>{1.0, 2.0}, std::complex<double>{10, 11},
-      std::complex<double>{100, 101}, std::complex<double>{1000, 1001}};
+  static_assert(noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Transpose()));
+  const AvxMC2x2 input{std::complex<double>{1.0, 2.0}, std::complex<double>{10, 11},
+                       std::complex<double>{100, 101}, std::complex<double>{1000, 1001}};
 
-  const AvxMC2x2 expected{
-      std::complex<double>{1.0, 2.0}, std::complex<double>{100, 101},
-      std::complex<double>{10, 11}, std::complex<double>{1000, 1001}};
+  const AvxMC2x2 expected{std::complex<double>{1.0, 2.0}, std::complex<double>{100, 101},
+                          std::complex<double>{10, 11}, std::complex<double>{1000, 1001}};
 
   const AvxMC2x2 result = AvxMC2x2{input}.Transpose();
 
@@ -122,8 +100,7 @@ BOOST_AUTO_TEST_CASE(transpose) {
 
 BOOST_AUTO_TEST_CASE(herm_transpose) {
   static_assert(
-      noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}
-                   .HermTranspose()));
+      noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.HermTranspose()));
   const std::vector<ScalarMC2x2> inputs{
       ScalarMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       ScalarMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -145,11 +122,9 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
 }
 
 BOOST_AUTO_TEST_CASE(invert) {
-  static_assert(noexcept(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Invert()));
-  const ScalarMC2x2 input{
-      std::complex<double>{1.0, 2.0}, std::complex<double>{10, 11},
-      std::complex<double>{100, 101}, std::complex<double>{1000, 1001}};
+  static_assert(noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Invert()));
+  const ScalarMC2x2 input{std::complex<double>{1.0, 2.0}, std::complex<double>{10, 11},
+                          std::complex<double>{100, 101}, std::complex<double>{1000, 1001}};
 
   ScalarMC2x2 inverted = input;
   BOOST_REQUIRE(inverted.Invert());
@@ -169,8 +144,7 @@ BOOST_AUTO_TEST_CASE(invert) {
 }
 
 BOOST_AUTO_TEST_CASE(norm) {
-  static_assert(noexcept(
-      Norm(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
+  static_assert(noexcept(Norm(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
   const std::vector<ScalarMC2x2> inputs{
       ScalarMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       ScalarMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -192,8 +166,7 @@ BOOST_AUTO_TEST_CASE(norm) {
 }
 
 BOOST_AUTO_TEST_CASE(trace) {
-  static_assert(noexcept(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Trace()));
+  static_assert(noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.Trace()));
   const std::vector<ScalarMC2x2> inputs{
       ScalarMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       ScalarMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -214,9 +187,8 @@ BOOST_AUTO_TEST_CASE(trace) {
 }
 
 BOOST_AUTO_TEST_CASE(assign_to) {
-  static_assert(noexcept(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.AssignTo(
-          static_cast<const std::complex<double>*>(nullptr))));
+  static_assert(noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}.AssignTo(
+      static_cast<const std::complex<double>*>(nullptr))));
   const AvxMC2x2 input{{-1.0, 1.0}, {3.75, -3.75}, {99.0, -99.0}, {1.5, -1.5}};
 
   std::vector<std::complex<double>> result(6);
@@ -463,8 +435,7 @@ BOOST_AUTO_TEST_CASE(multiply_value_and_matrix) {
 }
 
 BOOST_AUTO_TEST_CASE(multiply_diagonal_matrix_and_matrix) {
-  const aocommon::avx::DiagonalMatrixComplexDouble2x2 lhs{{1.0, 2.0},
-                                                          {1000, 1001}};
+  const aocommon::avx::DiagonalMatrixComplexDouble2x2 lhs{{1.0, 2.0}, {1000, 1001}};
 
   const AvxMC2x2 rhs{{4, 8}, {40, 44}, {400, 404}, {4000, 4004}};
 
@@ -500,9 +471,8 @@ BOOST_AUTO_TEST_CASE(multiply_matrix_and_diagonal_matrix) {
 }
 
 BOOST_AUTO_TEST_CASE(equal) {
-  static_assert(
-      noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)} ==
-               AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}));
+  static_assert(noexcept(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)} ==
+                         AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)}));
 
   BOOST_TEST((AvxMC2x2{{0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}} ==
               AvxMC2x2{{0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}}));
@@ -525,20 +495,18 @@ BOOST_AUTO_TEST_CASE(equal) {
 }
 
 BOOST_AUTO_TEST_CASE(output) {
-  const AvxMC2x2 input{
-      std::complex<double>{-1.0, 1.0}, std::complex<double>{3.75, -3.75},
-      std::complex<double>{99.0, -99.0}, std::complex<double>{1.5, -1.5}};
+  const AvxMC2x2 input{std::complex<double>{-1.0, 1.0}, std::complex<double>{3.75, -3.75},
+                       std::complex<double>{99.0, -99.0}, std::complex<double>{1.5, -1.5}};
 
   std::stringstream result;
   result << input;
 
-  BOOST_CHECK_EQUAL(result.str(),
-                    "[{(-1,1), (3.75,-3.75)}, {(99,-99), (1.5,-1.5)}]");
+  BOOST_CHECK_EQUAL(result.str(), "[{(-1,1), (3.75,-3.75)}, {(99,-99), (1.5,-1.5)}]");
 }
 
 BOOST_AUTO_TEST_CASE(non_member_herm_transpose) {
-  static_assert(noexcept(aocommon::avx::HermTranspose(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
+  static_assert(noexcept(
+      aocommon::avx::HermTranspose(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
   const std::vector<AvxMC2x2> inputs{
       AvxMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       AvxMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -551,13 +519,12 @@ BOOST_AUTO_TEST_CASE(non_member_herm_transpose) {
       AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}};
 
   for (const AvxMC2x2& input : inputs)
-    BOOST_CHECK_EQUAL(input.HermTranspose(),
-                      aocommon::avx::HermTranspose(input));
+    BOOST_CHECK_EQUAL(input.HermTranspose(), aocommon::avx::HermTranspose(input));
 }
 
 BOOST_AUTO_TEST_CASE(non_member_norm) {
-  static_assert(noexcept(aocommon::avx::Norm(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
+  static_assert(
+      noexcept(aocommon::avx::Norm(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
   const std::vector<AvxMC2x2> inputs{
       AvxMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       AvxMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -569,13 +536,12 @@ BOOST_AUTO_TEST_CASE(non_member_norm) {
       AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, 1001}},
       AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}};
 
-  for (const AvxMC2x2& input : inputs)
-    BOOST_CHECK_EQUAL(Norm(input), 2022428.0);
+  for (const AvxMC2x2& input : inputs) BOOST_CHECK_EQUAL(Norm(input), 2022428.0);
 }
 
 BOOST_AUTO_TEST_CASE(non_member_trace) {
-  static_assert(noexcept(aocommon::avx::Trace(
-      AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
+  static_assert(
+      noexcept(aocommon::avx::Trace(AvxMC2x2{static_cast<const std::complex<double>*>(nullptr)})));
   const std::vector<AvxMC2x2> inputs{
       AvxMC2x2{{1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
       AvxMC2x2{{-1.0, 2.0}, {10, 11}, {100, 101}, {1000, 1001}},
@@ -587,8 +553,7 @@ BOOST_AUTO_TEST_CASE(non_member_trace) {
       AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, 1001}},
       AvxMC2x2{{-1.0, -2.0}, {-10, -11}, {-100, -101}, {-1000, -1001}}};
 
-  for (const AvxMC2x2& input : inputs)
-    BOOST_CHECK_EQUAL(Trace(input), input.Trace());
+  for (const AvxMC2x2& input : inputs) BOOST_CHECK_EQUAL(Trace(input), input.Trace());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

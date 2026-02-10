@@ -39,8 +39,8 @@ constexpr size_t AlignedMultiArraySize(size_t size) {
  * @tparam Element what array to return (by index)
  */
 template <size_t Element, typename FirstType, typename... Types>
-static constexpr std::tuple_element_t<Element, std::tuple<FirstType, Types...>>*
-Get(std::byte* data, size_t size) {
+static constexpr std::tuple_element_t<Element, std::tuple<FirstType, Types...>>* Get(
+    std::byte* data, size_t size) {
   if constexpr (Element == 0)
     return reinterpret_cast<FirstType*>(data);
   else
@@ -48,9 +48,8 @@ Get(std::byte* data, size_t size) {
 }
 
 template <size_t Element, typename FirstType, typename... Types>
-static constexpr const std::tuple_element_t<Element,
-                                            std::tuple<FirstType, Types...>>*
-Get(const std::byte* data, size_t size) {
+static constexpr const std::tuple_element_t<Element, std::tuple<FirstType, Types...>>* Get(
+    const std::byte* data, size_t size) {
   if constexpr (Element == 0) return reinterpret_cast<FirstType*>(data);
 
   return Get<Element - 1, Types...>(data + size * sizeof(FirstType), size);
@@ -61,8 +60,7 @@ Get(const std::byte* data, size_t size) {
  */
 template <typename FirstType, typename... OtherTypes>
 static void Initialize(std::byte* data, size_t size) {
-  std::uninitialized_value_construct_n(reinterpret_cast<FirstType*>(data),
-                                       size);
+  std::uninitialized_value_construct_n(reinterpret_cast<FirstType*>(data), size);
   if constexpr (sizeof...(OtherTypes) != 0)
     Initialize<OtherTypes...>(data + size * sizeof(FirstType), size);
 }
@@ -81,9 +79,8 @@ class HasCorrectAlignmentOrdering<> : public std::bool_constant<true> {};
 
 template <typename FirstType, typename... OtherTypes>
 class HasCorrectAlignmentOrdering<FirstType, OtherTypes...>
-    : public std::conjunction<
-          HasCorrectAlignmentOrdering<OtherTypes...>,
-          std::bool_constant<(alignof(OtherTypes) <= alignof(FirstType))>...> {
+    : public std::conjunction<HasCorrectAlignmentOrdering<OtherTypes...>,
+                              std::bool_constant<(alignof(OtherTypes) <= alignof(FirstType))>...> {
 };
 
 }  // namespace details
@@ -122,10 +119,9 @@ class MultiArray {
  public:
   using FirstType = std::tuple_element_t<0, std::tuple<Types...>>;
 
-  static_assert(
-      details::HasCorrectAlignmentOrdering<Types...>::value,
-      "Elements with larger alignment should be placed before elements with "
-      "smaller alignment");
+  static_assert(details::HasCorrectAlignmentOrdering<Types...>::value,
+                "Elements with larger alignment should be placed before elements with "
+                "smaller alignment");
 
   constexpr MultiArray() = default;
 
@@ -138,8 +134,7 @@ class MultiArray {
    */
   explicit MultiArray(size_t size, bool initialize = true)
       : data_(reinterpret_cast<std::byte*>(std::aligned_alloc(
-            alignof(FirstType),
-            details::AlignedMultiArraySize<Types...>(size)))),
+            alignof(FirstType), details::AlignedMultiArraySize<Types...>(size)))),
         size_(size) {
     if (initialize) {
       details::Initialize<Types...>(data_, size_);
@@ -148,8 +143,7 @@ class MultiArray {
     }
   }
 
-  explicit MultiArray(MultiArray<Types...>&& source)
-      : data_(source.data_), size_(source.size_) {
+  explicit MultiArray(MultiArray<Types...>&& source) : data_(source.data_), size_(source.size_) {
     source.data_ = nullptr;
     source.size_ = 0;
   }
@@ -173,9 +167,7 @@ class MultiArray {
   /**
    * Total size in bytes of the storage.
    */
-  constexpr size_t ByteLength() const {
-    return details::AlignedMultiArraySize<Types...>(size_);
-  }
+  constexpr size_t ByteLength() const { return details::AlignedMultiArraySize<Types...>(size_); }
 
   /**
    * Retrieve one of the stored arrays. The return type of this function is
@@ -194,8 +186,7 @@ class MultiArray {
   }
 
   template <size_t index>
-  constexpr const std::tuple_element_t<index, std::tuple<Types...>>* Get()
-      const {
+  constexpr const std::tuple_element_t<index, std::tuple<Types...>>* Get() const {
     return details::Get<index, Types...>(data_, size_);
   }
 
@@ -209,14 +200,12 @@ class MultiArray {
    * @endcode
    */
   template <size_t index>
-  constexpr std::span<std::tuple_element_t<index, std::tuple<Types...>>>
-  Span() {
+  constexpr std::span<std::tuple_element_t<index, std::tuple<Types...>>> Span() {
     return std::span(Get<index>(), size_);
   }
 
   template <size_t index>
-  constexpr std::span<const std::tuple_element_t<index, std::tuple<Types...>>>
-  Span() const {
+  constexpr std::span<const std::tuple_element_t<index, std::tuple<Types...>>> Span() const {
     return std::span(Get<index>(), size_);
   }
 

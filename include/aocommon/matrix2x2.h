@@ -43,16 +43,14 @@ static_assert(std::is_standard_layout_v<MC2x2F>);
 inline std::complex<double>* DubiousDComplexPointerCast(MC2x2& matrix) {
   return reinterpret_cast<std::complex<double>*>(&matrix);
 }
-inline const std::complex<double>* DubiousDComplexPointerCast(
-    const MC2x2& matrix) {
+inline const std::complex<double>* DubiousDComplexPointerCast(const MC2x2& matrix) {
   return reinterpret_cast<const std::complex<double>*>(&matrix);
 }
 /** Same as @ref DubiousDComplexPointerCast, but for MC2x2F. */
 inline std::complex<float>* DubiousComplexPointerCast(MC2x2F& matrix) {
   return reinterpret_cast<std::complex<float>*>(&matrix);
 }
-inline const std::complex<float>* DubiousComplexPointerCast(
-    const MC2x2F& matrix) {
+inline const std::complex<float>* DubiousComplexPointerCast(const MC2x2F& matrix) {
   return reinterpret_cast<const std::complex<float>*>(&matrix);
 }
 

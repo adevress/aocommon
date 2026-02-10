@@ -50,9 +50,8 @@ BOOST_AUTO_TEST_CASE(construct_initializer_list) {
   BOOST_CHECK_EQUAL(a.Get(2).imag(), 0.0);
   BOOST_CHECK_EQUAL(a.Get(3).real(), 4.0);
   BOOST_CHECK_EQUAL(a.Get(3).imag(), 0.0);
-  const MC2x2 b = {
-      std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0},
-      std::complex<double>{5.0, 6.0}, std::complex<double>{7.0, 8.0}};
+  const MC2x2 b = {std::complex<double>{1.0, 2.0}, std::complex<double>{3.0, 4.0},
+                   std::complex<double>{5.0, 6.0}, std::complex<double>{7.0, 8.0}};
   BOOST_CHECK_EQUAL(b.Get(0).real(), 1.0);
   BOOST_CHECK_EQUAL(b.Get(0).imag(), 2.0);
   BOOST_CHECK_EQUAL(b.Get(1).real(), 3.0);
@@ -109,8 +108,7 @@ BOOST_AUTO_TEST_CASE(from_diagonal) {
 BOOST_AUTO_TEST_CASE(add) {
   const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
   const MC2x2 b({-5.0, 7.0}, {9.0, -11.0}, {-13.0, -15.0}, {17.0, 19.0});
-  CheckClose(a + b,
-             MC2x2{{-4.0, 9.0}, {12.0, -7.0}, {-8.0, -9.0}, {24.0, 27.0}});
+  CheckClose(a + b, MC2x2{{-4.0, 9.0}, {12.0, -7.0}, {-8.0, -9.0}, {24.0, 27.0}});
 }
 
 BOOST_AUTO_TEST_CASE(add_diagonal) {
@@ -136,8 +134,7 @@ BOOST_AUTO_TEST_CASE(assign_add_diagonal) {
 BOOST_AUTO_TEST_CASE(subtraction) {
   const MC2x2 a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
   const MC2x2 b({5.0, 7.0}, {9.0, 11.0}, {13.0, 15.0}, {17.0, 19.0});
-  CheckClose(a - b,
-             MC2x2{{-4.0, -5.0}, {-6.0, -7.0}, {-8.0, -9.0}, {-10.0, -11.0}});
+  CheckClose(a - b, MC2x2{{-4.0, -5.0}, {-6.0, -7.0}, {-8.0, -9.0}, {-10.0, -11.0}});
 }
 
 BOOST_AUTO_TEST_CASE(subtract_diagonal) {
@@ -169,8 +166,7 @@ BOOST_AUTO_TEST_CASE(scalar_multiplication) {
   CheckClose(complex_scalar * m, expected_1);
 
   constexpr double real_scalar = -2.0;
-  const MC2x2 expected_2({-2.0, -4.0}, {-6.0, -8.0}, {-10.0, -12.0},
-                         {-14.0, -16.0});
+  const MC2x2 expected_2({-2.0, -4.0}, {-6.0, -8.0}, {-10.0, -12.0}, {-14.0, -16.0});
   CheckClose(m * real_scalar, expected_2);
   CheckClose(real_scalar * m, expected_2);
 }
@@ -192,8 +188,7 @@ BOOST_AUTO_TEST_CASE(multiply_complex_times_real_array) {
 BOOST_AUTO_TEST_CASE(multiply_full_and_diagonal) {
   const MC2x2F a({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}, {7.0, 8.0});
   const MC2x2FDiag b({-4.0, -5.0}, {-2.0, -3.0});
-  const MC2x2F a_times_b{
-      {6.0, -13.0}, {6.0, -17.0}, {10.0, -49.0}, {10, -37.0}};
+  const MC2x2F a_times_b{{6.0, -13.0}, {6.0, -17.0}, {10.0, -49.0}, {10, -37.0}};
   const MC2x2F b_times_a{{6.0, -13.0}, {8.0, -31.0}, {8.0, -27.0}, {10, -37.0}};
   // Multiply
   CheckClose(a * b, a_times_b);
@@ -242,12 +237,10 @@ BOOST_AUTO_TEST_CASE(real_hermitian_square_float) {
   MC2x2F a1_herm_square = a1.HermitianSquare();
   std::array<float, 2> a2_real_herm_square = a2.RealHermitianSquare();
 
-  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(0)), a2_real_herm_square[0],
-                    1e-12);
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(0)), a2_real_herm_square[0], 1e-12);
   BOOST_CHECK(std::real(a1_herm_square.Get(1)) == 0.0);
   BOOST_CHECK(std::real(a1_herm_square.Get(2)) == 0.0);
-  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(3)), a2_real_herm_square[1],
-                    1e-12);
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(3)), a2_real_herm_square[1], 1e-12);
 }
 
 BOOST_AUTO_TEST_CASE(real_hermitian_square_double) {
@@ -257,12 +250,10 @@ BOOST_AUTO_TEST_CASE(real_hermitian_square_double) {
   MC2x2 a1_herm_square = a1.HermitianSquare();
   std::array<double, 2> a2_real_herm_square = a2.RealHermitianSquare();
 
-  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(0)), a2_real_herm_square[0],
-                    1e-12);
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(0)), a2_real_herm_square[0], 1e-12);
   BOOST_CHECK(std::real(a1_herm_square.Get(1)) == 0.0);
   BOOST_CHECK(std::real(a1_herm_square.Get(2)) == 0.0);
-  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(3)), a2_real_herm_square[1],
-                    1e-12);
+  BOOST_CHECK_CLOSE(std::real(a1_herm_square.Get(3)), a2_real_herm_square[1], 1e-12);
 }
 
 BOOST_AUTO_TEST_CASE(eigenvalue1) {
@@ -426,9 +417,8 @@ BOOST_AUTO_TEST_CASE(eigen_value_and_vectors_real) {
 }
 
 BOOST_AUTO_TEST_CASE(eigen_value_and_vectors_complex) {
-  std::complex<double> m[] = {
-      std::complex<double>(4.0, 1.0), std::complex<double>(1.0, 0.0),
-      std::complex<double>(0.0, 0.0), std::complex<double>(4.0, 1.0)};
+  std::complex<double> m[] = {std::complex<double>(4.0, 1.0), std::complex<double>(1.0, 0.0),
+                              std::complex<double>(0.0, 0.0), std::complex<double>(4.0, 1.0)};
 
   std::complex<double> e1, e2, vec1[2], vec2[2];
   Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
@@ -448,10 +438,8 @@ BOOST_AUTO_TEST_CASE(eigen_value_and_vectors_complex) {
   BOOST_CHECK_CLOSE(vec2[1].real(), 0.0, 1e-5);
   BOOST_CHECK_CLOSE(vec2[1].imag(), 0.0, 1e-5);
 
-  BOOST_CHECK_LT(std::abs(m[0] * vec1[0] + m[1] * vec1[1] - e1 * vec1[0]),
-                 1e-5);
-  BOOST_CHECK_LT(std::abs(m[2] * vec1[0] + m[3] * vec1[1] - e1 * vec1[1]),
-                 1e-5);
+  BOOST_CHECK_LT(std::abs(m[0] * vec1[0] + m[1] * vec1[1] - e1 * vec1[0]), 1e-5);
+  BOOST_CHECK_LT(std::abs(m[2] * vec1[0] + m[3] * vec1[1] - e1 * vec1[1]), 1e-5);
 }
 
 BOOST_AUTO_TEST_CASE(eigen_value_order_real) {
@@ -490,9 +478,8 @@ BOOST_AUTO_TEST_CASE(eigen_value_order1_complex) {
   // e1 = 4 + i, e2 = 3 + i
   // m {0, 1}^T = {0, 4+i} and m {1, 0}^T = {3+i, 0}
   // m = [ 3+i 0 ; 0 4+i ]
-  std::complex<double> m[] = {
-      std::complex<double>(3.0, 1.0), std::complex<double>(0.0, 0.0),
-      std::complex<double>(0.0, 0.0), std::complex<double>(4.0, 1.0)};
+  std::complex<double> m[] = {std::complex<double>(3.0, 1.0), std::complex<double>(0.0, 0.0),
+                              std::complex<double>(0.0, 0.0), std::complex<double>(4.0, 1.0)};
 
   std::complex<double> e1, e2, vec1[2], vec2[2];
   Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
@@ -508,10 +495,8 @@ BOOST_AUTO_TEST_CASE(eigen_value_order1_complex) {
   BOOST_CHECK_CLOSE(vec2[0].real(), 1.0, 1e-5);
   BOOST_CHECK_CLOSE(vec2[1].real(), 0.0, 1e-5);
 
-  const std::complex<double> lhs1 = m[0] * vec1[0] + m[1] * vec1[1],
-                             rhs1 = e1 * vec1[0],
-                             lhs2 = m[2] * vec1[0] + m[3] * vec1[1],
-                             rhs2 = e1 * vec1[1];
+  const std::complex<double> lhs1 = m[0] * vec1[0] + m[1] * vec1[1], rhs1 = e1 * vec1[0],
+                             lhs2 = m[2] * vec1[0] + m[3] * vec1[1], rhs2 = e1 * vec1[1];
   BOOST_CHECK_LT(std::abs(lhs1 - rhs1), 1e-5);
   BOOST_CHECK_LT(std::abs(lhs2 - rhs2), 1e-5);
 }
@@ -522,9 +507,8 @@ BOOST_AUTO_TEST_CASE(eigen_value_order2_complex) {
   // e1 = 4 + i, e2 = 3 + i
   // m {1, 0}^T = {4+i, 0} and m {0, 1}^T = {0, 3+i}
   // m = [ 4+i 0 ; 0 3+i ]
-  std::complex<double> m[] = {
-      std::complex<double>(4.0, 1.0), std::complex<double>(0.0, 0.0),
-      std::complex<double>(0.0, 0.0), std::complex<double>(3.0, 1.0)};
+  std::complex<double> m[] = {std::complex<double>(4.0, 1.0), std::complex<double>(0.0, 0.0),
+                              std::complex<double>(0.0, 0.0), std::complex<double>(3.0, 1.0)};
 
   std::complex<double> e1, e2, vec1[2], vec2[2];
   Matrix2x2::EigenValuesAndVectors(m, e1, e2, vec1, vec2);
@@ -540,10 +524,8 @@ BOOST_AUTO_TEST_CASE(eigen_value_order2_complex) {
   BOOST_CHECK_CLOSE(vec2[0].real(), 0.0, 1e-5);
   BOOST_CHECK_CLOSE(vec2[1].real(), 1.0, 1e-5);
 
-  const std::complex<double> lhs1 = m[0] * vec1[0] + m[1] * vec1[1],
-                             rhs1 = e1 * vec1[0],
-                             lhs2 = m[2] * vec1[0] + m[3] * vec1[1],
-                             rhs2 = e1 * vec1[1];
+  const std::complex<double> lhs1 = m[0] * vec1[0] + m[1] * vec1[1], rhs1 = e1 * vec1[0],
+                             lhs2 = m[2] * vec1[0] + m[3] * vec1[1], rhs2 = e1 * vec1[1];
   BOOST_CHECK_LT(std::abs(lhs1 - rhs1), 1e-5);
   BOOST_CHECK_LT(std::abs(lhs2 - rhs2), 1e-5);
 }
@@ -566,8 +548,7 @@ BOOST_AUTO_TEST_CASE(evdecomposition) {
 
   MC2x2 u(vec1[0], vec2[0], vec1[1], vec2[1]), e(e1, 0, 0, e2);
   MC2x2 res = u.Multiply(e).MultiplyHerm(u);
-  for (size_t i = 0; i != 4; ++i)
-    BOOST_CHECK_CLOSE(res.Get(i).real(), r.Get(i).real(), 1e-6);
+  for (size_t i = 0; i != 4; ++i) BOOST_CHECK_CLOSE(res.Get(i).real(), r.Get(i).real(), 1e-6);
 
   MC2x2 decomposed = r.DecomposeHermitianEigenvalue();
   decomposed *= decomposed.HermTranspose();
@@ -587,8 +568,7 @@ BOOST_AUTO_TEST_CASE(herm_transpose) {
                            {b.real(), -b.imag()},
                            {d.real(), -d.imag()}});
   result -= HermTranspose(m);
-  for (size_t i = 0; i != 4; ++i)
-    BOOST_CHECK_LT(std::norm(result.Get(i)), 1e-6);
+  for (size_t i = 0; i != 4; ++i) BOOST_CHECK_LT(std::norm(result.Get(i)), 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(conjugate, *boost::unit_test::tolerance(1e8)) {
@@ -647,8 +627,7 @@ BOOST_AUTO_TEST_CASE(norm) {
   const std::complex<double> c(5, 6);
   const std::complex<double> d(7, 8);
   const MC2x2 m(a, b, c, d);
-  double norm_result =
-      1 * 1 + 2 * 2 + 3 * 3 + 4 * 4 + 5 * 5 + 6 * 6 + 7 * 7 + 8 * 8;
+  double norm_result = 1 * 1 + 2 * 2 + 3 * 3 + 4 * 4 + 5 * 5 + 6 * 6 + 7 * 7 + 8 * 8;
   BOOST_CHECK_CLOSE(Norm(m), norm_result, 1e-6);
   BOOST_CHECK_CLOSE(Norm(m * std::complex<double>(0.0, 0.0)), 0.0, 1e-6);
 }
@@ -661,8 +640,7 @@ BOOST_AUTO_TEST_CASE(sum_of_absolute) {
   const MC2x2 m(a, b, c, d);
   double norm_result = 5 + 7 + 8 + 10;
   BOOST_CHECK_CLOSE(SumOfAbsolute(m), norm_result, 1e-6);
-  BOOST_CHECK_CLOSE(SumOfAbsolute(m * std::complex<double>(0.0, 0.0)), 0.0,
-                    1e-6);
+  BOOST_CHECK_CLOSE(SumOfAbsolute(m * std::complex<double>(0.0, 0.0)), 0.0, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(element_wise_product_double) {
@@ -681,8 +659,7 @@ BOOST_AUTO_TEST_CASE(element_wise_product_double) {
 
 BOOST_AUTO_TEST_CASE(element_wise_product_float) {
   const MC2x2F a({0.0f, 1.0f}, {2.0f, 3.0f}, {4.0f, 5.0f}, {6.0f, 7.0f});
-  const MC2x2F b({10.0f, 20.0f}, {30.0f, 40.0f}, {50.0f, 60.0f},
-                 {70.0f, 80.0f});
+  const MC2x2F b({10.0f, 20.0f}, {30.0f, 40.0f}, {50.0f, 60.0f}, {70.0f, 80.0f});
   const MC2x2F result = ElementProduct(a, b);
   BOOST_CHECK_CLOSE(result.Get(0).real(), -20.0f, 1e-6);
   BOOST_CHECK_CLOSE(result.Get(0).imag(), 10.0f, 1e-6);
@@ -726,15 +703,13 @@ BOOST_AUTO_TEST_CASE(index_real) {
 #endif
 
 BOOST_AUTO_TEST_CASE(dubious_float_cast) {
-  const MC2x2F const_matrix({0.0f, 1.0f}, {2.0f, 3.0f}, {4.0f, 5.0f},
-                            {6.0f, 7.0f});
+  const MC2x2F const_matrix({0.0f, 1.0f}, {2.0f, 3.0f}, {4.0f, 5.0f}, {6.0f, 7.0f});
   MC2x2F writable_matrix(const_matrix);
   for (int i = 0; i < 4; ++i) {
     BOOST_CHECK_EQUAL(aocommon::DubiousComplexPointerCast(const_matrix)[i],
                       std::complex<float>(i * 2, i * 2 + 1));
 
-    aocommon::DubiousComplexPointerCast(writable_matrix)[i] =
-        std::complex<float>(8.0f, 9.0f);
+    aocommon::DubiousComplexPointerCast(writable_matrix)[i] = std::complex<float>(8.0f, 9.0f);
     BOOST_CHECK_EQUAL(aocommon::DubiousComplexPointerCast(writable_matrix)[i],
                       std::complex<float>(8.0f, 9.0f));
   }
@@ -748,8 +723,7 @@ BOOST_AUTO_TEST_CASE(dubious_double_cast) {
                       std::complex<double>(i * 2, i * 2 + 1));
 
     MC2x2 writable_matrix({0.0, 1.0}, {2.0, 3.0}, {4.0, 5.0}, {6.0, 7.0});
-    aocommon::DubiousDComplexPointerCast(writable_matrix)[i] =
-        std::complex<double>(8.0, 9.0);
+    aocommon::DubiousDComplexPointerCast(writable_matrix)[i] = std::complex<double>(8.0, 9.0);
     BOOST_CHECK_EQUAL(aocommon::DubiousDComplexPointerCast(writable_matrix)[i],
                       std::complex<double>(8.0, 9.0));
   }

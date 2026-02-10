@@ -30,8 +30,7 @@ class VectorMap {
   using value_type = T;
   // bools won't work with std::vector, but non-trivial types don't work with
   // UVector, so use std::vector except for bools.
-  using container = std::conditional_t<std::is_same_v<T, bool>, UVector<bool>,
-                                       std::vector<T>>;
+  using container = std::conditional_t<std::is_same_v<T, bool>, UVector<bool>, std::vector<T>>;
   using iterator = typename container::iterator;
   using const_iterator = typename container::const_iterator;
 
@@ -102,9 +101,7 @@ class VectorMap {
   iterator Find(key_type index) {
     return index < data_.size() ? data_.begin() + index : data_.end();
   }
-  const_iterator Find(key_type index) const {
-    return const_cast<VectorMap&>(*this).Find(index);
-  }
+  const_iterator Find(key_type index) const { return const_cast<VectorMap&>(*this).Find(index); }
   size_t Size() const { return data_.size(); }
   void Resize(size_t new_size) { data_.resize(new_size, T()); }
 

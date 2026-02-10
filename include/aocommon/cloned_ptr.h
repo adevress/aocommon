@@ -62,15 +62,9 @@ class cloned_ptr {
   constexpr T* operator->() const noexcept { return _ptr.get(); }
   constexpr T* get() const noexcept { return _ptr.get(); }
 
-  constexpr bool operator==(std::nullptr_t) const noexcept {
-    return _ptr == nullptr;
-  }
-  constexpr bool operator==(const std::unique_ptr<T>& rhs) const noexcept {
-    return _ptr == rhs;
-  }
-  constexpr bool operator==(const cloned_ptr<T>& rhs) const noexcept {
-    return _ptr == rhs._ptr;
-  }
+  constexpr bool operator==(std::nullptr_t) const noexcept { return _ptr == nullptr; }
+  constexpr bool operator==(const std::unique_ptr<T>& rhs) const noexcept { return _ptr == rhs; }
+  constexpr bool operator==(const cloned_ptr<T>& rhs) const noexcept { return _ptr == rhs._ptr; }
   void swap(cloned_ptr<T>& other) noexcept { std::swap(_ptr, other._ptr); }
 
  private:

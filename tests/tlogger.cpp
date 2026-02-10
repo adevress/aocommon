@@ -55,14 +55,11 @@ BOOST_AUTO_TEST_CASE(logreceiver_messages) {
 
   const size_t my_size_t = 10;
   const double my_double = 9.999;
-  log_receiver.Info << " Numerical output? " << my_size_t << "/" << my_double
-                    << ".";
-  BOOST_CHECK_EQUAL(output.str(),
-                    "This is a test. Numerical output? 10/9.999.");
+  log_receiver.Info << " Numerical output? " << my_size_t << "/" << my_double << ".";
+  BOOST_CHECK_EQUAL(output.str(), "This is a test. Numerical output? 10/9.999.");
 }
 
-BOOST_DATA_TEST_CASE(logreceiver_verbosity,
-                     boost::unit_test::data::make({false, true}), verbose) {
+BOOST_DATA_TEST_CASE(logreceiver_verbosity, boost::unit_test::data::make({false, true}), verbose) {
   aocommon::Logger::SetLogMemory(false);
   aocommon::Logger::SetLogTime(false);
   aocommon::Logger::SetVerbosity(verbose ? aocommon::LogVerbosityLevel::kVerbose
@@ -81,8 +78,8 @@ BOOST_DATA_TEST_CASE(logreceiver_verbosity,
   log_receiver.Error << kErrorString;
   log_receiver.Fatal << kFatalString;
   if (verbose) {
-    BOOST_CHECK_EQUAL(stream.str(), kDebugString + kInfoString + kWarnString +
-                                        kErrorString + kFatalString);
+    BOOST_CHECK_EQUAL(stream.str(),
+                      kDebugString + kInfoString + kWarnString + kErrorString + kFatalString);
   } else {
     BOOST_CHECK_EQUAL(stream.str(), kErrorString + kFatalString);
   }

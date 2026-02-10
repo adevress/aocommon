@@ -19,8 +19,8 @@ class Vector4 {
    * Construct a Vector4 object from four complex-valued numbers.
    *
    */
-  Vector4(std::complex<double> a, std::complex<double> b,
-          std::complex<double> c, std::complex<double> d) {
+  Vector4(std::complex<double> a, std::complex<double> b, std::complex<double> c,
+          std::complex<double> d) {
     _data[0] = a;
     _data[1] = b;
     _data[2] = c;

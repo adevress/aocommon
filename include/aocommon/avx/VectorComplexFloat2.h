@@ -25,19 +25,15 @@ class VectorComplexFloat2 {
  public:
   AVX_TARGET VectorComplexFloat2() noexcept = default;
 
-  AVX_TARGET /* implicit */ VectorComplexFloat2(VectorFloat4 data) noexcept
-      : data_{data} {}
+  AVX_TARGET /* implicit */ VectorComplexFloat2(VectorFloat4 data) noexcept : data_{data} {}
 
-  AVX_TARGET explicit VectorComplexFloat2(std::complex<float> a,
-                                          std::complex<float> b) noexcept
+  AVX_TARGET explicit VectorComplexFloat2(std::complex<float> a, std::complex<float> b) noexcept
       : data_{VectorFloat4{a.real(), a.imag(), b.real(), b.imag()}} {}
 
-  AVX_TARGET explicit VectorComplexFloat2(
-      const std::complex<float> vector[2]) noexcept
+  AVX_TARGET explicit VectorComplexFloat2(const std::complex<float> vector[2]) noexcept
       // reinterpret_cast explicitly allowed per [complex.numbers.general]/4.
       // (http://www.eelis.net/c++draft/complex.numbers#general-4)
-      : data_{VectorFloat4{
-            reinterpret_cast<const float*>(std::addressof(vector[0]))}} {}
+      : data_{VectorFloat4{reinterpret_cast<const float*>(std::addressof(vector[0]))}} {}
 
   AVX_TARGET std::complex<float> Get(size_t index) const noexcept {
     assert(index < 2 && "Index out of bounds.");
@@ -47,11 +43,9 @@ class VectorComplexFloat2 {
   AVX_TARGET void Set(size_t index, std::complex<float> value) noexcept {
     assert(index < 2 && "Index out of bounds.");
     if (index == 0)
-      data_ = VectorFloat4(value.real(), value.imag(), Get(1).real(),
-                           Get(1).imag());
+      data_ = VectorFloat4(value.real(), value.imag(), Get(1).real(), Get(1).imag());
     else
-      data_ = VectorFloat4(Get(0).real(), Get(0).imag(), value.real(),
-                           value.imag());
+      data_ = VectorFloat4(Get(0).real(), Get(0).imag(), value.real(), value.imag());
   }
 
   AVX_TARGET explicit operator __m128() const noexcept { return data_.Value(); }
@@ -67,25 +61,23 @@ class VectorComplexFloat2 {
     return VectorComplexFloat2{VectorFloat4::Zero()};
   }
 
-  AVX_TARGET VectorComplexFloat2& operator+=(
-      VectorComplexFloat2 value) noexcept {
+  AVX_TARGET VectorComplexFloat2& operator+=(VectorComplexFloat2 value) noexcept {
     data_ += value.data_;
     return *this;
   }
 
-  AVX_TARGET VectorComplexFloat2& operator-=(
-      VectorComplexFloat2 value) noexcept {
+  AVX_TARGET VectorComplexFloat2& operator-=(VectorComplexFloat2 value) noexcept {
     data_ -= value.data_;
     return *this;
   }
 
-  AVX_TARGET friend VectorComplexFloat2 operator+(
-      VectorComplexFloat2 lhs, VectorComplexFloat2 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat2 operator+(VectorComplexFloat2 lhs,
+                                                  VectorComplexFloat2 rhs) noexcept {
     return lhs += rhs;
   }
 
-  AVX_TARGET friend VectorComplexFloat2 operator-(
-      VectorComplexFloat2 lhs, VectorComplexFloat2 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat2 operator-(VectorComplexFloat2 lhs,
+                                                  VectorComplexFloat2 rhs) noexcept {
     return lhs -= rhs;
   }
 
@@ -93,8 +85,8 @@ class VectorComplexFloat2 {
   ///
   /// r[0] = lhs[0] * rhs[0]
   /// r[1] = lhs[1] * rhs[1]
-  AVX_TARGET friend VectorComplexFloat2 operator*(
-      VectorComplexFloat2 lhs, VectorComplexFloat2 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat2 operator*(VectorComplexFloat2 lhs,
+                                                  VectorComplexFloat2 rhs) noexcept {
     // The complex multiplication L * R is performed by:
     // L * R = (L Re * R Re) - (L Im * R Im) +
     //        ((L Re * R Im) + (L Im * R Re)) i
@@ -135,33 +127,28 @@ class VectorComplexFloat2 {
     // Not there can be an improvement by doing two diagonal matrices in
     // parallel. However that requires more code changes.
 
-    __m128 Rv1 =
-        _mm_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b11'11'01'01);
-    __m128 Rv2 =
-        _mm_shuffle_ps(rhs.data_.Value(), rhs.data_.Value(), 0b10'11'00'01);
-    __m128 Lv1 =
-        _mm_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b10'10'00'00);
+    __m128 Rv1 = _mm_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b11'11'01'01);
+    __m128 Rv2 = _mm_shuffle_ps(rhs.data_.Value(), rhs.data_.Value(), 0b10'11'00'01);
+    __m128 Lv1 = _mm_shuffle_ps(lhs.data_.Value(), lhs.data_.Value(), 0b10'10'00'00);
     __m128 Rv3 = _mm_mul_ps(Rv1, Rv2);
     return VectorFloat4{_mm_fmaddsub_ps(Lv1, rhs.data_.Value(), Rv3)};
   }
 
-  AVX_TARGET friend VectorComplexFloat2 operator*(
-      VectorComplexFloat2 lhs, std::complex<float> rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat2 operator*(VectorComplexFloat2 lhs,
+                                                  std::complex<float> rhs) noexcept {
     return lhs * VectorComplexFloat2{rhs, rhs};
   }
 
-  AVX_TARGET friend VectorComplexFloat2 operator*(
-      std::complex<float> lhs, VectorComplexFloat2 rhs) noexcept {
+  AVX_TARGET friend VectorComplexFloat2 operator*(std::complex<float> lhs,
+                                                  VectorComplexFloat2 rhs) noexcept {
     return rhs * lhs;
   }
 
-  AVX_TARGET friend bool operator==(VectorComplexFloat2 lhs,
-                                    VectorComplexFloat2 rhs) noexcept {
+  AVX_TARGET friend bool operator==(VectorComplexFloat2 lhs, VectorComplexFloat2 rhs) noexcept {
     return lhs.data_ == rhs.data_;
   }
 
-  AVX_TARGET friend std::ostream& operator<<(std::ostream& output,
-                                             VectorComplexFloat2 value) {
+  AVX_TARGET friend std::ostream& operator<<(std::ostream& output, VectorComplexFloat2 value) {
     output << '[' << value.Get(0) << ", " << value.Get(1) << ']';
     return output;
   }

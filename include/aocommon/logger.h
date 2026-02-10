@@ -12,18 +12,11 @@
 #include <boost/date_time/posix_time/posix_time.hpp>
 
 namespace aocommon {
-enum class LogLevel {
-  kFatal = 4,
-  kError = 3,
-  kWarning = 2,
-  kInfo = 1,
-  kDebug = 0
-};
+enum class LogLevel { kFatal = 4, kError = 3, kWarning = 2, kInfo = 1, kDebug = 0 };
 
 enum class LogVerbosityLevel { kQuiet, kNormal, kVerbose };
 
-inline LogVerbosityLevel StringToLogVerbosityLevel(
-    std::string verbosity_string) {
+inline LogVerbosityLevel StringToLogVerbosityLevel(std::string verbosity_string) {
   boost::algorithm::to_upper(verbosity_string);
   if (verbosity_string == "NORMAL")
     return LogVerbosityLevel::kNormal;
@@ -74,8 +67,7 @@ class LogReceiver {
   /// It forwards the logged messages to its parent LogReceiver.
   class LevelReceiver {
    public:
-    LevelReceiver(LogReceiver* parent, LogLevel level)
-        : parent_(parent), level_(level) {}
+    LevelReceiver(LogReceiver* parent, LogLevel level) : parent_(parent), level_(level) {}
     LevelReceiver& operator<<(const std::string& str) {
       parent_->Output(level_, str);
       return *this;

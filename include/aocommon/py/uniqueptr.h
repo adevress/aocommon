@@ -24,8 +24,7 @@ class PyUniquePointer {
 
   /// Constructor. Forwards all arguments to T's constructor.
   template <typename... Args>
-  PyUniquePointer(Args&&... args)
-      : pointer_(std::make_unique<T>(std::forward<Args>(args)...)) {}
+  PyUniquePointer(Args&&... args) : pointer_(std::make_unique<T>(std::forward<Args>(args)...)) {}
 
   PyUniquePointer(const PyUniquePointer&) = delete;
   PyUniquePointer& operator=(const PyUniquePointer&) = delete;

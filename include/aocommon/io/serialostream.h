@@ -88,9 +88,7 @@ class SerialOStream {
 
   SerialOStream& CDouble(std::complex<double> value) { return write(value); }
 
-  SerialOStream& CLDouble(std::complex<long double> value) {
-    return write(value);
-  }
+  SerialOStream& CLDouble(std::complex<long double> value) { return write(value); }
 
   SerialOStream& String(const std::string& str) {
     UInt64(str.size());
@@ -111,8 +109,7 @@ class SerialOStream {
     UInt64(size);
     size_t n = values.size() * sizeof(T);
     unsigned char* block = Chunk(n);
-    const unsigned char* valuePtr =
-        reinterpret_cast<const unsigned char*>(values.data());
+    const unsigned char* valuePtr = reinterpret_cast<const unsigned char*>(values.data());
     std::copy_n(valuePtr, n, block);
     return *this;
   }
@@ -126,8 +123,7 @@ class SerialOStream {
    */
   template <typename T>
   SerialOStream& VectorUInt64(const std::vector<T>& values) {
-    static_assert(sizeof(T) <= sizeof(uint64_t),
-                  "Vector value type is larger than 64 bits");
+    static_assert(sizeof(T) <= sizeof(uint64_t), "Vector value type is larger than 64 bits");
     UInt64(values.size());
     for (const T& v : values) UInt64(v);
     return *this;

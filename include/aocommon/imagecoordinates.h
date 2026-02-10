@@ -16,8 +16,7 @@ namespace aocommon {
 class ImageCoordinates {
  public:
   template <typename T>
-  static void RaDecToLM(T ra, T dec, T phaseCentreRa, T phaseCentreDec,
-                        T& destL, T& destM) {
+  static void RaDecToLM(T ra, T dec, T phaseCentreRa, T phaseCentreDec, T& destL, T& destM) {
     const T deltaAlpha = ra - phaseCentreRa;
     const T sinDeltaAlpha = std::sin(deltaAlpha);
     const T cosDeltaAlpha = std::cos(deltaAlpha);
@@ -42,8 +41,7 @@ class ImageCoordinates {
   }
 
   template <typename T>
-  static void LMToRaDec(T l, T m, T phaseCentreRa, T phaseCentreDec, T& destRa,
-                        T& destDec) {
+  static void LMToRaDec(T l, T m, T phaseCentreRa, T phaseCentreDec, T& destRa, T& destDec) {
     const T cosDec0 = std::cos(phaseCentreDec);
     const T sinDec0 = std::sin(phaseCentreDec);
     const T lmTerm = std::sqrt(T(1.0) - l * l - m * m);
@@ -54,8 +52,8 @@ class ImageCoordinates {
   }
 
   template <typename T>
-  static void XYToLM(size_t x, size_t y, T pixelSizeX, T pixelSizeY,
-                     size_t width, size_t height, T& l, T& m) {
+  static void XYToLM(size_t x, size_t y, T pixelSizeX, T pixelSizeY, size_t width, size_t height,
+                     T& l, T& m) {
     const T midX = T(width) / 2.0;
     const T midY = T(height) / 2.0;
     l = (midX - (T)x) * pixelSizeX;
@@ -63,8 +61,8 @@ class ImageCoordinates {
   }
 
   template <typename T>
-  static void LMToXY(T l, T m, T pixelSizeX, T pixelSizeY, size_t width,
-                     size_t height, int& x, int& y) {
+  static void LMToXY(T l, T m, T pixelSizeX, T pixelSizeY, size_t width, size_t height, int& x,
+                     int& y) {
     const T midX = T(width) / 2.0;
     const T midY = T(height) / 2.0;
     x = std::round(-l / pixelSizeX) + midX;
@@ -72,8 +70,8 @@ class ImageCoordinates {
   }
 
   template <typename T>
-  static void LMToXYfloat(T l, T m, T pixelSizeX, T pixelSizeY, size_t width,
-                          size_t height, T& x, T& y) {
+  static void LMToXYfloat(T l, T m, T pixelSizeX, T pixelSizeY, size_t width, size_t height, T& x,
+                          T& y) {
     const T midX = T(width) / 2.0;
     const T midY = T(height) / 2.0;
     x = -l / pixelSizeX + midX;
@@ -86,8 +84,7 @@ class ImageCoordinates {
     const T cosDec1 = std::cos(dec1);
     const T sinDec2 = std::sin(dec2);
     const T cosDec2 = std::cos(dec2);
-    const T cosVal =
-        sinDec1 * sinDec2 + cosDec1 * cosDec2 * std::cos(ra1 - ra2);
+    const T cosVal = sinDec1 * sinDec2 + cosDec1 * cosDec2 * std::cos(ra1 - ra2);
     // Rounding errors sometimes cause cosVal to be slightly larger than 1,
     // which would cause a NaN return value.
     return cosVal <= 1.0 ? std::acos(cosVal) : 0.0;
@@ -104,15 +101,12 @@ class ImageCoordinates {
    * values.
    */
   template <typename CoordinateType>
-  static CoordinateType MeanPosition(
-      std::span<CoordinateType> equatorial_coordinates) {
-    using NumType =
-        decltype(std::get<0>(std::remove_const_t<CoordinateType>()));
+  static CoordinateType MeanPosition(std::span<CoordinateType> equatorial_coordinates) {
+    using NumType = decltype(std::get<0>(std::remove_const_t<CoordinateType>()));
     // The x-axis is in the direction ra=0, dec=0.
     // The y-axis is in the direction ra=90, dec=0.
     // The z-axis is in the direction dec=90.
-    if (equatorial_coordinates.empty())
-      return CoordinateType{NumType(0.0), NumType(0.0)};
+    if (equatorial_coordinates.empty()) return CoordinateType{NumType(0.0), NumType(0.0)};
     NumType sum_x(0.0);
     NumType sum_y(0.0);
     NumType sum_z(0.0);
@@ -136,8 +130,7 @@ class ImageCoordinates {
    * explicitly.
    */
   template <typename CoordinateType>
-  static CoordinateType MeanPosition(
-      const std::vector<CoordinateType>& equatorial_coordinates) {
+  static CoordinateType MeanPosition(const std::vector<CoordinateType>& equatorial_coordinates) {
     return MeanPosition(std::span(equatorial_coordinates));
   }
 

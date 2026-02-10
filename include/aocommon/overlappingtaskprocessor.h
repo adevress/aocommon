@@ -41,8 +41,7 @@ namespace aocommon {
  */
 class OverlappingTaskProcessor {
  public:
-  OverlappingTaskProcessor(
-      aocommon::TaskQueue<std::function<void()>>& task_queue)
+  OverlappingTaskProcessor(aocommon::TaskQueue<std::function<void()>>& task_queue)
       : task_queue_(task_queue),
         processing_count_semaphore_(2),
         processing_order_semaphore_(1),
@@ -66,10 +65,10 @@ class OverlappingTaskProcessor {
    * then ordering cannot be guaranteed.
    */
   template <typename DataType>
-  void Process(aocommon::Lane<DataType>& data_lane,
-               std::function<void(DataType&&, size_t, std::binary_semaphore&)>&&
-                   processing_function,
-               const std::string& log_tag = "") {
+  void Process(
+      aocommon::Lane<DataType>& data_lane,
+      std::function<void(DataType&&, size_t, std::binary_semaphore&)>&& processing_function,
+      const std::string& log_tag = "") {
     // Acquired before queuing each task and released after processing it.
     std::counting_semaphore<2> currently_processing_semaphore(2);
 
@@ -91,21 +90,17 @@ class OverlappingTaskProcessor {
   template <typename DataType>
   void ProcessAllChunksForLane(
       aocommon::Lane<DataType>& data_lane,
-      std::function<void(DataType&&, size_t, std::binary_semaphore&)>&&
-          processing_function,
-      std::counting_semaphore<2>& currently_processing_semaphore,
-      const std::string& log_tag) {
+      std::function<void(DataType&&, size_t, std::binary_semaphore&)>&& processing_function,
+      std::counting_semaphore<2>& currently_processing_semaphore, const std::string& log_tag) {
     // Only allow one lane to queue tasks at a time.
     lane_process_semaphore_.acquire();
     DataType chunk_data;
     size_t chunk_index = 0;
     while (data_lane.read(chunk_data)) {
       if (!log_tag.empty()) {
-        aocommon::Logger::Debug << "Queue " << log_tag << " chunk "
-                                << chunk_index << ".\n";
+        aocommon::Logger::Debug << "Queue " << log_tag << " chunk " << chunk_index << ".\n";
       }
-      QueueChunk(chunk_index, std::move(chunk_data),
-                 std::move(processing_function),
+      QueueChunk(chunk_index, std::move(chunk_data), std::move(processing_function),
                  currently_processing_semaphore);
       ++chunk_index;
     }
@@ -121,8 +116,7 @@ class OverlappingTaskProcessor {
   template <typename DataType>
   void QueueChunk(
       size_t chunk_index, DataType&& chunk_data,
-      std::function<void(DataType&&, size_t, std::binary_semaphore&)>&&
-          processing_function,
+      std::function<void(DataType&&, size_t, std::binary_semaphore&)>&& processing_function,
       std::counting_semaphore<2>& currently_processing_semaphore) {
     // Acquire before queuing every task and release after processing every
     // task. This prevents more than 2 tasks from running at a time. This
@@ -132,18 +126,16 @@ class OverlappingTaskProcessor {
     // Acquire before queuing a task and release after it starts processing.
     // As this is a binary semaphore it enforces ordering between tasks.
     processing_order_semaphore_.acquire();
-    task_queue_.Emplace(
-        [this, &processing_function, &currently_processing_semaphore,
-         chunk_data = std::move(chunk_data), chunk_index]() mutable {
-          // processing function must acquire its own internally owned mutex
-          // and then call release() on processing_order_semaphore_ at the first
-          // point after that where it would be desirable for an overlap to
-          // commence.
-          processing_function(std::move(chunk_data), chunk_index,
-                              processing_order_semaphore_);
-          currently_processing_semaphore.release();
-          processing_count_semaphore_.release();
-        });
+    task_queue_.Emplace([this, &processing_function, &currently_processing_semaphore,
+                         chunk_data = std::move(chunk_data), chunk_index]() mutable {
+      // processing function must acquire its own internally owned mutex
+      // and then call release() on processing_order_semaphore_ at the first
+      // point after that where it would be desirable for an overlap to
+      // commence.
+      processing_function(std::move(chunk_data), chunk_index, processing_order_semaphore_);
+      currently_processing_semaphore.release();
+      processing_count_semaphore_.release();
+    });
   }
 
   // This task queue is used to process chunks as they become available.

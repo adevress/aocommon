@@ -97,9 +97,7 @@ class SerialIStream {
 
   std::complex<double> CDouble() { return read<std::complex<double>>(); }
 
-  SerialIStream& CLDouble(std::complex<long double>& value) {
-    return read(value);
-  }
+  SerialIStream& CLDouble(std::complex<long double>& value) { return read(value); }
 
   long double CLDouble() { return read<long double>(); }
 
@@ -143,8 +141,7 @@ class SerialIStream {
    */
   template <typename T>
   SerialIStream& VectorUInt64(std::vector<T>& values) {
-    static_assert(sizeof(T) <= sizeof(uint64_t),
-                  "Vector value type is larger than 64 bits");
+    static_assert(sizeof(T) <= sizeof(uint64_t), "Vector value type is larger than 64 bits");
     uint64_t size = UInt64();
     values.clear();
     values.reserve(size);
@@ -214,8 +211,7 @@ class SerialIStream {
   template <typename PtrT>
   SerialIStream& readPtr(PtrT& ptr) {
     if (Bool()) {
-      if constexpr (std::is_constructible_v<typename PtrT::element_type,
-                                            SerialIStream&>) {
+      if constexpr (std::is_constructible_v<typename PtrT::element_type, SerialIStream&>) {
         // Unserialize objects with a constructor with a single input stream
         // argument. These classes do not need an 'Unserialize' function.
         ptr.reset(new typename PtrT::element_type(*this));

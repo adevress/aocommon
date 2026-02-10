@@ -81,8 +81,7 @@ class StaticFor {
    *   void loopFunction(size_t chunk_start, size_t chunk_end, size_t
    * thread_index);
    */
-  void Run(Iter start, Iter end,
-           std::function<void(Iter, Iter, size_t)> function) {
+  void Run(Iter start, Iter end, std::function<void(Iter, Iter, size_t)> function) {
     loop_function_with_id_ = std::move(function);
     run(start, end);
     loop_function_with_id_ = nullptr;
@@ -134,8 +133,7 @@ class StaticFor {
  private:
   StaticFor(const StaticFor&) = delete;
 
-  void run(Iter start, Iter end,
-           size_t max_chunks = std::numeric_limits<size_t>::max());
+  void run(Iter start, Iter end, size_t max_chunks = std::numeric_limits<size_t>::max());
 
   void callFunction(Iter start, Iter end, size_t threadId) const {
     if (loop_function_without_id_)
@@ -146,10 +144,8 @@ class StaticFor {
 
   void loop(size_t thread_index) {
     if (thread_index < n_chunks_) {
-      Iter chunk_start =
-          iter_start_ + (iter_end_ - iter_start_) * thread_index / n_chunks_;
-      Iter chunk_end = iter_start_ + (iter_end_ - iter_start_) *
-                                         (thread_index + 1) / n_chunks_;
+      Iter chunk_start = iter_start_ + (iter_end_ - iter_start_) * thread_index / n_chunks_;
+      Iter chunk_end = iter_start_ + (iter_end_ - iter_start_) * (thread_index + 1) / n_chunks_;
 
       callFunction(chunk_start, chunk_end, thread_index);
     }
@@ -179,42 +175,34 @@ inline void StaticFor<Iter>::run(Iter start, Iter end, size_t max_chunks) {
   } else {
     iter_start_ = start;
     iter_end_ = end;
-    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance();
-        recursive_for) {
-      recursive_for->Run(0, n_chunks_,
-                         [&](size_t thread_index) { loop(thread_index); });
+    if (RecursiveFor* recursive_for = RecursiveFor::GetInstance(); recursive_for) {
+      recursive_for->Run(0, n_chunks_, [&](size_t thread_index) { loop(thread_index); });
     } else {
-      ThreadPool::GetInstance().ExecuteInParallel(
-          [&](size_t thread_index) { loop(thread_index); });
+      ThreadPool::GetInstance().ExecuteInParallel([&](size_t thread_index) { loop(thread_index); });
     }
   }
 }
 
 template <typename Iter>
-inline void RunStaticFor(Iter start, Iter end,
-                         std::function<void(Iter, Iter)> function) {
+inline void RunStaticFor(Iter start, Iter end, std::function<void(Iter, Iter)> function) {
   StaticFor<Iter>().Run(start, end, std::move(function));
 }
 
 template <typename Iter>
-inline void RunStaticFor(Iter start, Iter end,
-                         std::function<void(Iter, Iter, size_t)> function) {
+inline void RunStaticFor(Iter start, Iter end, std::function<void(Iter, Iter, size_t)> function) {
   StaticFor<Iter>().Run(start, end, std::move(function));
 }
 
 template <typename Iter>
 inline void RunConstrainedStaticFor(Iter start, Iter end, size_t max_threads,
                                     std::function<void(Iter, Iter)> function) {
-  StaticFor<Iter>().ConstrainedRun(start, end, max_threads,
-                                   std::move(function));
+  StaticFor<Iter>().ConstrainedRun(start, end, max_threads, std::move(function));
 }
 
 template <typename Iter>
-inline void RunConstrainedStaticFor(
-    Iter start, Iter end, size_t max_threads,
-    std::function<void(Iter, Iter, size_t)> function) {
-  StaticFor<Iter>().ConstrainedRun(start, end, max_threads,
-                                   std::move(function));
+inline void RunConstrainedStaticFor(Iter start, Iter end, size_t max_threads,
+                                    std::function<void(Iter, Iter, size_t)> function) {
+  StaticFor<Iter>().ConstrainedRun(start, end, max_threads, std::move(function));
 }
 
 }  // namespace aocommon

@@ -54,8 +54,7 @@ class Matrix4x4 {
   }
 
   Vector4 operator*(const Vector4& rhs) const {
-    Vector4 v(_data[0] * rhs[0], _data[4] * rhs[0], _data[8] * rhs[0],
-              _data[12] * rhs[0]);
+    Vector4 v(_data[0] * rhs[0], _data[4] * rhs[0], _data[8] * rhs[0], _data[12] * rhs[0]);
     for (size_t i = 1; i != 4; ++i) {
       v[0] += _data[i] * rhs[i];
       v[1] += _data[i + 4] * rhs[i];
@@ -66,44 +65,26 @@ class Matrix4x4 {
   }
 
   Matrix4x4 operator*(const Matrix4x4& rhs) const {
-    return {_data[0] * rhs[0] + _data[1] * rhs[4] + _data[2] * rhs[8] +
-                _data[3] * rhs[12],
-            _data[0] * rhs[1] + _data[1] * rhs[5] + _data[2] * rhs[9] +
-                _data[3] * rhs[13],
-            _data[0] * rhs[2] + _data[1] * rhs[6] + _data[2] * rhs[10] +
-                _data[3] * rhs[14],
-            _data[0] * rhs[3] + _data[1] * rhs[7] + _data[2] * rhs[11] +
-                _data[3] * rhs[15],
-            _data[4] * rhs[0] + _data[5] * rhs[4] + _data[6] * rhs[8] +
-                _data[7] * rhs[12],
-            _data[4] * rhs[1] + _data[5] * rhs[5] + _data[6] * rhs[9] +
-                _data[7] * rhs[13],
-            _data[4] * rhs[2] + _data[5] * rhs[6] + _data[6] * rhs[10] +
-                _data[7] * rhs[14],
-            _data[4] * rhs[3] + _data[5] * rhs[7] + _data[6] * rhs[11] +
-                _data[7] * rhs[15],
-            _data[8] * rhs[0] + _data[9] * rhs[4] + _data[10] * rhs[8] +
-                _data[11] * rhs[12],
-            _data[8] * rhs[1] + _data[9] * rhs[5] + _data[10] * rhs[9] +
-                _data[11] * rhs[13],
-            _data[8] * rhs[2] + _data[9] * rhs[6] + _data[10] * rhs[10] +
-                _data[11] * rhs[14],
-            _data[8] * rhs[3] + _data[9] * rhs[7] + _data[10] * rhs[11] +
-                _data[11] * rhs[15],
-            _data[12] * rhs[0] + _data[13] * rhs[4] + _data[14] * rhs[8] +
-                _data[15] * rhs[12],
-            _data[12] * rhs[1] + _data[13] * rhs[5] + _data[14] * rhs[9] +
-                _data[15] * rhs[13],
-            _data[12] * rhs[2] + _data[13] * rhs[6] + _data[14] * rhs[10] +
-                _data[15] * rhs[14],
-            _data[12] * rhs[3] + _data[13] * rhs[7] + _data[14] * rhs[11] +
-                _data[15] * rhs[15]};
+    return {_data[0] * rhs[0] + _data[1] * rhs[4] + _data[2] * rhs[8] + _data[3] * rhs[12],
+            _data[0] * rhs[1] + _data[1] * rhs[5] + _data[2] * rhs[9] + _data[3] * rhs[13],
+            _data[0] * rhs[2] + _data[1] * rhs[6] + _data[2] * rhs[10] + _data[3] * rhs[14],
+            _data[0] * rhs[3] + _data[1] * rhs[7] + _data[2] * rhs[11] + _data[3] * rhs[15],
+            _data[4] * rhs[0] + _data[5] * rhs[4] + _data[6] * rhs[8] + _data[7] * rhs[12],
+            _data[4] * rhs[1] + _data[5] * rhs[5] + _data[6] * rhs[9] + _data[7] * rhs[13],
+            _data[4] * rhs[2] + _data[5] * rhs[6] + _data[6] * rhs[10] + _data[7] * rhs[14],
+            _data[4] * rhs[3] + _data[5] * rhs[7] + _data[6] * rhs[11] + _data[7] * rhs[15],
+            _data[8] * rhs[0] + _data[9] * rhs[4] + _data[10] * rhs[8] + _data[11] * rhs[12],
+            _data[8] * rhs[1] + _data[9] * rhs[5] + _data[10] * rhs[9] + _data[11] * rhs[13],
+            _data[8] * rhs[2] + _data[9] * rhs[6] + _data[10] * rhs[10] + _data[11] * rhs[14],
+            _data[8] * rhs[3] + _data[9] * rhs[7] + _data[10] * rhs[11] + _data[11] * rhs[15],
+            _data[12] * rhs[0] + _data[13] * rhs[4] + _data[14] * rhs[8] + _data[15] * rhs[12],
+            _data[12] * rhs[1] + _data[13] * rhs[5] + _data[14] * rhs[9] + _data[15] * rhs[13],
+            _data[12] * rhs[2] + _data[13] * rhs[6] + _data[14] * rhs[10] + _data[15] * rhs[14],
+            _data[12] * rhs[3] + _data[13] * rhs[7] + _data[14] * rhs[11] + _data[15] * rhs[15]};
   }
 
   Matrix4x4 HermTranspose() const {
-    auto C = [](std::complex<double> z) -> std::complex<double> {
-      return std::conj(z);
-    };
+    auto C = [](std::complex<double> z) -> std::complex<double> { return std::conj(z); };
     return Matrix4x4{C(_data[0]), C(_data[4]), C(_data[8]),  C(_data[12]),
                      C(_data[1]), C(_data[5]), C(_data[9]),  C(_data[13]),
                      C(_data[2]), C(_data[6]), C(_data[10]), C(_data[14]),
@@ -117,20 +98,17 @@ class Matrix4x4 {
     inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] +
              m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
 
-    inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] +
-             m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] +
-             m[12] * m[7] * m[10];
+    inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] -
+             m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
 
     inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] +
              m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
 
-    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] +
-              m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] +
-              m[12] * m[6] * m[9];
+    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] -
+              m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
 
-    inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] +
-             m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] +
-             m[13] * m[3] * m[10];
+    inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] -
+             m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
 
     inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] +
              m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
@@ -141,8 +119,8 @@ class Matrix4x4 {
     inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] +
               m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
 
-    inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] +
-             m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+    inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] +
+             m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
 
     inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] -
              m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
@@ -156,17 +134,16 @@ class Matrix4x4 {
     inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] -
              m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
 
-    inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] +
-             m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+    inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] +
+             m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
 
-    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] -
-              m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] -
+              m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
 
-    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] +
-              m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] +
+              m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
 
-    std::complex<double> det =
-        m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+    std::complex<double> det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
 
     if (det == 0.0) return false;
 
@@ -179,9 +156,7 @@ class Matrix4x4 {
 
   constexpr std::complex<double>& operator[](size_t i) { return _data[i]; }
 
-  constexpr const std::complex<double>& operator[](size_t i) const {
-    return _data[i];
-  }
+  constexpr const std::complex<double>& operator[](size_t i) const { return _data[i]; }
 
   double Norm() const {
     double n = 0.0;
@@ -241,31 +216,29 @@ typedef Matrix4x4 MC4x4;
 namespace aocommon {
 
 inline HMatrix4x4 Matrix4x4::HermitianSquare() const {
-  auto C = [](std::complex<double> z) -> std::complex<double> {
-    return std::conj(z);
-  };
+  auto C = [](std::complex<double> z) -> std::complex<double> { return std::conj(z); };
   auto N = [](std::complex<double> z) -> double { return std::norm(z); };
   return {N(_data[0]) + N(_data[4]) + N(_data[8]) + N(_data[12]),
           0.0,
           0.0,
           0.0,
-          C(_data[1]) * _data[0] + C(_data[5]) * _data[4] +
-              C(_data[9]) * _data[8] + C(_data[13]) * _data[12],
+          C(_data[1]) * _data[0] + C(_data[5]) * _data[4] + C(_data[9]) * _data[8] +
+              C(_data[13]) * _data[12],
           N(_data[1]) + N(_data[5]) + N(_data[9]) + N(_data[13]),
           0.0,
           0.0,
-          C(_data[2]) * _data[0] + C(_data[6]) * _data[4] +
-              C(_data[10]) * _data[8] + C(_data[14]) * _data[12],
-          C(_data[2]) * _data[1] + C(_data[6]) * _data[5] +
-              C(_data[10]) * _data[9] + C(_data[14]) * _data[13],
+          C(_data[2]) * _data[0] + C(_data[6]) * _data[4] + C(_data[10]) * _data[8] +
+              C(_data[14]) * _data[12],
+          C(_data[2]) * _data[1] + C(_data[6]) * _data[5] + C(_data[10]) * _data[9] +
+              C(_data[14]) * _data[13],
           N(_data[2]) + N(_data[6]) + N(_data[10]) + N(_data[14]),
           0.0,
-          C(_data[3]) * _data[0] + C(_data[7]) * _data[4] +
-              C(_data[11]) * _data[8] + C(_data[15]) * _data[12],
-          C(_data[3]) * _data[1] + C(_data[7]) * _data[5] +
-              C(_data[11]) * _data[9] + C(_data[15]) * _data[13],
-          C(_data[3]) * _data[2] + C(_data[7]) * _data[6] +
-              C(_data[11]) * _data[10] + C(_data[15]) * _data[14],
+          C(_data[3]) * _data[0] + C(_data[7]) * _data[4] + C(_data[11]) * _data[8] +
+              C(_data[15]) * _data[12],
+          C(_data[3]) * _data[1] + C(_data[7]) * _data[5] + C(_data[11]) * _data[9] +
+              C(_data[15]) * _data[13],
+          C(_data[3]) * _data[2] + C(_data[7]) * _data[6] + C(_data[11]) * _data[10] +
+              C(_data[15]) * _data[14],
           N(_data[3]) + N(_data[7]) + N(_data[11]) + N(_data[15])};
 }
 
