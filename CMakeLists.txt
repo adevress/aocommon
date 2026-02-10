@@ -62,7 +62,7 @@ add_executable(
   tests/tangle.cpp
   tests/tbanddata.cpp
   tests/tbarrier.cpp
-  tests/tvectormap.cpp
+  tests/tcloned_ptr.cpp
   tests/tcounting_semaphore.cpp
   tests/tdynamicfor.cpp
   tests/tfits.cpp
@@ -93,6 +93,7 @@ add_executable(
   tests/ttransform_if.cpp
   tests/tutensor.cpp
   tests/tuvector.cpp
+  tests/tvectormap.cpp
   tests/avx/tDiagonalMatrixComplexDouble2x2.cpp
   tests/avx/tDiagonalMatrixComplexFloat2x2.cpp
   tests/avx/tMatrixComplexDouble2x2.cpp
