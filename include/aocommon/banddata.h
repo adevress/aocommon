@@ -76,18 +76,6 @@ class BandData {
 
 #ifndef DISABLE_CASACORE_IN_BANDDATA
   /**
-   * Construct an instance from a spectral window table. The spectral window
-   * table can only have a single entry, otherwise an exception is thrown.
-   * @param spwTable The CASA Measurement Set spectral window table.
-   */
-  explicit BandData(const casacore::MSSpectralWindow& spwTable) {
-    if (spwTable.nrow() != 1)
-      throw std::runtime_error("Set should have exactly one spectral window");
-
-    initFromTable(spwTable, 0);
-  }
-
-  /**
    * Construct an instance from a specified entry of a spectral window table.
    * @param spwTable The CASA Measurement Set spectral window table.
    * @param bandIndex The entry index of the spectral window table.
