@@ -61,8 +61,40 @@ static constexpr const std::tuple_element_t<Element, std::tuple<FirstType, Types
 template <typename FirstType, typename... OtherTypes>
 static void Initialize(std::byte* data, size_t size) {
   std::uninitialized_value_construct_n(reinterpret_cast<FirstType*>(data), size);
+  try {
+    if constexpr (sizeof...(OtherTypes) != 0)
+      Initialize<OtherTypes...>(data + size * sizeof(FirstType), size);
+  } catch (...) {
+    std::destroy_n(reinterpret_cast<FirstType*>(data), size);
+    throw;
+  }
+}
+
+template <typename FirstType, typename... OtherTypes>
+static void InitializeEndRange(std::byte* data, size_t size, size_t start_element) {
+  std::uninitialized_value_construct_n(reinterpret_cast<FirstType*>(data) + start_element,
+                                       size - start_element);
+  try {
+    if constexpr (sizeof...(OtherTypes) != 0)
+      InitializeEndRange<OtherTypes...>(data + size * sizeof(FirstType), size, start_element);
+  } catch (...) {
+    std::destroy_n(reinterpret_cast<FirstType*>(data) + start_element, size - start_element);
+    throw;
+  }
+}
+
+template <typename FirstType, typename... OtherTypes>
+static void Destroy(std::byte* data, size_t size) {
+  std::destroy_n(reinterpret_cast<FirstType*>(data), size);
   if constexpr (sizeof...(OtherTypes) != 0)
-    Initialize<OtherTypes...>(data + size * sizeof(FirstType), size);
+    Destroy<OtherTypes...>(data + size * sizeof(FirstType), size);
+}
+
+template <typename FirstType, typename... OtherTypes>
+static void DestroyRange(std::byte* data, size_t size, size_t count) {
+  std::destroy_n(reinterpret_cast<FirstType*>(data), count);
+  if constexpr (sizeof...(OtherTypes) != 0)
+    Destroy<OtherTypes...>(data + size * sizeof(FirstType), size);
 }
 
 /**
@@ -82,6 +114,40 @@ class HasCorrectAlignmentOrdering<FirstType, OtherTypes...>
     : public std::conjunction<HasCorrectAlignmentOrdering<OtherTypes...>,
                               std::bool_constant<(alignof(OtherTypes) <= alignof(FirstType))>...> {
 };
+
+template <typename FirstType, typename... OtherTypes>
+void CopyMultiArrayData(std::byte* source, std::byte* dest, size_t size) {
+  std::uninitialized_copy_n(reinterpret_cast<FirstType*>(source), size,
+                            reinterpret_cast<FirstType*>(dest));
+  try {
+    if constexpr (sizeof...(OtherTypes) != 0)
+      CopyMultiArrayData<OtherTypes...>(source + size * sizeof(FirstType),
+                                        dest + size * sizeof(FirstType), size);
+  } catch (...) {
+    std::destroy_n(reinterpret_cast<FirstType*>(dest), size);
+    throw;
+  }
+}
+
+/**
+ * Copies the first @p count values of one array to another. The @p source and @p dest do not have
+ * to be the same size. This function is used by Resize().
+ */
+template <typename FirstType, typename... OtherTypes>
+void CopyMultiArrayDataRange(std::byte* source, std::byte* dest, size_t count, size_t source_size,
+                             size_t dest_size) {
+  std::uninitialized_copy_n(reinterpret_cast<FirstType*>(source), count,
+                            reinterpret_cast<FirstType*>(dest));
+  try {
+    if constexpr (sizeof...(OtherTypes) != 0)
+      CopyMultiArrayDataRange<OtherTypes...>(source + source_size * sizeof(FirstType),
+                                             dest + dest_size * sizeof(FirstType), count,
+                                             source_size, dest_size);
+  } catch (...) {
+    std::destroy_n(reinterpret_cast<FirstType*>(dest), count);
+    throw;
+  }
+}
 
 }  // namespace details
 
@@ -152,17 +218,78 @@ class MultiArray {
       : data_(reinterpret_cast<std::byte*>(
             std::aligned_alloc(alignof(FirstType), source.ByteLength()))),
         size_(source.size_) {
-    std::copy_n(source.data_, source.ByteLength(), data_);
+    details::CopyMultiArrayData<Types...>(source.data_, data_, size_);
   }
 
-  ~MultiArray() { std::free(data_); }
+  ~MultiArray() {
+    details::Destroy<Types...>(data_, size_);
+    std::free(data_);
+  }
 
-  constexpr explicit operator bool() const { return data_; }
+  MultiArray<Types...>& operator=(MultiArray<Types...>&& rhs) {
+    std::free(data_);
+    data_ = rhs.data_;
+    size_ = rhs.size_;
+    rhs.data_ = nullptr;
+    rhs.size_ = 0;
+    return *this;
+  }
+
+  MultiArray<Types...>& operator=(const MultiArray<Types...>& rhs) {
+    if (size_ != rhs.size_) {
+      std::free(data_);
+      data_ =
+          reinterpret_cast<std::byte*>(std::aligned_alloc(alignof(FirstType), rhs.ByteLength()));
+      size_ = rhs.size_;
+    }
+    details::CopyMultiArrayData<Types...>(rhs.data_, data_, size_);
+    return *this;
+  }
+
+  constexpr explicit operator bool() const { return size_; }
 
   /**
    * Number of elements stored in each array.
    */
   constexpr size_t Size() const { return size_; }
+
+  void Clear() {
+    std::free(data_);
+    data_ = nullptr;
+    size_ = 0;
+  }
+
+  /**
+   * Resize all arrays. If the new size is smaller than the current size, the
+   * arrays are truncated. If it is larger, the contents of the arrays remain
+   * and new elements are value initialized. If initialization is not desired,
+   * an alternative way to do the resize is by moving a new multi array over
+   * the old one.
+   */
+  void Resize(size_t new_size) {
+    if (new_size != size_) {
+      std::byte* new_data = reinterpret_cast<std::byte*>(std::aligned_alloc(
+          alignof(FirstType), details::AlignedMultiArraySize<Types...>(new_size)));
+      try {
+        details::CopyMultiArrayDataRange<Types...>(data_, new_data, std::min(size_, new_size),
+                                                   size_, new_size);
+      } catch (...) {
+        std::free(new_data);
+        throw;
+      }
+      try {
+        if (new_size > size_) details::InitializeEndRange<Types...>(new_data, new_size, size_);
+      } catch (...) {
+        details::DestroyRange<Types...>(new_data, new_size, size_);
+        std::free(new_data);
+        throw;
+      }
+      details::Destroy<Types...>(data_, size_);
+      std::free(data_);
+      data_ = new_data;
+      size_ = new_size;
+    }
+  }
 
   /**
    * Total size in bytes of the storage.

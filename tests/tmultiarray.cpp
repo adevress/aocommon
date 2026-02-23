@@ -1,6 +1,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <complex>
+#include <numeric>
 #include <string>
 
 #include <aocommon/multiarray.h>
@@ -105,6 +106,82 @@ BOOST_AUTO_TEST_CASE(zero_initialization) {
   for (const std::complex<float>& value : multi_array.Span<0>()) {
     BOOST_CHECK_EQUAL(value, std::complex<float>());
   }
+}
+
+BOOST_AUTO_TEST_CASE(move_and_copy) {
+  constexpr size_t kSize = 3;
+  MultiArray<int, char> multi_array(kSize, true);
+  multi_array.Get<0>()[1] = 42;
+  multi_array.Get<1>()[2] = 13;
+
+  MultiArray<int, char> moved(std::move(multi_array));
+  BOOST_REQUIRE_EQUAL(moved.Size(), kSize);
+  BOOST_CHECK_EQUAL(moved.Get<0>()[1], 42);
+  BOOST_CHECK_EQUAL(moved.Get<1>()[2], 13);
+  BOOST_CHECK(!multi_array);
+
+  MultiArray<int, char> copy(moved);
+  BOOST_REQUIRE_EQUAL(copy.Size(), kSize);
+  BOOST_CHECK_EQUAL(moved.Get<0>()[1], 42);
+  BOOST_CHECK_EQUAL(moved.Get<1>()[2], 13);
+
+  multi_array = std::move(moved);
+  BOOST_REQUIRE_EQUAL(multi_array.Size(), kSize);
+  BOOST_CHECK_EQUAL(multi_array.Get<0>()[1], 42);
+  BOOST_CHECK_EQUAL(multi_array.Get<1>()[2], 13);
+  BOOST_CHECK(!moved);
+
+  copy.Clear();
+  BOOST_CHECK(!copy);
+  BOOST_CHECK_EQUAL(copy.Size(), 0);
+
+  copy = multi_array;
+  BOOST_REQUIRE_EQUAL(copy.Size(), kSize);
+  BOOST_CHECK_EQUAL(copy.Get<0>()[1], 42);
+  BOOST_CHECK_EQUAL(copy.Get<1>()[2], 13);
+
+  // Can we copy empty arrays?
+  moved = std::move(multi_array);
+  copy = multi_array;
+  BOOST_CHECK(!copy);
+  moved = std::move(multi_array);
+  BOOST_CHECK(!moved);
+}
+
+BOOST_AUTO_TEST_CASE(resize) {
+  aocommon::MultiArray<float, char> multi_array;
+
+  multi_array.Resize(3);
+  BOOST_CHECK_EQUAL(multi_array.Size(), 3);
+  for (float value : multi_array.Span<0>()) BOOST_CHECK_EQUAL(value, 0.0f);
+  for (char value : multi_array.Span<1>()) BOOST_CHECK_EQUAL(value, 0);
+  std::iota(multi_array.Span<0>().begin(), multi_array.Span<0>().end(), 1.0f);
+  std::iota(multi_array.Span<1>().begin(), multi_array.Span<1>().end(), 4);
+
+  // enlarging resize
+  multi_array.Resize(5);
+  BOOST_CHECK_EQUAL(multi_array.Size(), 5);
+  for (size_t i = 0; i != 3; ++i) {
+    BOOST_CHECK_CLOSE_FRACTION(multi_array.Span<0>()[i], i + 1, 1e-6);
+    BOOST_CHECK_EQUAL(multi_array.Span<1>()[i], i + 4);
+  }
+  for (size_t i = 3; i != 5; ++i) {
+    BOOST_CHECK_EQUAL(multi_array.Span<0>()[i], 0.0f);
+    BOOST_CHECK_EQUAL(multi_array.Span<1>()[i], 0);
+  }
+
+  // truncating resize
+  multi_array.Resize(2);
+  BOOST_CHECK_EQUAL(multi_array.Size(), 2);
+  for (size_t i = 0; i != 2; ++i) {
+    BOOST_CHECK_CLOSE_FRACTION(multi_array.Span<0>()[i], i + 1, 1e-6);
+    BOOST_CHECK_EQUAL(multi_array.Span<1>()[i], i + 4);
+  }
+
+  // special case...
+  multi_array.Resize(0);
+  BOOST_CHECK(!multi_array);
+  BOOST_CHECK_EQUAL(multi_array.Size(), 0);
 }
 
 BOOST_AUTO_TEST_CASE(move_only_type) {
