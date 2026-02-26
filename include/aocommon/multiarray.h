@@ -39,8 +39,8 @@ constexpr size_t AlignedMultiArraySize(size_t size) {
  * @tparam Element what array to return (by index)
  */
 template <size_t Element, typename FirstType, typename... Types>
-static constexpr std::tuple_element_t<Element, std::tuple<FirstType, Types...>>* Get(
-    std::byte* data, size_t size) {
+constexpr std::tuple_element_t<Element, std::tuple<FirstType, Types...>>* Get(std::byte* data,
+                                                                              size_t size) {
   if constexpr (Element == 0)
     return reinterpret_cast<FirstType*>(data);
   else
@@ -48,7 +48,7 @@ static constexpr std::tuple_element_t<Element, std::tuple<FirstType, Types...>>*
 }
 
 template <size_t Element, typename FirstType, typename... Types>
-static constexpr const std::tuple_element_t<Element, std::tuple<FirstType, Types...>>* Get(
+constexpr const std::tuple_element_t<Element, std::tuple<FirstType, Types...>>* Get(
     const std::byte* data, size_t size) {
   if constexpr (Element == 0) return reinterpret_cast<FirstType*>(data);
 
@@ -59,7 +59,7 @@ static constexpr const std::tuple_element_t<Element, std::tuple<FirstType, Types
  * Value initialize all arrays of a multi-array storage.
  */
 template <typename FirstType, typename... OtherTypes>
-static void Initialize(std::byte* data, size_t size) {
+void Initialize(std::byte* data, size_t size) {
   std::uninitialized_value_construct_n(reinterpret_cast<FirstType*>(data), size);
   try {
     if constexpr (sizeof...(OtherTypes) != 0)
@@ -71,7 +71,7 @@ static void Initialize(std::byte* data, size_t size) {
 }
 
 template <typename FirstType, typename... OtherTypes>
-static void InitializeEndRange(std::byte* data, size_t size, size_t start_element) {
+void InitializeEndRange(std::byte* data, size_t size, size_t start_element) {
   std::uninitialized_value_construct_n(reinterpret_cast<FirstType*>(data) + start_element,
                                        size - start_element);
   try {
@@ -84,14 +84,14 @@ static void InitializeEndRange(std::byte* data, size_t size, size_t start_elemen
 }
 
 template <typename FirstType, typename... OtherTypes>
-static void Destroy(std::byte* data, size_t size) {
+void Destroy(std::byte* data, size_t size) {
   std::destroy_n(reinterpret_cast<FirstType*>(data), size);
   if constexpr (sizeof...(OtherTypes) != 0)
     Destroy<OtherTypes...>(data + size * sizeof(FirstType), size);
 }
 
 template <typename FirstType, typename... OtherTypes>
-static void DestroyRange(std::byte* data, size_t size, size_t count) {
+void DestroyRange(std::byte* data, size_t size, size_t count) {
   std::destroy_n(reinterpret_cast<FirstType*>(data), count);
   if constexpr (sizeof...(OtherTypes) != 0)
     Destroy<OtherTypes...>(data + size * sizeof(FirstType), size);
