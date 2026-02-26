@@ -5,7 +5,6 @@
 
 #include <boost/test/unit_test.hpp>
 
-using aocommon::CountingSemaphore;
 using aocommon::DynamicFor;
 using aocommon::ScopedCountingSemaphoreLock;
 
@@ -14,7 +13,7 @@ BOOST_AUTO_TEST_SUITE(counting_semaphore)
 BOOST_AUTO_TEST_CASE(acquire_and_release) {
   aocommon::ThreadPool::GetInstance().SetNThreads(20);
   const size_t kLimit = 4;
-  CountingSemaphore semaphore(kLimit);
+  std::counting_semaphore semaphore(kLimit);
   DynamicFor<size_t> loop;
   std::atomic<size_t> max_count = 0;
   std::atomic<size_t> run_count = 0;
