@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cmath>
 #include <exception>
+#include <latch>
 #include <mutex>
 #include <vector>
 
@@ -171,9 +172,9 @@ BOOST_AUTO_TEST_CASE(multiple_exceptions) {
   ThreadPool::GetInstance().SetNThreads(kNThreads);
   DynamicFor<size_t> loop;
   auto test_call = [&loop]() {
-    aocommon::Barrier barrier(kNThreads);
-    loop.Run(0, 1000, [&barrier](size_t) {
-      barrier.wait();
+    std::latch latch(kNThreads);
+    loop.Run(0, 1000, [&latch](size_t) {
+      latch.arrive_and_wait();
       throw std::exception();
     });
   };

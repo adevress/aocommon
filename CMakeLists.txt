@@ -61,7 +61,6 @@ add_executable(
   tests/runtests.cpp
   tests/tangle.cpp
   tests/tbanddata.cpp
-  tests/tbarrier.cpp
   tests/tcloned_ptr.cpp
   tests/tcounting_semaphore.cpp
   tests/tdynamicfor.cpp
