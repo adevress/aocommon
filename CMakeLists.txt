@@ -69,6 +69,7 @@ add_executable(
   tests/thmatrix4x4.cpp
   tests/timage.cpp
   tests/timagecoordinates.cpp
+  tests/tjaggedarray.cpp
   tests/tlane.cpp
   tests/tlogger.cpp
   tests/tmatrix2x2.cpp

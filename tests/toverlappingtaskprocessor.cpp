@@ -131,13 +131,13 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
     std::vector<TestWorkPhase> lane_processing_order;
     std::copy_if(processing_order.begin(), processing_order.end(),
                  std::back_inserter(lane_processing_order),
-                 [&](TestWorkPhase item) { return item.lane == lane; });
+                 [&](const TestWorkPhase& item) { return item.lane == lane; });
     // Ensure phases within a single task are always processed in order.
     for (size_t task = 0; task < kNumTasksPerLane; ++task) {
       std::vector<TestWorkPhase> task_processing_order;
       std::copy_if(lane_processing_order.begin(), lane_processing_order.end(),
                    std::back_inserter(task_processing_order),
-                   [&](TestWorkPhase item) { return item.task == task; });
+                   [&](const TestWorkPhase& item) { return item.task == task; });
       BOOST_CHECK(std::is_sorted(
           task_processing_order.begin(), task_processing_order.end(),
           [](const TestWorkPhase& p1, const TestWorkPhase& p2) { return p1.phase < p2.phase; }));
@@ -151,7 +151,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads) {
     std::vector<TestWorkPhase> lane_start_processing_order;
     std::copy_if(lane_processing_order.begin(), lane_processing_order.end(),
                  std::back_inserter(lane_start_processing_order),
-                 [&](TestWorkPhase item) { return item.phase == 0; });
+                 [&](const TestWorkPhase& item) { return item.phase == 0; });
     // Ensure tasks within a lane are always started in order.
     BOOST_CHECK(std::is_sorted(
         lane_start_processing_order.begin(), lane_start_processing_order.end(),
