@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-#include <xtensor/xadapt.hpp>
+#include <xtensor/containers/xadapt.hpp>
 
 namespace aocommon {
 namespace xt {

@@ -6,8 +6,8 @@
 
 #include <boost/test/unit_test.hpp>
 
-#include <xtensor/xbuilder.hpp>
-#include <xtensor/xtensor.hpp>
+#include <xtensor/generators/xbuilder.hpp>
+#include <xtensor/containers/xtensor.hpp>
 
 using aocommon::xt::CreateSpan;
 using aocommon::xt::Span;
