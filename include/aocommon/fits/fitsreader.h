@@ -13,9 +13,9 @@
 #include "fitsbase.h"
 #include "../polarization.h"
 
-#include <casacore/fits/FITS/FITSDateUtil.h>
 #include <casacore/casa/Quanta/MVTime.h>
-#include <casacore/measures/Measures/MeasConvert.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MEpoch.h>
 
 namespace aocommon {
 
@@ -175,13 +175,18 @@ class FitsReader : public FitsBase {
     return status == 0;
   }
 
+  /**
+   * Converts a string as formatted in FITS headers to a MJD value. If the string cannot
+   * be parsed, an exception is thrown. An example of a fits formatted string is:
+   * 2025-10-07T05:01:23.4
+   */
   static double ParseFitsDateToMJD(const char* valueStr) {
-    casacore::MVTime time;
-    casacore::MEpoch::Types systypes;
-    bool parseSuccess = casacore::FITSDateUtil::fromFITS(time, systypes, valueStr, "UTC");
-    if (!parseSuccess)
+    casacore::Quantity quantity;
+    if (!casacore::MVTime::read(quantity, valueStr)) {
       throw std::runtime_error(std::string("Could not parse FITS date: ") + valueStr);
-    casacore::MEpoch epoch(time.get(), systypes);
+    }
+    const casacore::MVTime time(quantity);
+    const casacore::MEpoch epoch(time.get(), casacore::MEpoch::UTC);
     return epoch.getValue().get();
   }
 
@@ -233,7 +238,7 @@ class FitsReader : public FitsBase {
     char keyStr[256];
     fits_read_key(_fitsPtr, TSTRING, key, keyStr, nullptr, &status);
     if (status == 0) {
-      dest = FitsReader::ParseFitsDateToMJD(keyStr);
+      dest = ParseFitsDateToMJD(keyStr);
       return true;
     } else
       return false;

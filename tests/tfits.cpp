@@ -73,4 +73,14 @@ BOOST_AUTO_TEST_CASE(fitsbase) {
   }
 }
 
+BOOST_AUTO_TEST_CASE(parse_fits_date) {
+  const double mjd_a = aocommon::FitsReader::ParseFitsDateToMJD("2015-01-28T20:14:38.0");
+  BOOST_CHECK_CLOSE_FRACTION(mjd_a, 57050.843495370369, 1e-12);
+
+  const double mjd_b = aocommon::FitsReader::ParseFitsDateToMJD("2025-10-07T05:01:23.4");
+  BOOST_CHECK_CLOSE_FRACTION(mjd_b, 60955.209298611109, 1e-12);
+
+  BOOST_CHECK_THROW(aocommon::FitsReader::ParseFitsDateToMJD("invalid"), std::runtime_error);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
