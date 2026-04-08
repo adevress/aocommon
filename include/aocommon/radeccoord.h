@@ -14,8 +14,8 @@
 namespace aocommon {
 class RaDecCoord {
  private:
-  static bool isRASeparator(char c) { return c == ':' || c == ' '; }
-  static bool isDecSeparator(char c) { return c == '.' || c == ' '; }
+  static constexpr bool isRASeparator(char c) { return c == ':' || c == ' '; }
+  static constexpr bool isDecSeparator(char c) { return c == '.' || c == ' '; }
 
  public:
   static long double ParseRA(const std::string& str) {

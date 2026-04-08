@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <functional>
+#include <numeric>
 #include <stdexcept>
 #include <sstream>
 #include <string>
@@ -50,12 +51,15 @@ class FitsReader : public FitsBase {
   }
 
   FitsReader& operator=(const FitsReader& rhs) {
+    if (this == &rhs) return *this;
+
     if (_fitsPtr != nullptr) {
       int status = 0;
       fits_close_file(_fitsPtr, &status);
       checkStatus(status, _meta.filename);
     }
 
+    _meta = rhs._meta;
     if (rhs._fitsPtr != nullptr) {
       int status = 0;
       fits_open_file(&_fitsPtr, _meta.filename.c_str(), READONLY, &status);
@@ -71,6 +75,8 @@ class FitsReader : public FitsBase {
     return *this;
   }
   FitsReader& operator=(FitsReader&& rhs) {
+    if (this == &rhs) return *this;
+
     if (_fitsPtr != nullptr) {
       int status = 0;
       fits_close_file(_fitsPtr, &status);
@@ -83,9 +89,6 @@ class FitsReader : public FitsBase {
     return *this;
   }
 
-  // template void ReadIndex(float* image, size_t index);
-  // template void ReadIndex(double* image, size_t index);
-
   template <typename NumType>
   void ReadIndex(NumType* image, size_t index) {
     int status = 0;
@@ -96,14 +99,15 @@ class FitsReader : public FitsBase {
     for (int i = 0; i != naxis; ++i) firstPixel[i] = 1;
     if (naxis > 2) firstPixel[2] = index + 1;
 
-    if constexpr (sizeof(NumType) == 8)
+    if constexpr (std::is_same_v<NumType, double>)
       fits_read_pix(_fitsPtr, TDOUBLE, &firstPixel[0], _meta.imgWidth * _meta.imgHeight, nullptr,
                     image, nullptr, &status);
-    else if constexpr (sizeof(NumType) == 4)
+    else if constexpr (std::is_same_v<NumType, float>)
       fits_read_pix(_fitsPtr, TFLOAT, &firstPixel[0], _meta.imgWidth * _meta.imgHeight, nullptr,
                     image, nullptr, &status);
     else
-      throw std::runtime_error("sizeof(NumType)!=8 || 4 not implemented");
+      throw std::runtime_error(
+          "Fits file image reading is only implemented for float and double types");
     checkStatus(status, _meta.filename);
   }
 
@@ -228,7 +232,7 @@ class FitsReader : public FitsBase {
     for (int pos = 1; pos <= npos; ++pos) {
       fits_read_record(_fitsPtr, pos, keyCard, &status);
       keyCard[7] = 0;
-      if (std::string("HISTORY") == keyCard) {
+      if (std::strncmp(keyCard, "HISTORY", 7) == 0) {
         _meta.history.push_back(&keyCard[8]);
       }
     }
