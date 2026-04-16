@@ -53,6 +53,7 @@ BOOST_AUTO_TEST_CASE(empty) {
   BOOST_CHECK(!multiBand.HasDataDescId(0));
   BOOST_CHECK(multiBand.begin() == multiBand.end());
   BOOST_CHECK(multiBand.DataDescIds().begin() == multiBand.DataDescIds().end());
+  BOOST_CHECK(multiBand.GetDataDescIdToSpwMap().Empty());
 
   const MultiBandData moved(std::move(multiBand));
   BOOST_CHECK_EQUAL(moved.BandCount(), 0u);
@@ -100,6 +101,8 @@ BOOST_AUTO_TEST_CASE(irregular_bands) {
   BOOST_CHECK_CLOSE_FRACTION(multiBand.LowestFrequency(), 140e6, 1e-6);
   BOOST_CHECK_EQUAL(multiBand[kDataDescId1].ChannelCount(), 2u);
   BOOST_CHECK_EQUAL(multiBand[kDataDescId2].ChannelCount(), 3u);
+  BOOST_CHECK_EQUAL(multiBand.GetDataDescIdToSpwMap()[kDataDescId1], 0);
+  BOOST_CHECK_EQUAL(multiBand.GetDataDescIdToSpwMap()[kDataDescId2], 1);
 
   CheckDataDescIds(multiBand);
 }
@@ -131,6 +134,8 @@ BOOST_AUTO_TEST_CASE(partial_band_a) {
   BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId1].ChannelFrequency(0), 190e6, 1e-6);
   BOOST_CHECK_EQUAL(partial_band[kDataDescId2].ChannelCount(), 1u);
   BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0), 145e6, 1e-6);
+  BOOST_CHECK_EQUAL(partial_band.GetDataDescIdToSpwMap()[kDataDescId1], 0);
+  BOOST_CHECK_EQUAL(partial_band.GetDataDescIdToSpwMap()[kDataDescId2], 1);
 
   CheckDataDescIds(partial_band);
 }
@@ -158,6 +163,8 @@ BOOST_AUTO_TEST_CASE(partial_band_b) {
   BOOST_CHECK_EQUAL(partial_band[kDataDescId2].ChannelCount(), 2u);
   BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(0), 145e6, 1e-6);
   BOOST_CHECK_CLOSE_FRACTION(partial_band[kDataDescId2].ChannelFrequency(1), 150e6, 1e-6);
+  BOOST_CHECK_EQUAL(partial_band.GetDataDescIdToSpwMap()[kDataDescId1], 0);
+  BOOST_CHECK_EQUAL(partial_band.GetDataDescIdToSpwMap()[kDataDescId2], 1);
 
   CheckDataDescIds(partial_band);
 }
@@ -185,6 +192,7 @@ BOOST_AUTO_TEST_CASE(nonzero_first_data_desc_id) {
   BOOST_CHECK_EQUAL(multi_band.BandCount(), 1u);
   BOOST_CHECK_EQUAL(multi_band.begin()->ChannelCount(), kChannels2.size());
   BOOST_CHECK_EQUAL(*multi_band.DataDescIds().begin(), kDataDescId2);
+  BOOST_CHECK_EQUAL(multi_band.GetDataDescIdToSpwMap()[kDataDescId2], 0);
 }
 
 BOOST_AUTO_TEST_CASE(iterate) {

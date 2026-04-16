@@ -508,6 +508,18 @@ class MultiBandData {
     }
   }
 
+  /**
+   * Returns a VectorMap that maps data_desc_id to spw index.
+   */
+  aocommon::VectorMap<size_t> GetDataDescIdToSpwMap() const {
+    aocommon::VectorMap<size_t> result;
+    for (size_t data_desc_id : DataDescIds()) {
+      const size_t spw_index = *band_data_[data_desc_id].first;
+      result.AlwaysEmplace(data_desc_id, spw_index);
+    }
+    return result;
+  }
+
  private:
   /**
    * This map is indexed by data_desc_id. Bands that have not
