@@ -53,6 +53,7 @@ BOOST_AUTO_TEST_CASE(empty) {
   BOOST_CHECK(!multiBand.HasDataDescId(0));
   BOOST_CHECK(multiBand.begin() == multiBand.end());
   BOOST_CHECK(multiBand.DataDescIds().begin() == multiBand.DataDescIds().end());
+  BOOST_CHECK(multiBand.GetDataDescIdSet().Empty());
   BOOST_CHECK(multiBand.GetDataDescIdToSpwMap().Empty());
 
   const MultiBandData moved(std::move(multiBand));
@@ -101,6 +102,9 @@ BOOST_AUTO_TEST_CASE(irregular_bands) {
   BOOST_CHECK_CLOSE_FRACTION(multiBand.LowestFrequency(), 140e6, 1e-6);
   BOOST_CHECK_EQUAL(multiBand[kDataDescId1].ChannelCount(), 2u);
   BOOST_CHECK_EQUAL(multiBand[kDataDescId2].ChannelCount(), 3u);
+  BOOST_CHECK_EQUAL(multiBand.GetDataDescIdSet().Size(), 2);
+  BOOST_CHECK(multiBand.GetDataDescIdSet().Contains(kDataDescId1));
+  BOOST_CHECK(multiBand.GetDataDescIdSet().Contains(kDataDescId2));
   BOOST_CHECK_EQUAL(multiBand.GetDataDescIdToSpwMap()[kDataDescId1], 0);
   BOOST_CHECK_EQUAL(multiBand.GetDataDescIdToSpwMap()[kDataDescId2], 1);
 

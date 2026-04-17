@@ -1,7 +1,5 @@
 #include <aocommon/vectormap.h>
 
-#include <thread>
-
 #include <boost/test/unit_test.hpp>
 
 using aocommon::VectorMap;

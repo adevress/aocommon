@@ -94,6 +94,7 @@ add_executable(
   tests/tutensor.cpp
   tests/tuvector.cpp
   tests/tvectormap.cpp
+  tests/tvectorset.cpp
   tests/avx/tDiagonalMatrixComplexDouble2x2.cpp
   tests/avx/tDiagonalMatrixComplexFloat2x2.cpp
   tests/avx/tMatrixComplexDouble2x2.cpp

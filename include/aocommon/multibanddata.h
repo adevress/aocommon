@@ -21,6 +21,7 @@
 
 #include "optionalnumber.h"
 #include "vectormap.h"
+#include "vectorset.h"
 
 #include "io/serialistream.h"
 #include "io/serialostream.h"
@@ -506,6 +507,10 @@ class MultiBandData {
         item.second.Unserialize(stream);
       }
     }
+  }
+
+  aocommon::VectorSet<size_t> GetDataDescIdSet() const {
+    return aocommon::VectorSet<size_t>(DataDescIds().begin(), DataDescIds().end());
   }
 
   /**
