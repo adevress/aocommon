@@ -117,6 +117,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop) {
     });
   }
   std::atomic<size_t> n_try_popped = 0;
+  std::atomic<bool> failure = false;
   for (size_t i = 0; i < 3; ++i) {
     pop_threads.emplace_back([&] {
       int popped_value;
@@ -126,10 +127,11 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop) {
         // See comment at top of test for further explanation.
         std::this_thread::sleep_for(std::chrono::milliseconds(random_number(random_seed)));
       }
-      BOOST_CHECK(!queue.Pop(popped_value));
+      if (queue.Pop(popped_value)) failure = true;
     });
   }
   queue.WaitForIdle(pop_threads.size());
+  BOOST_CHECK(!failure);
 
   BOOST_CHECK_GT(n_popped, 0);
   BOOST_CHECK_GT(n_try_popped, 0);
@@ -175,15 +177,17 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop_n) {
   }
   std::atomic<size_t> n_try_popped = 0;
   std::atomic<size_t> n_additional_popped = 0;
+  std::atomic<bool> failure = false;
   for (size_t i = 0; i < 3; ++i) {
     pop_threads.emplace_back([&] {
       std::vector<int> popped_values;
       size_t read_size = random_number(random_generator);
       while (queue.TryPopN(popped_values, read_size)) {
-        BOOST_CHECK_EQUAL(popped_values.size(), read_size);
+        // Boost is not thread safe, so don't use boost's check functions here
+        if (popped_values.size() != read_size) failure = true;
         std::vector<int> expected_values(read_size);
         std::iota(expected_values.begin(), expected_values.end(), popped_values[0]);
-        BOOST_CHECK(popped_values == expected_values);
+        if (popped_values != expected_values) failure = true;
         n_try_popped += read_size;
         read_size = random_number(random_generator);
         // Prevent thread starvation.
@@ -202,6 +206,7 @@ BOOST_AUTO_TEST_CASE(multiple_threads_try_pop_n) {
   }
   queue.WaitForIdle(pop_threads.size());
 
+  BOOST_CHECK(!failure);
   BOOST_CHECK_GT(n_popped, 0);
   BOOST_CHECK_GT(n_try_popped, 0);
   BOOST_CHECK_EQUAL(n_popped + n_additional_popped + n_try_popped, values.size());
