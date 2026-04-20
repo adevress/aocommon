@@ -7,25 +7,54 @@
 #include <aocommon/multiarray.h>
 
 namespace aocommon {
+namespace {
+/** Helper struct for testing AlignedMultiArraySize */
+struct IntAligned {
+  int32_t a[2];
+};
+
+struct Counter {
+  Counter() noexcept { ++construction_count; }
+  ~Counter() noexcept { ++destruction_count; }
+  Counter(const Counter&) noexcept { ++construction_count; }
+  Counter(Counter&&) noexcept { ++construction_count; }
+  static void Reset() {
+    construction_count = 0;
+    destruction_count = 0;
+  }
+  Counter& operator=(const Counter&) { return *this; }
+  Counter& operator=(Counter&&) { return *this; }
+
+  inline static int construction_count = 0;
+  inline static int destruction_count = 0;
+};
+
+}  // namespace
 
 BOOST_AUTO_TEST_SUITE(multi_array)
 
-static_assert(details::MultiArraySize<bool>(1) == 1);
-static_assert(details::MultiArraySize<bool>(3) == 3);
-static_assert(details::MultiArraySize<int>(1) == sizeof(int));
-static_assert(details::MultiArraySize<int>(3) == 3 * sizeof(int));
-static_assert(details::MultiArraySize<bool, bool>(3) == 6);
-static_assert(details::MultiArraySize<int, bool>(3) == 3 * (1 + sizeof(int)));
+static_assert(details::RoundUp(0, 1) == 0);
+static_assert(details::RoundUp(1, 1) == 1);
+static_assert(details::RoundUp(1, 2) == 2);
+static_assert(details::RoundUp(2, 1) == 2);
+static_assert(details::RoundUp(5, 3) == 6);
 
 static_assert(details::AlignedMultiArraySize<int>(0) == 0);
+static_assert(details::AlignedMultiArraySize<bool>(1) == 1);
+static_assert(details::AlignedMultiArraySize<bool>(3) == 3);
 static_assert(details::AlignedMultiArraySize<int>(1) == sizeof(int));
-static_assert(details::AlignedMultiArraySize<int, char>(1) == sizeof(int) * 2);
-
-static_assert(details::HasCorrectAlignmentOrdering<bool>::value);
-static_assert(details::HasCorrectAlignmentOrdering<int, char>::value);
-static_assert(details::HasCorrectAlignmentOrdering<double, int32_t, char>::value);
-static_assert(!details::HasCorrectAlignmentOrdering<char, double>::value);
-static_assert(!details::HasCorrectAlignmentOrdering<double, char, double>::value);
+static_assert(details::AlignedMultiArraySize<int>(3) == 3 * sizeof(int));
+static_assert(details::AlignedMultiArraySize<bool, bool>(3) == 6);
+static_assert(details::AlignedMultiArraySize<int, char>(1) == sizeof(int) + sizeof(char));
+static_assert(details::AlignedMultiArraySize<char, int>(1) == 2 * sizeof(int));
+static_assert(details::AlignedMultiArraySize<bool, int>(3) == 4 * sizeof(int));
+static_assert(details::AlignedMultiArraySize<IntAligned, int16_t>(1) == 10);
+static_assert(details::AlignedMultiArraySize<IntAligned, int16_t>(2) == 20);
+static_assert(details::AlignedMultiArraySize<int16_t, IntAligned>(1) == 12);
+static_assert(details::AlignedMultiArraySize<int16_t, IntAligned>(2) == 20);
+static_assert(details::AlignedMultiArraySize<int16_t, IntAligned, char>(1) == 13);
+static_assert(details::AlignedMultiArraySize<int16_t, IntAligned, char>(2) == 22);
+static_assert(details::AlignedMultiArraySize<uint8_t, uint16_t, uint32_t>(1) == 8);
 
 BOOST_AUTO_TEST_CASE(empty_construct) {
   BOOST_CHECK(!MultiArray<bool>());
@@ -34,7 +63,7 @@ BOOST_AUTO_TEST_CASE(empty_construct) {
 }
 
 BOOST_AUTO_TEST_CASE(single) {
-  MultiArray<bool> bool_array(3, false);
+  MultiArray<bool> bool_array(3, kSkipInitialization);
   bool* values = bool_array.Get<0>();
   BOOST_CHECK(values);
   values[0] = true;
@@ -52,7 +81,7 @@ BOOST_AUTO_TEST_CASE(single) {
 }
 
 BOOST_AUTO_TEST_CASE(two_same_types) {
-  MultiArray<bool, bool> multi_array(3, false);
+  MultiArray<bool, bool> multi_array(3, kSkipInitialization);
   bool* a = multi_array.Get<0>();
   bool* b = multi_array.Get<1>();
   BOOST_CHECK(a);
@@ -75,7 +104,7 @@ BOOST_AUTO_TEST_CASE(two_same_types) {
 }
 
 BOOST_AUTO_TEST_CASE(two_different_types) {
-  MultiArray<int, bool> multi_array(3, false);
+  MultiArray<int, bool> multi_array(3, kSkipInitialization);
   int* a = multi_array.Get<0>();
   bool* b = multi_array.Get<1>();
   BOOST_CHECK(a);
@@ -94,13 +123,12 @@ BOOST_AUTO_TEST_CASE(two_different_types) {
   BOOST_CHECK(b[2]);
   // alignment may make it larger, hence the greater or equal comparison
   BOOST_CHECK_GE(multi_array.ByteLength(), 3 * (1 + sizeof(int)));
-  BOOST_CHECK_EQUAL(multi_array.ByteLength() % sizeof(int), 0);
   BOOST_CHECK_EQUAL(multi_array.Size(), 3);
 }
 
 BOOST_AUTO_TEST_CASE(zero_initialization) {
   constexpr size_t kSize = 7;
-  MultiArray<std::complex<float>, float> multi_array(kSize, true);
+  MultiArray<std::complex<float>, float> multi_array(kSize);
   BOOST_CHECK_EQUAL(multi_array.ByteLength(), sizeof(float) * 3 * kSize);
   BOOST_CHECK_EQUAL(multi_array.Size(), kSize);
   for (const std::complex<float>& value : multi_array.Span<0>()) {
@@ -110,7 +138,7 @@ BOOST_AUTO_TEST_CASE(zero_initialization) {
 
 BOOST_AUTO_TEST_CASE(move_and_copy) {
   constexpr size_t kSize = 3;
-  MultiArray<int, char> multi_array(kSize, true);
+  MultiArray<int, char> multi_array(kSize);
   multi_array.Get<0>()[1] = 42;
   multi_array.Get<1>()[2] = 13;
 
@@ -186,12 +214,54 @@ BOOST_AUTO_TEST_CASE(resize) {
 
 BOOST_AUTO_TEST_CASE(move_only_type) {
   constexpr size_t kSize = 7;
-  MultiArray<std::unique_ptr<float>, std::unique_ptr<float>> multi_array(kSize, true);
+  MultiArray<std::unique_ptr<float>, std::unique_ptr<float>> multi_array(kSize);
   BOOST_CHECK_GE(multi_array.ByteLength(), kSize);
   BOOST_CHECK_EQUAL(multi_array.Size(), kSize);
   for (size_t i = 0; i != kSize; ++i) {
     BOOST_CHECK(!multi_array.Get<0>()[i]);
   }
+}
+
+BOOST_AUTO_TEST_CASE(destruction) {
+  Counter::Reset();
+  {
+    MultiArray<Counter, Counter> a(3);
+    BOOST_CHECK_EQUAL(Counter::construction_count, 6);
+
+    a = MultiArray<Counter, Counter>(2);
+    BOOST_CHECK_EQUAL(Counter::construction_count, 10);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 6);
+
+    MultiArray<Counter, Counter> b(2);
+    BOOST_CHECK_EQUAL(Counter::construction_count, 14);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 6);
+    // Same size assignment doesn't need to reallocate
+    a = b;
+    BOOST_CHECK_EQUAL(Counter::construction_count, 14);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 6);
+    b.Resize(1);
+    BOOST_CHECK_EQUAL(Counter::construction_count, 16);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 10);
+    // Assignment not of the same size
+    a = b;
+    BOOST_CHECK_EQUAL(Counter::construction_count, 18);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 14);
+    MultiArray<Counter, Counter> c(std::move(b));
+    BOOST_CHECK_EQUAL(Counter::construction_count, 18);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 14);
+    {
+      MultiArray<Counter, Counter> d(c);
+      BOOST_CHECK_EQUAL(Counter::construction_count, 20);
+      BOOST_CHECK_EQUAL(Counter::destruction_count, 14);
+      c.Clear();
+      BOOST_CHECK_EQUAL(Counter::construction_count, 20);
+      BOOST_CHECK_EQUAL(Counter::destruction_count, 16);
+    }
+    BOOST_CHECK_EQUAL(Counter::construction_count, 20);
+    BOOST_CHECK_EQUAL(Counter::destruction_count, 18);
+  }
+  BOOST_CHECK_EQUAL(Counter::construction_count, 20);
+  BOOST_CHECK_EQUAL(Counter::destruction_count, 20);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
