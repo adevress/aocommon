@@ -26,6 +26,9 @@ option(PORTABLE "Build portable binaries (with slightly decreased performance)"
        OFF)
 include(CMake/SetTargetCPU.cmake)
 
+# Option to enable installation of aocommon headers
+option(AOCOMMON_INSTALL "Enable installation of aocommon headers and pkgconfig file" OFF)
+
 # add target to generate API documentation with Doxygen
 find_package(Threads REQUIRED)
 find_package(Doxygen)
@@ -117,3 +120,43 @@ add_custom_target(
 # CMAKE_CXX_FLAGS does not contain all flags.
 # For example, CMake derives C++ version flags from CMAKE_CXX_STANDARD etc.
 message(STATUS "Flags passed to C++ compiler (incomplete): " ${CMAKE_CXX_FLAGS})
+
+# Installation phase for aocommon headers
+if(AOCOMMON_INSTALL)
+  include(GNUInstallDirs)
+  message(STATUS "Installation of aocommon headers enabled")
+  
+  # Install all header files
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/
+          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+          FILES_MATCHING
+          PATTERN "*.h")
+  
+  # Generate and install pkgconfig files
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/aocommon.pc.in
+                ${CMAKE_CURRENT_BINARY_DIR}/aocommon.pc @ONLY)
+
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/aocommon-xt.pc.in
+                ${CMAKE_CURRENT_BINARY_DIR}/aocommon-xt.pc @ONLY)
+  
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/aocommon-fits.pc.in
+                ${CMAKE_CURRENT_BINARY_DIR}/aocommon-fits.pc @ONLY)
+  
+ 
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/aocommon.pc
+	  ${CMAKE_CURRENT_BINARY_DIR}/aocommon-xt.pc
+	  ${CMAKE_CURRENT_BINARY_DIR}/aocommon-fits.pc
+          DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+  
+  # Install CMake helper files and associated CPP file
+  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/CMake/CheckBLAS.cmake
+                ${CMAKE_CURRENT_SOURCE_DIR}/CMake/SetTargetCPU.cmake
+                ${CMAKE_CURRENT_SOURCE_DIR}/CMake/checkblas.cpp
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/cmake/aocommon)
+  
+  message(STATUS "aocommon headers will be installed to: ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_INCLUDEDIR}")
+  message(STATUS "aocommon pkgconfig file will be installed to: ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+  message(STATUS "aocommon CMake helper files will be installed to: ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/cmake/aocommon")
+else()
+  message(STATUS "Installation of aocommon headers disabled (set AOCOMMON_INSTALL=ON to enable)")
+endif()
