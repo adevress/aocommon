@@ -4,7 +4,7 @@ libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
 includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
 
 Name: aocommon-xt
-Version: dev
+Version: @AOCOMMON_VERSION@ 
 Description: AOCommon library - Variant with xtensor support
 Requires: aocommon xtensor xsimd
 

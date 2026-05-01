@@ -2,11 +2,22 @@
 # 'add_compile_definitions' in FetchXTensor.cmake requires CMake 3.12.
 cmake_minimum_required(VERSION 3.12)
 
+
+set(AOCOMMON_VERSION "dev"
+    CACHE STRING
+    "aocommon version string"
+)
 project(aocommon LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Define aocommon version string
+
+# Option to enable installation of aocommon headers
+option(AOCOMMON_INSTALL "Enable installation of aocommon headers and pkgconfig file" OFF)
+
 
 add_compile_options(
   -O3
@@ -25,9 +36,6 @@ add_compile_options(
 option(PORTABLE "Build portable binaries (with slightly decreased performance)"
        OFF)
 include(CMake/SetTargetCPU.cmake)
-
-# Option to enable installation of aocommon headers
-option(AOCOMMON_INSTALL "Enable installation of aocommon headers and pkgconfig file" OFF)
 
 # add target to generate API documentation with Doxygen
 find_package(Threads REQUIRED)
@@ -133,13 +141,13 @@ if(AOCOMMON_INSTALL)
           PATTERN "*.h")
   
   # Generate and install pkgconfig files
-  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/aocommon.pc.in
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dist/pkgconfig/aocommon.pc.in
                 ${CMAKE_CURRENT_BINARY_DIR}/aocommon.pc @ONLY)
 
-  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/aocommon-xt.pc.in
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dist/pkgconfig/aocommon-xt.pc.in
                 ${CMAKE_CURRENT_BINARY_DIR}/aocommon-xt.pc @ONLY)
   
-  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/aocommon-fits.pc.in
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dist/pkgconfig/aocommon-fits.pc.in
                 ${CMAKE_CURRENT_BINARY_DIR}/aocommon-fits.pc @ONLY)
   
  

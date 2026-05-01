@@ -4,7 +4,7 @@ libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
 includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
 
 Name: aocommon
-Version: dev 
+Version: @AOCOMMON_VERSION@ 
 Description: AOCommon library - common utilities for astronomical data processing
 Cflags: -I${includedir}
 

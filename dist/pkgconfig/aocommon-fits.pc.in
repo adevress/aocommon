@@ -4,7 +4,7 @@ libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
 includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
 
 Name: aocommon-fits
-Version: dev
+Version:  @AOCOMMON_VERSION@
 Description: AOCommon library - Variant with FITS IO support
 Requires: aocommon casacore
 
